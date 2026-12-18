@@ -43,7 +43,7 @@ Facts verified 2026-12-18 from the GitHub API, PyPI and Hugging Face model cards
 | image.generate.outpaint | P1 | Diffusers | Pad the canvas, mask the new area, then `Flux2KleinInpaintPipeline` |
 | image.generate.restyle | P2 | Diffusers | Multi-reference: `image=[content, style_ref]` plus a style instruction (low confidence) |
 | image.generate.from-structure | P2 | Diffusers | `ZImageControlNetPipeline`, Z-Image-Turbo + Fun-Controlnet-Union (Apache-2.0) |
-| image.generate.relight | P2 | — (gap) | — |
+| image.generate.relight | P2 | gap | none |
 
 ### analyze
 | Utility | Priority | Covered by | How |
@@ -58,7 +58,7 @@ Facts verified 2026-12-18 from the GitHub API, PyPI and Hugging Face model cards
 | image.analyze.detect-faces | P1 | MediaPipe | `FaceDetector`, BlazeFace short- or full-range (Apache-2.0) |
 | image.analyze.face-landmarks | P2 | MediaPipe | `FaceLandmarker`: 478 points and blendshapes (Apache-2.0) |
 | image.analyze.pose | P2 | MediaPipe | `PoseLandmarker` full (Apache-2.0) |
-| image.analyze.face-embed | P2 | — (gap) | — |
+| image.analyze.face-embed | P2 | gap | none |
 
 Count: 34 utilities (7 P0, 16 P1, 11 P2). 32 are covered and 2 are gaps.
 

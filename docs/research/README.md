@@ -12,7 +12,7 @@ offer, and which single open-source project covers each one best?*
    utilities well over twenty projects that cover one each. A project that is already chosen
    anywhere (FFmpeg, libvips, Pillow, vtracer …) is preferred when it does the job well.
 3. **One project per utility.** Others that were looked at are recorded in the catalog as
-   `triaged`, with what they *could* add later — never integrated as alternatives.
+   `triaged`, with what they *could* add later, never integrated as alternatives.
 4. **Verify every fact** (license, last activity, release, archived) from GitHub or the package
    registry. Nothing from memory.
 5. **Record gaps:** utilities with no good open-source option yet.
@@ -21,15 +21,15 @@ offer, and which single open-source project covers each one best?*
 
 | Criterion | Meaning |
 |---|---|
-| Automatable | CLI, library, scripting API or local service — runs headless on Linux and macOS |
+| Automatable | CLI, library, scripting API or local service, running headless on Linux and macOS |
 | License | permissive first; copyleft (GPL/AGPL) only behind a process boundary, flagged; model weights checked separately |
 | Alive | commits or releases in the last ~12 months, not archived |
 | Breadth | how many of the domain's utilities it covers |
-| Installable | pip / npm / cargo / brew / static binary / container — no manual build steps |
+| Installable | pip / npm / cargo / brew / static binary / container, no manual build steps |
 | Quality | the reference implementation people actually use |
 
 ## Outputs
 
-- `docs/research/<domain>.md` — the domain's utility map: utility → project, with gaps.
-- `catalog/projects/<host>/<owner>/<repo>.yaml` — one entry per project looked at.
-- `docs/research/coverage.md` — the cross-domain summary: fewest projects, most utilities.
+- `docs/research/<domain>.md`: the domain's utility map (utility → project, with gaps).
+- `catalog/projects/<host>/<owner>/<repo>.yaml`: one entry per project looked at.
+- `docs/research/coverage.md`: the cross-domain summary (fewest projects, most utilities).

@@ -27,7 +27,7 @@ Three namespaces: `vector.*` (SVG in), `design.*` (layout from text, data and as
 | `vector.convert.to-svg` | P1 | Inkscape | inkscape in.pdf\|in.eps\|in.emf --export-plain-svg -o out.svg (EPS needs Ghostscript) |
 | `vector.convert.react-component` | P2 | SVGR | npx @svgr/cli --typescript in.svg |
 | `vector.convert.icon-font` | P2 | svgtofont | svgtofont --sources icons --output font |
-| `vector.generate.pattern` | P2 | **gap** | — |
+| `vector.generate.pattern` | P2 | **gap** | none |
 
 ### Design
 
@@ -38,7 +38,7 @@ Three namespaces: `vector.*` (SVG in), `design.*` (layout from text, data and as
 | `design.typeset.text-image` | P1 | Pillow | ImageFont.truetype(font, size, layout_engine=RAQM) + ImageDraw.text() |
 | `design.code.qr` | P0 | bwip-js | bwip-js qrcode out.png text=... / bwipjs.toSVG({bcid:'qrcode'}) |
 | `design.code.barcode` | P1 | bwip-js | bwip-js <bcid> out.png text=... / bwipjs.toSVG() |
-| `design.compose.mockup` | P2 | **gap** | — |
+| `design.compose.mockup` | P2 | **gap** | none |
 
 ### Font
 
@@ -65,7 +65,7 @@ Three namespaces: `vector.*` (SVG in), `design.*` (layout from text, data and as
 
 | Utility | Priority | Covered by | How |
 |---|---|---|---|
-| `image.analyze.font-identify` | P2 | **gap** | — |
+| `image.analyze.font-identify` | P2 | **gap** | none |
 
 ## Projects
 
@@ -88,36 +88,36 @@ Three namespaces: `vector.*` (SVG in), `design.*` (layout from text, data and as
 
 ## Gaps
 
-- `vector.generate.pattern` — Generate seamless SVG patterns and decorative shapes. Only small or inactive libraries (GeoPattern 2021, Trianglify GPL and quiet); likely a native recipe or a small in-house block.
-- `design.compose.mockup` — Place a design onto a product or device mockup. No maintained open-source mockup engine; can be built as a recipe from image perspective-warp and compositing plus a mockup template library.
-- `image.analyze.font-identify` — Identify the font used in an image of text. Open models are research-grade and narrow; no maintained, permissive tool. Belongs to image.* by the placement rule.
+- `vector.generate.pattern`: Generate seamless SVG patterns and decorative shapes. Only small or inactive libraries (GeoPattern 2021, Trianglify GPL and quiet); likely a native recipe or a small in-house block.
+- `design.compose.mockup`: Place a design onto a product or device mockup. No maintained open-source mockup engine; can be built as a recipe from image perspective-warp and compositing plus a mockup template library.
+- `image.analyze.font-identify`: Identify the font used in an image of text. Open models are research-grade and narrow; no maintained, permissive tool. Belongs to image.* by the placement rule.
 
 ## Considered, not chosen
 
-- **Scour** (Apache-2.0, pushed 2024-08-16) — SVGO is more active and capable. Could add: `vector.svg.optimize`.
-- **picosvg** (Apache-2.0, pushed 2026-10-26) — Good permissive normaliser (strokes to fills) but narrower than usvg. Could add: `vector.svg.normalize`, `vector.path.stroke-to-path`.
-- **skia-pathops** (BSD-3-Clause, pushed 2026-02-16) — Permissive Skia path booleans; would replace Inkscape for booleans if GPL becomes a problem. Could add: `vector.path.boolean`, `vector.path.simplify`.
-- **Paper.js** (MIT, pushed 2026-12-17) — Strong booleans and simplify, but needs a canvas/jsdom shim to run headless. Could add: `vector.path.boolean`, `vector.path.simplify`.
-- **Clipper2** (BSL-1.0, pushed 2026-10-28, archived) — Precise polygon offsetting, but polygons only (no curves) and repo is archived. Could add: `vector.path.offset`, `vector.path.boolean`.
-- **svg2pdf** (Apache-2.0, pushed 2026-07-10, archived) — Permissive SVG-to-PDF, but archived. Could add: `vector.convert.pdf`.
-- **fantasticon** (MIT, pushed 2026-01-04) — Equivalent icon-font builder; svgtofont is more recently active. Could add: `vector.convert.icon-font`.
-- **nanoemoji** (Apache-2.0, pushed 2026-11-10) — Builds colour (COLRv1/OT-SVG) fonts from SVGs; add later for colour icon/emoji fonts. Could add: `vector.convert.icon-font`.
-- **Font Bakery** (Apache-2.0, pushed 2025-11-04) — Superseded by fontspector. Could add: `font.validate.qa`.
-- **OpenType Sanitizer** (BSD-3-Clause, pushed 2026-11-18) — Checks fonts the way browsers do; candidate for a later font.validate.web-safe. Could add: `font.validate.web-safe`.
-- **Hyperglot** (Apache-2.0, pushed 2026-10-26) — Language-support detection; candidate for a later font.inspect.languages. Could add: `font.inspect.languages`.
-- **diffenator2** (Apache-2.0, pushed 2026-12-10) — Proof pages and visual diffs between font versions; useful for a later specimen or diff utility. Could add: `font.render.specimen`, `font.validate.diff`.
-- **FoundryTools-CLI** (MIT, pushed 2026-12-18) — Handy CLI over fontTools; fontTools itself is enough. Could add: `font.edit.rename`, `font.convert.outlines`.
-- **Google Fonts repository** (per-font (OFL-1.1 / Apache-2.0 / UFL-1.0), pushed 2026-12-18) — Source of most open fonts; Fontsource already indexes it with a keyless API. Could add: `font.discover.search`, `font.discover.download`.
-- **Satori** (MPL-2.0, pushed 2026-12-18) — Light JSX/JSON-to-SVG layout without a browser (pairs with resvg); CSS subset only. Could add: `design.template.render`.
-- **Typst** (Apache-2.0, pushed 2026-12-14) — Excellent data-driven print layout (PDF/PNG/SVG); better placed under document.generate. Could add: `design.template.render`, `design.typeset.text-image`.
-- **WeasyPrint** (BSD-3-Clause, pushed 2026-12-17) — HTML/CSS to PDF only (no PNG, no JS); Playwright covers both. Could add: `design.layout.render-html`.
-- **Segno** (BSD-3-Clause, pushed 2026-07-23) — Best pure-Python QR (Micro QR, artistic QR); bwip-js already covers QR and barcodes. Could add: `design.code.qr`.
-- **python-qrcode** (BSD-3-Clause, pushed 2026-12-18) — Popular QR library; narrower than bwip-js. Could add: `design.code.qr`.
-- **qr-code-styling** (MIT, pushed 2026-02-14) — Styled QR (dot shapes, logo, gradients); candidate for a later design.code.qr-branded. Could add: `design.code.qr-branded`.
-- **Zint** (BSD-3-Clause, pushed 2026-12-18) — Broad barcode library; bwip-js has similar coverage and simpler install. Could add: `design.code.qr`, `design.code.barcode`.
-- **Trianglify** (GPL-3.0, pushed 2025-05-12) — Low-poly SVG backgrounds only; GPL and no push since 2025-05. Could add: `vector.generate.pattern`.
-- **GeoPattern** (MIT, pushed 2021-05-19) — Seeded geometric SVG patterns, but unmaintained since 2021. Could add: `vector.generate.pattern`.
-- **YuzuMarker.FontDetection** (MIT, pushed 2025-02-22) — Research-grade font recognition (CJK-focused); not production-ready. Could add: `image.analyze.font-identify`.
+- **Scour** (Apache-2.0, pushed 2024-08-16): SVGO is more active and capable. Could add: `vector.svg.optimize`.
+- **picosvg** (Apache-2.0, pushed 2026-10-26): Good permissive normaliser (strokes to fills) but narrower than usvg. Could add: `vector.svg.normalize`, `vector.path.stroke-to-path`.
+- **skia-pathops** (BSD-3-Clause, pushed 2026-02-16): Permissive Skia path booleans; would replace Inkscape for booleans if GPL becomes a problem. Could add: `vector.path.boolean`, `vector.path.simplify`.
+- **Paper.js** (MIT, pushed 2026-12-17): Strong booleans and simplify, but needs a canvas/jsdom shim to run headless. Could add: `vector.path.boolean`, `vector.path.simplify`.
+- **Clipper2** (BSL-1.0, pushed 2026-10-28, archived): Precise polygon offsetting, but polygons only (no curves) and repo is archived. Could add: `vector.path.offset`, `vector.path.boolean`.
+- **svg2pdf** (Apache-2.0, pushed 2026-07-10, archived): Permissive SVG-to-PDF, but archived. Could add: `vector.convert.pdf`.
+- **fantasticon** (MIT, pushed 2026-01-04): Equivalent icon-font builder; svgtofont is more recently active. Could add: `vector.convert.icon-font`.
+- **nanoemoji** (Apache-2.0, pushed 2026-11-10): Builds colour (COLRv1/OT-SVG) fonts from SVGs; add later for colour icon/emoji fonts. Could add: `vector.convert.icon-font`.
+- **Font Bakery** (Apache-2.0, pushed 2025-11-04): Superseded by fontspector. Could add: `font.validate.qa`.
+- **OpenType Sanitizer** (BSD-3-Clause, pushed 2026-11-18): Checks fonts the way browsers do; candidate for a later font.validate.web-safe. Could add: `font.validate.web-safe`.
+- **Hyperglot** (Apache-2.0, pushed 2026-10-26): Language-support detection; candidate for a later font.inspect.languages. Could add: `font.inspect.languages`.
+- **diffenator2** (Apache-2.0, pushed 2026-12-10): Proof pages and visual diffs between font versions; useful for a later specimen or diff utility. Could add: `font.render.specimen`, `font.validate.diff`.
+- **FoundryTools-CLI** (MIT, pushed 2026-12-18): Handy CLI over fontTools; fontTools itself is enough. Could add: `font.edit.rename`, `font.convert.outlines`.
+- **Google Fonts repository** (per-font (OFL-1.1 / Apache-2.0 / UFL-1.0), pushed 2026-12-18): Source of most open fonts; Fontsource already indexes it with a keyless API. Could add: `font.discover.search`, `font.discover.download`.
+- **Satori** (MPL-2.0, pushed 2026-12-18): Light JSX/JSON-to-SVG layout without a browser (pairs with resvg); CSS subset only. Could add: `design.template.render`.
+- **Typst** (Apache-2.0, pushed 2026-12-14): Excellent data-driven print layout (PDF/PNG/SVG); better placed under document.generate. Could add: `design.template.render`, `design.typeset.text-image`.
+- **WeasyPrint** (BSD-3-Clause, pushed 2026-12-17): HTML/CSS to PDF only (no PNG, no JS); Playwright covers both. Could add: `design.layout.render-html`.
+- **Segno** (BSD-3-Clause, pushed 2026-07-23): Best pure-Python QR (Micro QR, artistic QR); bwip-js already covers QR and barcodes. Could add: `design.code.qr`.
+- **python-qrcode** (BSD-3-Clause, pushed 2026-12-18): Popular QR library; narrower than bwip-js. Could add: `design.code.qr`.
+- **qr-code-styling** (MIT, pushed 2026-02-14): Styled QR (dot shapes, logo, gradients); candidate for a later design.code.qr-branded. Could add: `design.code.qr-branded`.
+- **Zint** (BSD-3-Clause, pushed 2026-12-18): Broad barcode library; bwip-js has similar coverage and simpler install. Could add: `design.code.qr`, `design.code.barcode`.
+- **Trianglify** (GPL-3.0, pushed 2025-05-12): Low-poly SVG backgrounds only; GPL and no push since 2025-05. Could add: `vector.generate.pattern`.
+- **GeoPattern** (MIT, pushed 2021-05-19): Seeded geometric SVG patterns, but unmaintained since 2021. Could add: `vector.generate.pattern`.
+- **YuzuMarker.FontDetection** (MIT, pushed 2025-02-22): Research-grade font recognition (CJK-focused); not production-ready. Could add: `image.analyze.font-identify`.
 
 ## Taxonomy notes
 

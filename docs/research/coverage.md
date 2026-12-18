@@ -100,44 +100,44 @@ Integration order follows this table: projects that unlock the most everyday (P0
 | 76 | [svgtofont](https://github.com/jaywcjlove/svgtofont) | MIT | 1 | 0 | vector-design-font |  |
 | 77 | [vtracer](https://github.com/visioncortex/vtracer) | MIT | 1 | 0 | image |  |
 
-## Gaps — no good open-source option yet
+## Gaps: no good open-source option yet
 
-- `video.effects.blur-faces` (P1) — Detect and blur or pixelate faces for privacy. *deface (MIT) works but has had no pushes since 2024-10. Could be built as a recipe: a face detector from the image domain plus FFmpeg gblur/overlay per region.*
-- `video.segment.remove-background` (P1) — Separate people/foreground from the background across frames (video matting) without a green screen. *RobustVideoMatting is GPL-3.0 and inactive since 2024; SAM 2 needs prompts. Interim recipe: per-frame image background removal plus video.frames.assemble (flicker risk).*
-- `3d.animate.retarget` (P2) — Transfer an animation clip (BVH/FBX) from one skeleton to another rig. *No maintained, headless, permissive retargeter; Blender add-ons (Rokoko, Diffeomorphic) are UI-oriented and need bone-mapping work.*
-- `3d.texture.generate` (P2) — Paint textures onto an existing untextured mesh from a prompt or image. *Best models (Hunyuan3D-Paint) have restrictive weights licences; no maintained permissive option found.*
-- `animation.keyframe.interpolate` (P2) — Generate in-between frames between two 2D keyframe drawings. *ToonCrafter has unclear weights licence and is inactive; generic frame interpolation (RIFE/FILM) belongs to video.**
-- `animation.rig-2d.from-image` (P2) — Animate a character from a single drawing or image (auto-rig and apply motion). *Animated Drawings (MIT) is archived; no maintained replacement found.*
-- `audio.restore.dereverb` (P2) — Reduce room reverb and echo on vocals or speech. *Only community checkpoints (run via audio-separator) with no stated weights licence; ClearerVoice-Studio is inactive. No permissive, maintained de-reverb model found.*
-- `design.compose.mockup` (P2) — Place a design onto a product or device mockup with perspective and lighting. *No maintained open-source mockup engine; can be built as a recipe from image perspective-warp and compositing plus a mockup template library.*
-- `image.analyze.face-embed` (P2) — Return an identity embedding for face matching and grouping. *The reference models (InsightFace ArcFace/buffalo) are non-commercial; no permissive model of comparable quality found.*
-- `image.analyze.font-identify` (P2) — Identify the font (or closest open alternatives) used in an image of text. *Open models are research-grade and narrow; no maintained, permissive tool. Belongs to image.* by the placement rule.*
-- `image.generate.relight` (P2) — Change the lighting of a subject or scene (direction, colour, mood). *IC-Light is a Gradio demo with an unstated weights licence and no activity since 2025-02; instruction editing with FLUX.2 klein ('relight from the left, warm sunset') is an untested stopgap.*
-- `vector.generate.pattern` (P2) — Generate seamless SVG patterns and decorative shapes (geometric, low-poly, blobs) from a seed. *Only small or inactive libraries (GeoPattern 2021, Trianglify GPL and quiet); likely a native recipe or a small in-house block.*
-- `video.transform.reframe-smart` (P2) — Reframe to a new aspect ratio while following the subject (faces, motion, saliency). *MediaPipe AutoFlip exists only as a Bazel-built example; no packaged, maintained tool. Interim: center crop via video.transform.reframe.*
+- `video.effects.blur-faces` (P1): Detect and blur or pixelate faces for privacy. *deface (MIT) works but has had no pushes since 2024-10. Could be built as a recipe: a face detector from the image domain plus FFmpeg gblur/overlay per region.*
+- `video.segment.remove-background` (P1): Separate people/foreground from the background across frames (video matting) without a green screen. *RobustVideoMatting is GPL-3.0 and inactive since 2024; SAM 2 needs prompts. Interim recipe: per-frame image background removal plus video.frames.assemble (flicker risk).*
+- `3d.animate.retarget` (P2): Transfer an animation clip (BVH/FBX) from one skeleton to another rig. *No maintained, headless, permissive retargeter; Blender add-ons (Rokoko, Diffeomorphic) are UI-oriented and need bone-mapping work.*
+- `3d.texture.generate` (P2): Paint textures onto an existing untextured mesh from a prompt or image. *Best models (Hunyuan3D-Paint) have restrictive weights licences; no maintained permissive option found.*
+- `animation.keyframe.interpolate` (P2): Generate in-between frames between two 2D keyframe drawings. *ToonCrafter has unclear weights licence and is inactive; generic frame interpolation (RIFE/FILM) belongs to video.**
+- `animation.rig-2d.from-image` (P2): Animate a character from a single drawing or image (auto-rig and apply motion). *Animated Drawings (MIT) is archived; no maintained replacement found.*
+- `audio.restore.dereverb` (P2): Reduce room reverb and echo on vocals or speech. *Only community checkpoints (run via audio-separator) with no stated weights licence; ClearerVoice-Studio is inactive. No permissive, maintained de-reverb model found.*
+- `design.compose.mockup` (P2): Place a design onto a product or device mockup with perspective and lighting. *No maintained open-source mockup engine; can be built as a recipe from image perspective-warp and compositing plus a mockup template library.*
+- `image.analyze.face-embed` (P2): Return an identity embedding for face matching and grouping. *The reference models (InsightFace ArcFace/buffalo) are non-commercial; no permissive model of comparable quality found.*
+- `image.analyze.font-identify` (P2): Identify the font (or closest open alternatives) used in an image of text. *Open models are research-grade and narrow; no maintained, permissive tool. Belongs to image.* by the placement rule.*
+- `image.generate.relight` (P2): Change the lighting of a subject or scene (direction, colour, mood). *IC-Light is a Gradio demo with an unstated weights licence and no activity since 2025-02; instruction editing with FLUX.2 klein ('relight from the left, warm sunset') is an untested stopgap.*
+- `vector.generate.pattern` (P2): Generate seamless SVG patterns and decorative shapes (geometric, low-poly, blobs) from a seed. *Only small or inactive libraries (GeoPattern 2021, Trianglify GPL and quiet); likely a native recipe or a small in-house block.*
+- `video.transform.reframe-smart` (P2): Reframe to a new aspect ratio while following the subject (faces, motion, saliency). *MediaPipe AutoFlip exists only as a Bazel-built example; no packaged, maintained tool. Interim: center crop via video.transform.reframe.*
 
 ## License watch-list (chosen projects)
 
 Copyleft tools are only ever called across a process boundary (CLI or separate process), never linked. Model weights are checked separately from code.
 
-- **FFmpeg** — LGPL-2.1-or-later
-- **Inkscape** — GPL-3.0-or-later
-- **Blender** — GPL-3.0-or-later
-- **Diffusers** — Apache-2.0 · weights: Apache-2.0 (FLUX.2-klein-4B, Z-Image-Turbo, Z-Image Fun ControlNet Union); OpenRAIL++-M (Marigold normals)
-- **ExifTool** — Artistic-1.0-Perl OR GPL-1.0-or-later
-- **OCRmyPDF** — MPL-2.0
-- **LibreOffice (headless)** — MPL-2.0
-- **Video2X** — AGPL-3.0 · weights: Bundled models: Real-ESRGAN (BSD-3-Clause), Real-CUGAN, RIFE (MIT); check each model file before distribution
-- **python-lottie** — AGPL-3.0-or-later
-- **Chromaprint** — LGPL-2.1
-- **Essentia** — AGPL-3.0
-- **FluidSynth** — LGPL-2.1
-- **MLT Multimedia Framework** — LGPL-2.1
-- **Marigold** — Apache-2.0 · weights: OpenRAIL++ (prs-eth/marigold-iid-appearance-v1-1, marigold-normals-v1-1, marigold-depth-v1-1)
-- **Pandoc** — GPL-2.0-or-later
-- **PrusaSlicer** — AGPL-3.0
-- **PyMuPDF** — AGPL-3.0
-- **diff-pdf** — GPL-2.0
+- **FFmpeg**: LGPL-2.1-or-later
+- **Inkscape**: GPL-3.0-or-later
+- **Blender**: GPL-3.0-or-later
+- **Diffusers**: Apache-2.0 · weights: Apache-2.0 (FLUX.2-klein-4B, Z-Image-Turbo, Z-Image Fun ControlNet Union); OpenRAIL++-M (Marigold normals)
+- **ExifTool**: Artistic-1.0-Perl OR GPL-1.0-or-later
+- **OCRmyPDF**: MPL-2.0
+- **LibreOffice (headless)**: MPL-2.0
+- **Video2X**: AGPL-3.0 · weights: Bundled models: Real-ESRGAN (BSD-3-Clause), Real-CUGAN, RIFE (MIT); check each model file before distribution
+- **python-lottie**: AGPL-3.0-or-later
+- **Chromaprint**: LGPL-2.1
+- **Essentia**: AGPL-3.0
+- **FluidSynth**: LGPL-2.1
+- **MLT Multimedia Framework**: LGPL-2.1
+- **Marigold**: Apache-2.0 · weights: OpenRAIL++ (prs-eth/marigold-iid-appearance-v1-1, marigold-normals-v1-1, marigold-depth-v1-1)
+- **Pandoc**: GPL-2.0-or-later
+- **PrusaSlicer**: AGPL-3.0
+- **PyMuPDF**: AGPL-3.0
+- **diff-pdf**: GPL-2.0
 
 ## Reconciliation decisions
 
