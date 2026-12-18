@@ -1,0 +1,20 @@
+source: github.com/Zulko/moviepy
+name: MoviePy
+discovered: '2026-12-18'
+via:
+- research:video
+language: Python
+license: MIT
+forms:
+- library
+integration: library
+install: pip install moviepy
+activity:
+  stars: 15342
+  last_push: '2026-08-26'
+  latest_release: v2.2.1
+  archived: false
+status: triaged
+could_add:
+- video.timeline.render-edit
+notes: 'video: Easy Python editing library on top of FFmpeg; MLT is the stronger headless timeline renderer.'

@@ -1,0 +1,24 @@
+source: github.com/facebookresearch/sam3
+name: SAM 3
+discovered: '2026-12-18'
+via:
+- research:image-ai
+language: Python
+license: SAM License (custom)
+weights_license: SAM License (custom, gated)
+forms:
+- library
+integration: library
+install: pip install transformers (Sam3Model) or from source
+activity:
+  stars: 12574
+  last_push: '2026-12-18'
+  latest_release: none (no tags)
+  archived: false
+status: triaged
+could_add:
+- image.segment.prompt
+- image.segment.text
+notes: 'image-ai: Single-model text-prompted segmentation, better than Grounding DINO + SAM 2; custom
+  licence allows commercial use with restrictions and gated download - legal review first.'
+risks: Custom licence (trade-control and use restrictions, indemnity).

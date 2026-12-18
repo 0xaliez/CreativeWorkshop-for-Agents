@@ -1,0 +1,21 @@
+source: github.com/KhronosGroup/glTF-Validator
+name: glTF-Validator
+discovered: '2026-12-18'
+via:
+- research:3d-animation
+language: Dart
+license: Apache-2.0
+forms:
+- cli
+- library
+integration: cli
+install: npm install gltf-validator
+activity:
+  stars: 503
+  last_push: '2026-11-24'
+  latest_release: 2.0.0-dev.3.10 (tag)
+  archived: false
+status: triaged
+could_add:
+- 3d.format.validate
+notes: '3d-animation: Wrapped by glTF-Transform validate; no need to integrate separately'

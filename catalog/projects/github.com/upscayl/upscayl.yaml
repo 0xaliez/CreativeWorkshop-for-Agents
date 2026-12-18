@@ -1,0 +1,21 @@
+source: github.com/upscayl/upscayl
+name: Upscayl
+discovered: '2026-12-18'
+via:
+- research:image-ai
+language: TypeScript
+license: AGPL-3.0
+forms:
+- service
+integration: plugin
+install: desktop app
+activity:
+  stars: 54513
+  last_push: '2026-12-17'
+  latest_release: v2.15.0
+  archived: false
+status: triaged
+could_add:
+- image.enhance.upscale
+notes: 'image-ai: Desktop GUI around ncnn upscalers; not a headless tool and AGPL.'
+risks: AGPL-3.0.

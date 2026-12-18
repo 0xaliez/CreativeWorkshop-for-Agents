@@ -1,0 +1,22 @@
+source: github.com/georgmartius/vid.stab
+name: vid.stab
+discovered: '2026-12-18'
+via:
+- research:video
+language: C
+license: LGPL-2.1-or-later
+forms:
+- library
+integration: library
+install: brew install libvidstab
+activity:
+  stars: 1002
+  last_push: '2026-08-14'
+  latest_release: v1.1.2
+  archived: false
+status: triaged
+could_add:
+- video.stabilize.deshake
+notes: 'video: Used through FFmpeg''s vidstab filters, not directly. Its LICENSE now says LGPL-2.1+, while
+  FFmpeg''s LICENSE.md still lists it as GPL.'
+risks: License mismatch to confirm

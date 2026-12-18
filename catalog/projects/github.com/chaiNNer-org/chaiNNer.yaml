@@ -1,0 +1,22 @@
+source: github.com/chaiNNer-org/chaiNNer
+name: chaiNNer
+discovered: '2026-12-18'
+via:
+- research:image-ai
+language: Python
+license: GPL-3.0
+forms:
+- service
+integration: plugin
+install: desktop app
+activity:
+  stars: 6242
+  last_push: '2026-11-13'
+  latest_release: v0.26.1
+  archived: false
+status: triaged
+could_add:
+- image.enhance.upscale
+- image.restore.denoise
+notes: 'image-ai: Node GUI whose model support was extracted into spandrel; spandrel is the headless part.'
+risks: GPL-3.0.

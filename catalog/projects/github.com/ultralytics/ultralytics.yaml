@@ -1,0 +1,25 @@
+source: github.com/ultralytics/ultralytics
+name: Ultralytics YOLO
+discovered: '2026-12-18'
+via:
+- research:image-ai
+language: Python
+license: AGPL-3.0
+weights_license: AGPL-3.0
+forms:
+- cli
+- library
+integration: cli
+install: pip install ultralytics
+activity:
+  stars: 64359
+  last_push: '2026-12-18'
+  latest_release: v8.4.246
+  archived: false
+status: triaged
+could_add:
+- image.analyze.detect-objects
+- image.analyze.pose
+- image.segment.everything
+notes: 'image-ai: Fast detection/segmentation/pose CLI, but AGPL code and weights.'
+risks: AGPL-3.0.

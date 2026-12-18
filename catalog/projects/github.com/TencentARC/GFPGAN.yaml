@@ -1,0 +1,24 @@
+source: github.com/TencentARC/GFPGAN
+name: GFPGAN
+discovered: '2026-12-18'
+via:
+- research:image-ai
+language: Python
+license: Apache-2.0 (with third-party components)
+weights_license: Apache-2.0 (repo licence; see third-party notes)
+forms:
+- cli
+- library
+integration: cli
+install: pip install gfpgan
+activity:
+  stars: 37728
+  last_push: '2024-07-26'
+  latest_release: v1.3.8
+  archived: false
+status: triaged
+could_add:
+- image.restore.face
+notes: 'image-ai: Source of the face-restore weights; inactive since 2024 and pulls basicsr/facexlib,
+  so the weights run through spandrel.'
+risks: Inactive; LICENSE includes NVIDIA StyleGAN2 and CC BY-NC-SA DFDNet components.

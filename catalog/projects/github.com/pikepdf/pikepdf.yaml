@@ -1,0 +1,23 @@
+source: github.com/pikepdf/pikepdf
+name: pikepdf
+discovered: '2026-12-18'
+via:
+- research:document-media-color
+language: Python
+license: MPL-2.0
+forms:
+- library
+integration: library
+install: pip install pikepdf
+activity:
+  stars: 2843
+  last_push: '2026-12-18'
+  latest_release: v10.18.5
+  archived: false
+status: triaged
+could_add:
+- document.pdf.linearize
+- document.pdf.merge
+- document.pdf.repair
+notes: 'document-media-color: Python API over qpdf; useful if we need in-process PDF edits instead of
+  CLIs.'

@@ -1,0 +1,31 @@
+source: github.com/fonttools/fonttools
+name: fontTools
+discovered: '2026-12-18'
+via:
+- research:vector-design-font
+language: Python
+license: MIT
+forms:
+- cli
+- library
+integration: library
+install: pip install fonttools[woff,unicode]
+activity:
+  stars: 5367
+  last_push: '2026-12-18'
+  latest_release: 4.69.1
+  archived: false
+status: triaged
+selected_for:
+- font.convert.desktop
+- font.convert.glyphs-to-svg
+- font.convert.outlines
+- font.convert.web
+- font.edit.rename
+- font.inspect.coverage
+- font.inspect.metadata
+- font.instance.static
+- font.merge.combine
+- font.subset.characters
+notes: 'vector-design-font: Anchor for fonts: the reference library for reading, subsetting, converting,
+  instancing and merging OpenType.'

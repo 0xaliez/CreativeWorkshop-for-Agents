@@ -1,0 +1,24 @@
+source: github.com/linebender/resvg
+name: resvg / usvg
+discovered: '2026-12-18'
+via:
+- research:vector-design-font
+language: Rust
+license: Apache-2.0
+forms:
+- cli
+- library
+integration: cli
+install: cargo install resvg usvg / brew install resvg / prebuilt binaries
+activity:
+  stars: 4277
+  last_push: '2026-12-13'
+  latest_release: v0.51.0
+  archived: false
+status: triaged
+selected_for:
+- vector.render.raster
+- vector.svg.normalize
+- vector.text.to-path
+notes: 'vector-design-font: Fast, accurate, dependency-free SVG renderer; usvg flattens SVG and outlines
+  text.'

@@ -1,0 +1,21 @@
+source: github.com/qrohlf/trianglify
+name: Trianglify
+discovered: '2026-12-18'
+via:
+- research:vector-design-font
+language: JavaScript
+license: GPL-3.0
+forms:
+- library
+integration: library
+install: npm install trianglify
+activity:
+  stars: 10088
+  last_push: '2025-05-12'
+  latest_release: none
+  archived: false
+status: triaged
+could_add:
+- vector.generate.pattern
+notes: 'vector-design-font: Low-poly SVG backgrounds only; GPL and no push since 2025-05.'
+risks: GPL-3.0.

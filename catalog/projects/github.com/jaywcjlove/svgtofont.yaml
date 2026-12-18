@@ -1,0 +1,21 @@
+source: github.com/jaywcjlove/svgtofont
+name: svgtofont
+discovered: '2026-12-18'
+via:
+- research:vector-design-font
+language: TypeScript
+license: MIT
+forms:
+- cli
+- library
+integration: cli
+install: npm install -g svgtofont
+activity:
+  stars: 726
+  last_push: '2026-11-19'
+  latest_release: v6.6.0
+  archived: false
+status: triaged
+selected_for:
+- vector.convert.icon-font
+notes: 'vector-design-font: Active icon-font builder: TTF/WOFF/WOFF2/SVG font plus CSS.'

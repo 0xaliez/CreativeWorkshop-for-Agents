@@ -1,0 +1,22 @@
+source: github.com/qTipTip/Pylette
+name: Pylette
+discovered: '2026-12-18'
+via:
+- research:document-media-color
+language: Python
+license: MIT
+forms:
+- cli
+- library
+integration: cli
+install: pip install pylette
+activity:
+  stars: 171
+  last_push: '2026-12-10'
+  latest_release: 6.0.0
+  archived: false
+status: triaged
+could_add:
+- image.analyze.palette
+notes: 'document-media-color: Maintained palette extractor with CLI, JSON export and colour-space options.'
+risks: Small project.

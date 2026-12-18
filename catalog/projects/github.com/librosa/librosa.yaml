@@ -1,0 +1,22 @@
+source: github.com/librosa/librosa
+name: librosa
+discovered: '2026-12-18'
+via:
+- research:audio
+language: Python
+license: ISC
+forms:
+- library
+integration: library
+install: pip install librosa
+activity:
+  stars: 10213
+  last_push: '2026-12-17'
+  latest_release: 1.1.0
+  archived: false
+status: triaged
+selected_for:
+- audio.analyze.beats
+- audio.analyze.pitch
+- audio.analyze.tempo
+notes: 'audio: Standard permissive music-analysis library for tempo, beats, onsets and pitch tracking.'

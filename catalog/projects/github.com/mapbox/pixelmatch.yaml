@@ -1,0 +1,21 @@
+source: github.com/mapbox/pixelmatch
+name: pixelmatch
+discovered: '2026-12-18'
+via:
+- research:image
+language: JavaScript
+license: ISC
+forms:
+- library
+- cli
+integration: library
+install: npm install pixelmatch
+activity:
+  stars: 7051
+  last_push: '2026-11-24'
+  latest_release: v8.0.0
+  archived: false
+status: triaged
+could_add:
+- image.analyze.compare
+notes: 'image: Small reference pixel-diff with anti-alias detection; JS only, overlaps odiff.'

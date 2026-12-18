@@ -1,0 +1,28 @@
+source: github.com/ocrmypdf/OCRmyPDF
+name: OCRmyPDF
+discovered: '2026-12-18'
+via:
+- research:document-media-color
+language: Python
+license: MPL-2.0
+forms:
+- cli
+- library
+integration: cli
+install: pip install ocrmypdf (+ tesseract, ghostscript)
+activity:
+  stars: 35579
+  last_push: '2026-12-17'
+  latest_release: v17.15.1
+  archived: false
+status: triaged
+selected_for:
+- document.ocr.searchable-pdf
+- document.pdf.compress
+- document.pdf.to-pdfa
+could_add:
+- document.ocr.text
+notes: 'document-media-color: Reference tool for searchable PDFs; its optimiser and PDF/A output also
+  cover compress and archiving.'
+risks: 'Requires Ghostscript (AGPL-3.0) as an external program: keep it a separate process. JBIG2 needs
+  jbig2enc installed separately.'

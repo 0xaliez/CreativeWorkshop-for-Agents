@@ -1,0 +1,24 @@
+source: github.com/tesseract-ocr/tesseract
+name: Tesseract
+discovered: '2026-12-18'
+via:
+- research:document-media-color
+language: C++
+license: Apache-2.0
+weights_license: Apache-2.0 (tessdata_fast/best)
+forms:
+- cli
+- library
+integration: cli
+install: brew install tesseract / apt install tesseract-ocr
+activity:
+  stars: 77966
+  last_push: '2026-12-16'
+  latest_release: 5.5.5
+  archived: false
+status: triaged
+selected_for:
+- image.analyze.text
+notes: 'document-media-color: Standard OCR engine; required by OCRmyPDF anyway, so image OCR adds no new
+  dependency.'
+risks: Weaker than deep-learning OCR on photos of scenes and handwriting.

@@ -1,0 +1,22 @@
+source: github.com/bbc/audiowaveform
+name: audiowaveform
+discovered: '2026-12-18'
+via:
+- research:audio
+language: C++
+license: GPL-3.0
+forms:
+- cli
+- library
+integration: cli
+install: brew install audiowaveform
+activity:
+  stars: 2181
+  last_push: '2025-08-24'
+  latest_release: 1.10.3
+  archived: false
+status: triaged
+could_add:
+- audio.analyze.waveform
+notes: 'audio: Waveform peak data (JSON/.dat) for web players; GPL.'
+risks: GPL-3.0

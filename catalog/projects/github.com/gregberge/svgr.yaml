@@ -1,0 +1,22 @@
+source: github.com/gregberge/svgr
+name: SVGR
+discovered: '2026-12-18'
+via:
+- research:vector-design-font
+language: TypeScript
+license: MIT
+forms:
+- cli
+- library
+integration: cli
+install: npm install -g @svgr/cli
+activity:
+  stars: 11062
+  last_push: '2026-03-01'
+  latest_release: v8.1.0
+  archived: false
+status: triaged
+selected_for:
+- vector.convert.react-component
+notes: 'vector-design-font: The standard SVG-to-React transformer.'
+risks: Last release 2023-08; commits continue.

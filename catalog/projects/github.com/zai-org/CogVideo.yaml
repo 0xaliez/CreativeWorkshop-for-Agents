@@ -1,0 +1,24 @@
+source: github.com/zai-org/CogVideo
+name: CogVideoX
+discovered: '2026-12-18'
+via:
+- research:video
+language: Python
+license: Apache-2.0
+weights_license: other (CogVideoX license on the 5B models)
+forms:
+- cli
+- library
+integration: library
+install: pip install diffusers (CogVideoX pipelines)
+activity:
+  stars: 13402
+  last_push: '2025-11-04'
+  latest_release: v1.0
+  archived: false
+status: triaged
+could_add:
+- video.generate.from-image
+- video.generate.from-text
+notes: 'video: Older generation and custom weights license on the larger models.'
+risks: Custom weights license

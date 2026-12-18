@@ -1,0 +1,19 @@
+source: github.com/SYSTRAN/faster-whisper
+name: faster-whisper
+discovered: '2026-12-18'
+via:
+- research:audio
+language: Python
+license: MIT
+weights_license: MIT (Whisper)
+forms:
+- library
+integration: library
+install: pip install faster-whisper
+activity:
+  stars: 27598
+  last_push: '2026-12-17'
+  latest_release: v1.2.1
+  archived: false
+status: triaged
+notes: 'audio: Already used inside WhisperX as the backend.'

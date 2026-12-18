@@ -1,0 +1,24 @@
+source: github.com/RodZill4/material-maker
+name: Material Maker
+discovered: '2026-12-18'
+via:
+- research:3d-animation
+language: GDScript
+license: MIT
+forms:
+- app
+- cli
+integration: cli
+install: release binaries (Godot app)
+activity:
+  stars: 6563
+  last_push: '2026-12-05'
+  latest_release: '1.8'
+  archived: false
+status: triaged
+could_add:
+- material.generate.procedural
+- material.texture.make-tileable
+notes: '3d-animation: Rich procedural material library with CLI export of .ptex graphs; could replace
+  Blender for procedural textures'
+risks: needs Godot renderer (GPU/display) even for CLI

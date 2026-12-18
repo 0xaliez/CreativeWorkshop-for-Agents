@@ -1,0 +1,22 @@
+source: github.com/VAST-AI-Research/TripoSR
+name: TripoSR
+discovered: '2026-12-18'
+via:
+- research:3d-animation
+language: Python
+license: MIT
+weights_license: MIT (stabilityai/TripoSR)
+forms:
+- library
+- cli
+integration: cli
+install: git clone + pip install -r requirements.txt
+activity:
+  stars: 7713
+  last_push: '2026-06-04'
+  latest_release: none
+  archived: false
+status: triaged
+could_add:
+- 3d.generate.from-image
+notes: '3d-animation: Fast, small image-to-3D; lower quality than TRELLIS'

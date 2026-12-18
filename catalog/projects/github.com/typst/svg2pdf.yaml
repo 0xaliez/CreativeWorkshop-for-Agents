@@ -1,0 +1,22 @@
+source: github.com/typst/svg2pdf
+name: svg2pdf
+discovered: '2026-12-18'
+via:
+- research:vector-design-font
+language: Rust
+license: Apache-2.0
+forms:
+- cli
+- library
+integration: cli
+install: cargo install svg2pdf-cli
+activity:
+  stars: 411
+  last_push: '2026-07-10'
+  latest_release: v0.13.0
+  archived: true
+status: triaged
+could_add:
+- vector.convert.pdf
+notes: 'vector-design-font: Permissive SVG-to-PDF, but archived.'
+risks: Archived.

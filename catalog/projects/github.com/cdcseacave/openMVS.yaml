@@ -1,0 +1,21 @@
+source: github.com/cdcseacave/openMVS
+name: OpenMVS
+discovered: '2026-12-18'
+via:
+- research:3d-animation
+language: C++
+license: AGPL-3.0
+forms:
+- cli
+integration: cli
+install: build from source / docker
+activity:
+  stars: 4359
+  last_push: '2026-12-12'
+  latest_release: v2.4.0
+  archived: false
+status: triaged
+could_add:
+- 3d.generate.from-photos
+notes: '3d-animation: Better meshing/texturing after COLMAP, but AGPL'
+risks: AGPL

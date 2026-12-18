@@ -1,0 +1,38 @@
+source: github.com/pdfcpu/pdfcpu
+name: pdfcpu
+discovered: '2026-12-18'
+via:
+- research:document-media-color
+language: Go
+license: Apache-2.0
+forms:
+- cli
+- library
+integration: cli
+install: brew install pdfcpu (or static Go binary)
+activity:
+  stars: 8949
+  last_push: '2026-11-02'
+  latest_release: v0.16.4
+  archived: false
+status: triaged
+selected_for:
+- document.extract.images
+- document.pdf.decrypt
+- document.pdf.delete-pages
+- document.pdf.encrypt
+- document.pdf.extract-pages
+- document.pdf.fill-form
+- document.pdf.merge
+- document.pdf.page-numbers
+- document.pdf.read-form
+- document.pdf.rotate
+- document.pdf.split
+- document.pdf.watermark
+could_add:
+- document.extract.attachments
+- document.pdf.crop
+- document.pdf.impose
+notes: 'document-media-color: PDF anchor: one static binary for merge/split/pages/rotate/encrypt/stamp/page
+  numbers/forms/image extraction.'
+risks: Less tolerant than qpdf of badly broken files; route those through document.pdf.repair first.

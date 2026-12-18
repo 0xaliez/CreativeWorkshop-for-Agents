@@ -1,0 +1,20 @@
+source: github.com/elalish/manifold
+name: Manifold
+discovered: '2026-12-18'
+via:
+- research:3d-animation
+language: C++
+license: Apache-2.0
+forms:
+- library
+integration: library
+install: pip install manifold3d
+activity:
+  stars: 2504
+  last_push: '2026-12-18'
+  latest_release: v4.0.0
+  archived: false
+status: triaged
+could_add:
+- 3d.mesh.boolean
+notes: '3d-animation: Used as trimesh''s boolean engine; direct use adds nothing for now'

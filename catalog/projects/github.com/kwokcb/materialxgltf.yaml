@@ -1,0 +1,21 @@
+source: github.com/kwokcb/materialxgltf
+name: materialxgltf
+discovered: '2026-12-18'
+via:
+- research:3d-animation
+language: Python
+license: MIT
+forms:
+- library
+integration: library
+install: pip install materialxgltf
+activity:
+  stars: 9
+  last_push: '2026-08-26'
+  latest_release: n/a
+  archived: false
+status: triaged
+could_add:
+- material.convert.format
+notes: '3d-animation: glTF <-> MaterialX file conversion; very small project'
+risks: single maintainer

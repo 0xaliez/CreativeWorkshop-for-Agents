@@ -1,0 +1,22 @@
+source: github.com/PeterL1n/RobustVideoMatting
+name: RobustVideoMatting
+discovered: '2026-12-18'
+via:
+- research:video
+language: Python
+license: GPL-3.0
+weights_license: GPL-3.0 (repo)
+forms:
+- library
+integration: library
+install: torch.hub / git clone
+activity:
+  stars: 9723
+  last_push: '2024-04-02'
+  latest_release: v1.0.0
+  archived: false
+status: triaged
+could_add:
+- video.segment.remove-background
+notes: 'video: Best known video matting model; GPL-3.0 and inactive since 2024.'
+risks: GPL, unmaintained

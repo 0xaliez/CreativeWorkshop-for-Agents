@@ -1,0 +1,21 @@
+source: github.com/btmills/geopattern
+name: GeoPattern
+discovered: '2026-12-18'
+via:
+- research:vector-design-font
+language: JavaScript
+license: MIT
+forms:
+- library
+integration: library
+install: npm install geopattern
+activity:
+  stars: 1842
+  last_push: '2021-05-19'
+  latest_release: v1.2.3
+  archived: false
+status: triaged
+could_add:
+- vector.generate.pattern
+notes: 'vector-design-font: Seeded geometric SVG patterns, but unmaintained since 2021.'
+risks: Inactive.

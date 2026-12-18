@@ -1,0 +1,21 @@
+source: github.com/fonttools/fontspector
+name: fontspector
+discovered: '2026-12-18'
+via:
+- research:vector-design-font
+language: Rust
+license: Apache-2.0
+forms:
+- cli
+integration: cli
+install: cargo install fontspector / prebuilt binaries
+activity:
+  stars: 126
+  last_push: '2026-12-18'
+  latest_release: fontspector-v1.9.3
+  archived: false
+status: triaged
+selected_for:
+- font.validate.qa
+notes: 'vector-design-font: Rust successor to Font Bakery with the same check profiles; actively released.'
+risks: Young project; fewer stars than Font Bakery.

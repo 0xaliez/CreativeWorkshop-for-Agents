@@ -1,0 +1,20 @@
+source: github.com/hkchengrex/MMAudio
+name: MMAudio
+discovered: '2026-12-18'
+via:
+- research:audio
+language: Python
+license: MIT
+weights_license: CC-BY-NC-4.0
+forms:
+- library
+integration: library
+install: git clone
+activity:
+  stars: 2419
+  last_push: '2026-02-23'
+  latest_release: v0.1
+  archived: false
+status: triaged
+notes: 'audio: Video-to-audio foley (belongs to video domain); non-commercial weights.'
+risks: non-commercial weights

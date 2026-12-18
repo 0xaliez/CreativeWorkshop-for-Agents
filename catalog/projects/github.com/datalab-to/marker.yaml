@@ -1,0 +1,25 @@
+source: github.com/datalab-to/marker
+name: Marker
+discovered: '2026-12-18'
+via:
+- research:document-media-color
+language: Python
+license: Apache-2.0
+weights_license: modified OpenRAIL-M (commercial limits)
+forms:
+- cli
+- library
+integration: library
+install: pip install marker-pdf
+activity:
+  stars: 41290
+  last_push: '2026-12-17'
+  latest_release: v2.2.1
+  archived: false
+status: triaged
+could_add:
+- document.extract.markdown
+- document.extract.tables
+notes: 'document-media-color: Strong accuracy, but model weights are under a modified OpenRAIL-M with
+  commercial limits.'
+risks: Weights not open for commercial use above thresholds.

@@ -1,0 +1,22 @@
+source: github.com/contentauth/c2pa-rs
+name: c2pa-rs
+discovered: '2026-12-18'
+via:
+- research:document-media-color
+language: Rust
+license: MIT OR Apache-2.0
+forms:
+- library
+integration: library
+install: cargo add c2pa / pip install c2pa-python
+activity:
+  stars: 468
+  last_push: '2026-12-17'
+  latest_release: c2pa-v0.92.8
+  archived: false
+status: triaged
+could_add:
+- media.provenance.sign
+- media.provenance.verify
+notes: 'document-media-color: The SDK under c2patool; use directly if we need in-process signing.'
+risks: GitHub reports NOASSERTION; repo ships LICENSE-MIT and LICENSE-APACHE.

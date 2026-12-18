@@ -1,0 +1,22 @@
+source: github.com/Stability-AI/stable-fast-3d
+name: Stable Fast 3D
+discovered: '2026-12-18'
+via:
+- research:3d-animation
+language: Python
+license: Stability AI Community License
+weights_license: stabilityai-ai-community (stabilityai/stable-fast-3d)
+forms:
+- library
+integration: library
+install: git clone + pip
+activity:
+  stars: 2008
+  last_push: '2025-01-22'
+  latest_release: none
+  archived: false
+status: triaged
+could_add:
+- 3d.generate.from-image
+notes: '3d-animation: Fast, but revenue-capped licence and no activity in 12+ months'
+risks: restrictive weights licence

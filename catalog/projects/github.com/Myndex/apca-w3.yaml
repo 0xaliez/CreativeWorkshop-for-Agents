@@ -1,0 +1,21 @@
+source: github.com/Myndex/apca-w3
+name: apca-w3 (APCA)
+discovered: '2026-12-18'
+via:
+- research:document-media-color
+language: JavaScript
+license: proprietary (All Rights Reserved)
+forms:
+- library
+integration: library
+install: npm install apca-w3
+activity:
+  stars: 222
+  last_push: '2026-05-06'
+  latest_release: none
+  archived: false
+status: triaged
+could_add:
+- color.accessibility.contrast
+notes: 'document-media-color: Reference APCA contrast; licence is not open source.'
+risks: 'Not open source: do not integrate.'

@@ -1,0 +1,21 @@
+source: github.com/Wan-Video/Wan2.1
+name: Wan2.1
+discovered: '2026-12-18'
+via:
+- research:video
+language: Python
+license: Apache-2.0
+weights_license: Apache-2.0
+forms:
+- cli
+integration: cli
+install: git clone + pip
+activity:
+  stars: 17736
+  last_push: '2026-03-05'
+  latest_release: none
+  archived: false
+status: triaged
+could_add:
+- video.generate.from-text
+notes: 'video: Superseded by Wan2.2; adds VACE video editing models.'

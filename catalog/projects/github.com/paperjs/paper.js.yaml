@@ -1,0 +1,22 @@
+source: github.com/paperjs/paper.js
+name: Paper.js
+discovered: '2026-12-18'
+via:
+- research:vector-design-font
+language: TypeScript
+license: MIT
+forms:
+- library
+integration: library
+install: npm install paper
+activity:
+  stars: 15258
+  last_push: '2026-12-17'
+  latest_release: v0.17.0
+  archived: false
+status: triaged
+could_add:
+- vector.path.boolean
+- vector.path.simplify
+notes: 'vector-design-font: Strong booleans and simplify, but needs a canvas/jsdom shim to run headless.'
+risks: API shows NOASSERTION; LICENSE.txt is MIT.

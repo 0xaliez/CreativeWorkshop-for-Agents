@@ -1,0 +1,23 @@
+source: github.com/343dev/optimizt
+name: optimizt
+discovered: '2026-12-18'
+via:
+- research:image
+language: JavaScript
+license: MIT
+forms:
+- cli
+integration: cli
+install: npm install -g @343dev/optimizt
+activity:
+  stars: 186
+  last_push: '2026-09-28'
+  latest_release: v13.0.0
+  archived: false
+status: triaged
+could_add:
+- image.compress.lossy
+- image.compress.optimize
+notes: 'image: Node CLI that optimises PNG/JPEG/GIF/SVG and creates AVIF/WebP; smaller and less established
+  than caesium.'
+risks: Wraps sharp/gifsicle etc.; small project.

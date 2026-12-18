@@ -1,0 +1,21 @@
+source: github.com/fonttools/fontbakery
+name: Font Bakery
+discovered: '2026-12-18'
+via:
+- research:vector-design-font
+language: Python
+license: Apache-2.0
+forms:
+- cli
+integration: cli
+install: pip install fontbakery
+activity:
+  stars: 718
+  last_push: '2025-11-04'
+  latest_release: v1.1.0
+  archived: false
+status: triaged
+could_add:
+- font.validate.qa
+notes: 'vector-design-font: Superseded by fontspector.'
+risks: No push since 2025-11.

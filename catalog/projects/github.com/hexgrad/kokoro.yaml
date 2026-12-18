@@ -1,0 +1,22 @@
+source: github.com/hexgrad/kokoro
+name: Kokoro
+discovered: '2026-12-18'
+via:
+- research:audio
+language: Python
+license: Apache-2.0
+weights_license: Apache-2.0 (hexgrad/Kokoro-82M)
+forms:
+- library
+integration: library
+install: pip install kokoro
+activity:
+  stars: 10881
+  last_push: '2025-08-06'
+  latest_release: kokoro 0.9.4 (PyPI, 2025-04-05)
+  archived: false
+status: triaged
+could_add:
+- audio.generate.speech
+notes: 'audio: Much lighter/faster CPU TTS; no cloning and repo inactive for 16 months.'
+risks: inactive

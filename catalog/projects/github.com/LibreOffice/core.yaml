@@ -1,0 +1,28 @@
+source: github.com/LibreOffice/core
+name: LibreOffice (headless)
+discovered: '2026-12-18'
+via:
+- research:document-media-color
+language: C++
+license: MPL-2.0
+forms:
+- cli
+- service
+integration: cli
+install: brew install --cask libreoffice / apt install libreoffice / container
+activity:
+  stars: 4803
+  last_push: '2026-12-18'
+  latest_release: libreoffice-26.8.4.1 (tag)
+  archived: false
+status: triaged
+selected_for:
+- document.convert.office-format
+- document.convert.office-to-pdf
+could_add:
+- document.pdf.to-pdfa
+notes: 'document-media-color: Only open-source option with good fidelity for Office→PDF and Office format
+  conversion.'
+risks: Large install; one soffice process per conversion (use a separate profile dir for parallel runs).
+  GitHub repo is a read-only mirror (main repo on gerrit); GitHub reports GPL-3.0, project licence is
+  MPL-2.0.

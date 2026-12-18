@@ -1,0 +1,22 @@
+source: github.com/vercel/satori
+name: Satori
+discovered: '2026-12-18'
+via:
+- research:vector-design-font
+language: TypeScript
+license: MPL-2.0
+forms:
+- library
+integration: library
+install: npm install satori
+activity:
+  stars: 14302
+  last_push: '2026-12-18'
+  latest_release: 0.67.1
+  archived: false
+status: triaged
+could_add:
+- design.template.render
+notes: 'vector-design-font: Light JSX/JSON-to-SVG layout without a browser (pairs with resvg); CSS subset
+  only.'
+risks: MPL-2.0 (file-level copyleft).

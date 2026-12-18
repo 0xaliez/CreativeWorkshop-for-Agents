@@ -1,0 +1,21 @@
+source: github.com/opencv/opencv_zoo
+name: OpenCV Zoo
+discovered: '2026-12-18'
+via:
+- research:image-ai
+language: Python
+license: Apache-2.0
+weights_license: per model
+forms:
+- library
+integration: library
+install: pip install opencv-python + model files
+activity:
+  stars: 1187
+  last_push: '2026-10-20'
+  latest_release: 4.10.0
+  archived: false
+status: triaged
+could_add:
+- image.analyze.detect-faces
+notes: 'image-ai: YuNet face detection via OpenCV DNN; MediaPipe also gives landmarks and pose.'

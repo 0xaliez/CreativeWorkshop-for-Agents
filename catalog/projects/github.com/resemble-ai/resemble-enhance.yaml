@@ -1,0 +1,22 @@
+source: github.com/resemble-ai/resemble-enhance
+name: Resemble Enhance
+discovered: '2026-12-18'
+via:
+- research:audio
+language: Python
+license: MIT
+weights_license: MIT
+forms:
+- library
+integration: library
+install: pip install resemble-enhance
+activity:
+  stars: 2531
+  last_push: '2024-12-03'
+  latest_release: 0.0.1
+  archived: false
+status: triaged
+could_add:
+- audio.restore.enhance-speech
+notes: 'audio: Denoise + bandwidth extension; inactive since 2024-12.'
+risks: inactive

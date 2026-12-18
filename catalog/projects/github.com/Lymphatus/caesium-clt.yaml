@@ -1,0 +1,27 @@
+source: github.com/Lymphatus/caesium-clt
+name: caesium-clt (libcaesium)
+discovered: '2026-12-18'
+via:
+- research:image
+language: Rust
+license: Apache-2.0
+forms:
+- cli
+- library
+integration: cli
+install: brew install caesiumclt / cargo install caesiumclt
+activity:
+  stars: 594
+  last_push: '2026-10-07'
+  latest_release: v1.5.0
+  archived: false
+status: triaged
+selected_for:
+- image.animated.optimize
+- image.compress.lossy
+- image.compress.optimize
+notes: 'image: One CLI for lossless and lossy compression of JPEG (mozjpeg), PNG (oxipng + libimagequant),
+  WebP and GIF, with quality and max-size targets.'
+risks: 'Declared Apache-2.0, but default builds link libimagequant (GPL-3.0-or-later) and gifski (AGPL-3.0):
+  treat the binary as copyleft and run it only as a separate process. Small team (one main maintainer).
+  No AVIF/JXL (Pillow covers AVIF encoding).'

@@ -1,0 +1,26 @@
+source: github.com/AcademySoftwareFoundation/MaterialX
+name: MaterialX
+discovered: '2026-12-18'
+via:
+- research:3d-animation
+language: C++/Python
+license: Apache-2.0
+forms:
+- library
+- cli
+integration: library
+install: pip install MaterialX
+activity:
+  stars: 2335
+  last_push: '2026-12-14'
+  latest_release: v1.39.6
+  archived: false
+status: triaged
+selected_for:
+- material.convert.shading-model
+- material.texture.bake
+could_add:
+- material.render.preview
+- material.validate
+notes: '3d-animation: ASWF material standard; shader translation and texture baking built in'
+risks: baking/rendering needs an OpenGL context (headless via EGL/OSMesa)

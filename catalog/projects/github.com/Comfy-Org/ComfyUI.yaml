@@ -1,0 +1,25 @@
+source: github.com/Comfy-Org/ComfyUI
+name: ComfyUI
+discovered: '2026-12-18'
+via:
+- research:image-ai
+language: Python
+license: GPL-3.0
+forms:
+- service
+integration: service
+install: pip install comfy-cli; comfy install
+activity:
+  stars: 151853
+  last_push: '2026-12-18'
+  latest_release: v0.49.0
+  archived: false
+status: triaged
+could_add:
+- image.generate.edit
+- image.generate.from-text
+- image.generate.inpaint
+- image.generate.relight
+notes: 'image-ai: Could run every generative workflow as a headless service, but GPL-3.0 and a node-graph
+  runtime; diffusers covers the same models as a library.'
+risks: GPL-3.0 (process boundary only).

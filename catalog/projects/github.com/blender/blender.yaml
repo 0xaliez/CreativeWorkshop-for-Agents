@@ -1,0 +1,34 @@
+source: github.com/blender/blender
+name: Blender
+discovered: '2026-12-18'
+via:
+- research:3d-animation
+language: C++/Python
+license: GPL-3.0-or-later
+forms:
+- cli
+- scripting-api
+integration: scripting-api
+install: official binaries (blender.org), snap, Homebrew cask, or pip install bpy
+activity:
+  stars: 23919
+  last_push: '2026-12-18'
+  latest_release: v5.3.1 (tag)
+  archived: false
+status: triaged
+selected_for:
+- 3d.format.convert
+- 3d.mesh.remesh
+- 3d.render.still
+- 3d.render.thumbnail
+- 3d.render.turntable
+- 3d.texture.bake
+- 3d.uv.unwrap
+- material.generate.procedural
+could_add:
+- 3d.animate.retarget
+- 3d.mesh.decimate
+- 3d.mesh.repair
+notes: '3d-animation: Broadest 3D tool: reads/writes FBX and USD, renders, unwraps, bakes and remeshes
+  headless via blender -b -P'
+risks: 'GPL: run only as a separate process (blender -b); large install (~1 GB); GPU optional for Cycles'

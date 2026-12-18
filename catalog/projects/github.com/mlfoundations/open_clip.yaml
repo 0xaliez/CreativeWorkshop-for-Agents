@@ -1,0 +1,21 @@
+source: github.com/mlfoundations/open_clip
+name: OpenCLIP
+discovered: '2026-12-18'
+via:
+- research:image-ai
+language: Python
+license: MIT
+forms:
+- library
+integration: library
+install: pip install open-clip-torch
+activity:
+  stars: 14340
+  last_push: '2026-12-17'
+  latest_release: v4.3.0
+  archived: false
+status: triaged
+could_add:
+- image.analyze.embed
+notes: 'image-ai: Many CLIP checkpoints; transformers already runs SigLIP 2.'
+risks: Weights licences vary by checkpoint.

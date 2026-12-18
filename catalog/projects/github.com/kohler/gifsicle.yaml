@@ -1,0 +1,22 @@
+source: github.com/kohler/gifsicle
+name: gifsicle
+discovered: '2026-12-18'
+via:
+- research:image
+language: C
+license: GPL-2.0
+forms:
+- cli
+integration: cli
+install: brew install gifsicle
+activity:
+  stars: 4383
+  last_push: '2026-12-17'
+  latest_release: v1.100 (tag)
+  archived: false
+status: triaged
+could_add:
+- image.animated.optimize
+notes: 'image: Reference GIF optimiser (lossless frame optimisation -O3, --lossy, resize); add if caesium''s
+  GIF output is not good enough.'
+risks: 'GPL-2.0: separate process only.'

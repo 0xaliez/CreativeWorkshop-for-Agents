@@ -1,0 +1,24 @@
+source: github.com/Tencent-Hunyuan/Hunyuan3D-2.1
+name: Hunyuan3D 2.1
+discovered: '2026-12-18'
+via:
+- research:3d-animation
+language: Python
+license: Tencent Hunyuan Community License
+weights_license: tencent-hunyuan-community (tencent/Hunyuan3D-2.1)
+forms:
+- library
+integration: library
+install: git clone + pip
+activity:
+  stars: 4783
+  last_push: '2025-10-17'
+  latest_release: none
+  archived: false
+status: triaged
+could_add:
+- 3d.generate.from-image
+- 3d.texture.generate
+notes: '3d-animation: Strong shape + texture painting, but weights licence excludes EU/UK/South Korea
+  and caps large users'
+risks: restrictive weights licence; not commercially clean

@@ -1,0 +1,22 @@
+source: github.com/AngusJohnson/Clipper2
+name: Clipper2
+discovered: '2026-12-18'
+via:
+- research:vector-design-font
+language: C++
+license: BSL-1.0
+forms:
+- library
+integration: library
+install: build from source / language bindings
+activity:
+  stars: 2527
+  last_push: '2026-10-28'
+  latest_release: Clipper2_2.0.1
+  archived: true
+status: triaged
+could_add:
+- vector.path.boolean
+- vector.path.offset
+notes: 'vector-design-font: Precise polygon offsetting, but polygons only (no curves) and repo is archived.'
+risks: Archived.

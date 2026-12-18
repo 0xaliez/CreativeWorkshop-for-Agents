@@ -1,0 +1,22 @@
+source: github.com/google/fonts
+name: Google Fonts repository
+discovered: '2026-12-18'
+via:
+- research:vector-design-font
+language: HTML
+license: per-font (OFL-1.1 / Apache-2.0 / UFL-1.0)
+forms:
+- service
+integration: service
+install: git / download from repository
+activity:
+  stars: 20910
+  last_push: '2026-12-18'
+  latest_release: none
+  archived: false
+status: triaged
+could_add:
+- font.discover.download
+- font.discover.search
+notes: 'vector-design-font: Source of most open fonts; Fontsource already indexes it with a keyless API.'
+risks: No repo-level license; per-family licenses.

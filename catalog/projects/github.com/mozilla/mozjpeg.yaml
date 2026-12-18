@@ -1,0 +1,24 @@
+source: github.com/mozilla/mozjpeg
+name: mozjpeg
+discovered: '2026-12-18'
+via:
+- research:image
+language: C
+license: IJG / BSD-3-Clause / Zlib
+forms:
+- cli
+- library
+integration: cli
+install: brew install mozjpeg
+activity:
+  stars: 5758
+  last_push: '2025-06-23'
+  latest_release: v4.1.1 (2022-08-15)
+  archived: false
+status: triaged
+could_add:
+- image.compress.lossy
+- image.compress.optimize
+notes: 'image: Reference JPEG optimiser, already used inside caesium; standalone repo has no release since
+  2022 and no push in the last 12 months.'
+risks: Maintenance is slow.

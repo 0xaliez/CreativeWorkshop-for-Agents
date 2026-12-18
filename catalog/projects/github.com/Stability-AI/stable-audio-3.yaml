@@ -1,0 +1,24 @@
+source: github.com/Stability-AI/stable-audio-3
+name: Stable Audio 3
+discovered: '2026-12-18'
+via:
+- research:audio
+language: Python
+license: MIT
+weights_license: Stability AI Community License (stable-audio-community; gated)
+forms:
+- library
+integration: library
+install: git clone + uv sync
+activity:
+  stars: 947
+  last_push: '2026-11-25'
+  latest_release: none (no releases/tags)
+  archived: false
+status: triaged
+selected_for:
+- audio.generate.sound-effect
+notes: 'audio: Only reasonable-quality SFX model whose weights allow any commercial use; small-sfx runs
+  on CPU/Apple Silicon.'
+risks: 'Weights: free commercial use only under Stability''s revenue threshold, enterprise licence above
+  it; gated download; repo young.'

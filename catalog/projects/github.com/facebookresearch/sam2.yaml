@@ -1,0 +1,27 @@
+source: github.com/facebookresearch/sam2
+name: SAM 2
+discovered: '2026-12-18'
+via:
+- research:image-ai
+- research:video
+language: Python
+license: Apache-2.0
+weights_license: Apache-2.0
+forms:
+- library
+integration: library
+install: pip install sam2
+activity:
+  stars: 20375
+  last_push: '2026-05-30'
+  latest_release: sam2 1.1.0 (PyPI)
+  archived: false
+status: triaged
+could_add:
+- image.segment.prompt
+- video.segment.remove-background
+- video.segment.track-object
+notes: 'image-ai: Upstream of the chosen checkpoint; the transformers port avoids a second runtime. |
+  video: Tracks a prompted object through a video; needs a point/box prompt, so it is not a one-step background
+  remover.'
+risks: GPU recommended

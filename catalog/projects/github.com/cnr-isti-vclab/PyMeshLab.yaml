@@ -1,0 +1,23 @@
+source: github.com/cnr-isti-vclab/PyMeshLab
+name: PyMeshLab
+discovered: '2026-12-18'
+via:
+- research:3d-animation
+language: C++/Python
+license: GPL-3.0
+forms:
+- library
+integration: library
+install: pip install pymeshlab
+activity:
+  stars: 1007
+  last_push: '2026-02-03'
+  latest_release: v2025.7.post1
+  archived: false
+status: triaged
+could_add:
+- 3d.mesh.decimate
+- 3d.mesh.remesh
+- 3d.mesh.repair
+notes: '3d-animation: Strongest mesh filter set, but GPL in-process Python library'
+risks: GPL

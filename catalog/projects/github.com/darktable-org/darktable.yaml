@@ -1,0 +1,23 @@
+source: github.com/darktable-org/darktable
+name: darktable
+discovered: '2026-12-18'
+via:
+- research:image
+language: C
+license: GPL-3.0
+forms:
+- cli
+- application
+integration: cli
+install: brew install --cask darktable
+activity:
+  stars: 13645
+  last_push: '2026-12-18'
+  latest_release: release-5.6.2
+  archived: false
+status: triaged
+could_add:
+- image.format.develop-raw
+notes: 'image: darktable-cli applies full development styles (XMP sidecars) headless; much heavier than
+  rawpy and GPL.'
+risks: GPL-3.0; large desktop install; needs a display-less config.

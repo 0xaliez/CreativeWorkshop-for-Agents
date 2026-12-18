@@ -1,0 +1,22 @@
+source: github.com/xiph/rnnoise
+name: RNNoise
+discovered: '2026-12-18'
+via:
+- research:audio
+language: C
+license: BSD-3-Clause
+weights_license: BSD-3-Clause
+forms:
+- cli
+- library
+integration: cli
+install: build from source (also via FFmpeg arnndn)
+activity:
+  stars: 6006
+  last_push: '2025-02-22'
+  latest_release: v0.2
+  archived: false
+status: triaged
+could_add:
+- audio.restore.enhance-speech
+notes: 'audio: Tiny real-time denoiser; lower quality than DeepFilterNet, usable through FFmpeg arnndn.'

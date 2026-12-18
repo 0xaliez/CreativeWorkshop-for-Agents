@@ -1,0 +1,26 @@
+source: github.com/thorvg/thorvg
+name: ThorVG
+discovered: '2026-12-18'
+via:
+- research:3d-animation
+language: C++
+license: MIT
+forms:
+- library
+- cli
+integration: library
+install: pip install thorvg-python; Debian thorvg-tools (tvg-lottie2gif); meson build
+activity:
+  stars: 1966
+  last_push: '2026-12-18'
+  latest_release: v1.1.4
+  archived: false
+status: triaged
+selected_for:
+- animation.render.frames
+- animation.render.video
+could_add:
+- vector.render.png
+notes: '3d-animation: Fast permissive Lottie renderer with high spec conformance; same engine as LottieFiles
+  dotLottie players'
+risks: MP4/WebM needs FFmpeg for encoding

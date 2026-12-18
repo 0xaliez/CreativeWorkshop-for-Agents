@@ -1,0 +1,22 @@
+source: github.com/jsvine/pdfplumber
+name: pdfplumber
+discovered: '2026-12-18'
+via:
+- research:document-media-color
+language: Python
+license: MIT
+forms:
+- cli
+- library
+integration: library
+install: pip install pdfplumber
+activity:
+  stars: 10986
+  last_push: '2026-11-21'
+  latest_release: v0.11.11
+  archived: false
+status: triaged
+could_add:
+- document.extract.tables
+notes: 'document-media-color: Precise rule-based table/char extraction for digital PDFs; Docling covers
+  more formats.'

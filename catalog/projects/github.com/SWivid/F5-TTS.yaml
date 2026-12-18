@@ -1,0 +1,22 @@
+source: github.com/SWivid/F5-TTS
+name: F5-TTS
+discovered: '2026-12-18'
+via:
+- research:audio
+language: Python
+license: MIT
+weights_license: CC-BY-NC-4.0
+forms:
+- library
+integration: library
+install: pip install f5-tts
+activity:
+  stars: 15776
+  last_push: '2026-12-18'
+  latest_release: 1.2.0
+  archived: false
+status: triaged
+could_add:
+- audio.generate.speech-clone
+notes: 'audio: Strong voice cloning but non-commercial weights.'
+risks: non-commercial weights

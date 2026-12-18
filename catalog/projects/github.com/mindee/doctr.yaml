@@ -1,0 +1,20 @@
+source: github.com/mindee/doctr
+name: docTR
+discovered: '2026-12-18'
+via:
+- research:document-media-color
+language: Python
+license: Apache-2.0
+forms:
+- library
+integration: library
+install: pip install python-doctr
+activity:
+  stars: 6470
+  last_push: '2026-12-18'
+  latest_release: v1.2.0
+  archived: false
+status: triaged
+could_add:
+- image.analyze.text
+notes: 'document-media-color: Deep-learning OCR; overlaps PaddleOCR.'

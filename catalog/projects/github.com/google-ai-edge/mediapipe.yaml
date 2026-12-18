@@ -1,0 +1,30 @@
+source: github.com/google-ai-edge/mediapipe
+name: MediaPipe
+discovered: '2026-12-18'
+via:
+- research:image-ai
+- research:video
+language: C++ (Python API)
+license: Apache-2.0
+weights_license: Apache-2.0 (BlazeFace, Face Landmarker, Pose Landmarker model cards)
+forms:
+- library
+integration: library
+install: pip install mediapipe
+activity:
+  stars: 38223
+  last_push: '2026-12-18'
+  latest_release: v1.4.0
+  archived: false
+status: triaged
+selected_for:
+- image.analyze.detect-faces
+- image.analyze.face-landmarks
+- image.analyze.pose
+could_add:
+- video.effects.blur-faces
+- video.transform.reframe-smart
+notes: 'image-ai: Fast CPU face, face-mesh and pose models with permissive weights and prebuilt wheels
+  for macOS arm64 and Linux. | video: AutoFlip does saliency-aware reframing but ships only as a Bazel
+  example, not a package.'
+risks: Not installable as a tool

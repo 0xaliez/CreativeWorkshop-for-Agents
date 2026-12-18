@@ -1,0 +1,22 @@
+source: github.com/zeux/meshoptimizer
+name: meshoptimizer / gltfpack
+discovered: '2026-12-18'
+via:
+- research:3d-animation
+language: C++
+license: MIT
+forms:
+- cli
+- library
+integration: cli
+install: npm install -g gltfpack
+activity:
+  stars: 9548
+  last_push: '2026-12-13'
+  latest_release: v1.3
+  archived: false
+status: triaged
+could_add:
+- 3d.format.compress
+- 3d.mesh.decimate
+notes: '3d-animation: Used through glTF-Transform already; gltfpack is a one-shot alternative'

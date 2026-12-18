@@ -1,0 +1,21 @@
+source: github.com/tancredi/fantasticon
+name: fantasticon
+discovered: '2026-12-18'
+via:
+- research:vector-design-font
+language: TypeScript
+license: MIT
+forms:
+- cli
+- library
+integration: cli
+install: npm install -g fantasticon
+activity:
+  stars: 1121
+  last_push: '2026-01-04'
+  latest_release: v4.1.0
+  archived: false
+status: triaged
+could_add:
+- vector.convert.icon-font
+notes: 'vector-design-font: Equivalent icon-font builder; svgtofont is more recently active.'

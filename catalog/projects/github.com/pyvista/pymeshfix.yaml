@@ -1,0 +1,22 @@
+source: github.com/pyvista/pymeshfix
+name: PyMeshFix
+discovered: '2026-12-18'
+via:
+- research:3d-animation
+language: C++/Python
+license: GPL-3.0
+forms:
+- library
+- cli
+integration: library
+install: pip install pymeshfix
+activity:
+  stars: 413
+  last_push: '2026-11-01'
+  latest_release: v0.18.1
+  archived: false
+status: triaged
+could_add:
+- 3d.mesh.repair
+notes: '3d-animation: Makes meshes watertight robustly; GPL so would need a process wrapper'
+risks: GPL

@@ -1,0 +1,22 @@
+source: github.com/DepthAnything/Depth-Anything-V2
+name: Depth Anything V2
+discovered: '2026-12-18'
+via:
+- research:image-ai
+language: Python
+license: Apache-2.0
+weights_license: Apache-2.0 (Small); CC-BY-NC-4.0 (Base, Large)
+forms:
+- library
+integration: library
+install: transformers (depth-estimation pipeline)
+activity:
+  stars: 9355
+  last_push: '2026-03-24'
+  latest_release: none (no tags)
+  archived: false
+status: triaged
+could_add:
+- image.analyze.depth
+notes: 'image-ai: Upstream of the chosen Small checkpoint; the better Base/Large weights are non-commercial.'
+risks: Base/Large weights non-commercial.

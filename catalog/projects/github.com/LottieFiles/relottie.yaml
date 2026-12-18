@@ -1,0 +1,21 @@
+source: github.com/LottieFiles/relottie
+name: relottie
+discovered: '2026-12-18'
+via:
+- research:3d-animation
+language: TypeScript
+license: MIT
+forms:
+- cli
+- library
+integration: cli
+install: npm install -g @lottiefiles/relottie-cli
+activity:
+  stars: 69
+  last_push: '2026-12-15'
+  latest_release: '@lottiefiles/relottie-cli@1.16.0'
+  archived: false
+status: triaged
+could_add:
+- animation.lottie.edit
+notes: '3d-animation: Plugin-based Lottie AST tooling; could host recolour/retime edits later'

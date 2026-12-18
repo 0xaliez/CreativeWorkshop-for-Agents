@@ -1,0 +1,23 @@
+source: github.com/ArtifexSoftware/pdf2docx
+name: pdf2docx
+discovered: '2026-12-18'
+via:
+- research:document-media-color
+language: Python
+license: MIT
+forms:
+- cli
+- library
+integration: cli
+install: pip install pdf2docx
+activity:
+  stars: 3554
+  last_push: '2026-05-01'
+  latest_release: v0.5.13
+  archived: false
+status: triaged
+selected_for:
+- document.convert.pdf-to-docx
+notes: 'document-media-color: Best open-source PDF→DOCX with layout and tables.'
+risks: 'Depends on PyMuPDF (AGPL-3.0): run as a separate process. Slower release cadence (last push May
+  2026).'

@@ -1,0 +1,22 @@
+source: github.com/rhash/RHash
+name: RHash
+discovered: '2026-12-18'
+via:
+- research:document-media-color
+language: C
+license: 0BSD
+forms:
+- cli
+- library
+integration: cli
+install: brew install rhash / apt install rhash
+activity:
+  stars: 742
+  last_push: '2026-12-14'
+  latest_release: v1.4.7
+  archived: false
+status: triaged
+selected_for:
+- media.hash.checksum
+notes: 'document-media-color: One CLI for every common checksum incl. SHA-2/3, BLAKE2 and BLAKE3, plus
+  verification of hash files.'

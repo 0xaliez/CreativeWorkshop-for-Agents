@@ -1,0 +1,21 @@
+source: github.com/khaledhosny/ots
+name: OpenType Sanitizer
+discovered: '2026-12-18'
+via:
+- research:vector-design-font
+language: C++
+license: BSD-3-Clause
+forms:
+- cli
+- library
+integration: cli
+install: pip install opentype-sanitizer
+activity:
+  stars: 315
+  last_push: '2026-11-18'
+  latest_release: v9.3.0
+  archived: false
+status: triaged
+could_add:
+- font.validate.web-safe
+notes: 'vector-design-font: Checks fonts the way browsers do; candidate for a later font.validate.web-safe.'

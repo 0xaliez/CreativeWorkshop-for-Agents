@@ -1,0 +1,22 @@
+source: github.com/libjxl/libjxl
+name: libjxl
+discovered: '2026-12-18'
+via:
+- research:image
+language: C++
+license: BSD-3-Clause
+forms:
+- cli
+- library
+integration: cli
+install: brew install jpeg-xl
+activity:
+  stars: 3901
+  last_push: '2026-12-18'
+  latest_release: v0.13.0
+  archived: false
+status: triaged
+could_add:
+- image.format.convert
+notes: 'image: Reference JPEG XL codec (cjxl/djxl, lossless JPEG recompression); add as a format extension
+  when JXL output is requested. Its jpegli encoder now lives in google/jpegli.'

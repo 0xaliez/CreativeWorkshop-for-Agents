@@ -1,0 +1,23 @@
+source: github.com/spotify/basic-pitch
+name: Basic Pitch
+discovered: '2026-12-18'
+via:
+- research:audio
+language: Python
+license: Apache-2.0
+weights_license: Apache-2.0 (model bundled in package)
+forms:
+- cli
+- library
+integration: cli
+install: pip install basic-pitch
+activity:
+  stars: 6251
+  last_push: '2025-11-13'
+  latest_release: v0.4.0 (2024-08-16)
+  archived: false
+status: triaged
+selected_for:
+- audio.transcribe.notes
+notes: 'audio: Lightweight, instrument-agnostic audio-to-MIDI with permissive bundled model; runs on CPU.'
+risks: Last release 2024; push activity in late 2025 only.

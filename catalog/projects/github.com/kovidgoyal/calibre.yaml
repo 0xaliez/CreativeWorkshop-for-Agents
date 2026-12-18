@@ -1,0 +1,22 @@
+source: github.com/kovidgoyal/calibre
+name: calibre (ebook-convert)
+discovered: '2026-12-18'
+via:
+- research:document-media-color
+language: Python
+license: GPL-3.0
+forms:
+- cli
+integration: cli
+install: brew install --cask calibre
+activity:
+  stars: 26777
+  last_push: '2026-12-18'
+  latest_release: v9.21.0
+  archived: false
+status: triaged
+could_add:
+- document.convert.markup
+notes: 'document-media-color: Best for EPUB/MOBI/AZW3 e-book conversion; add if e-book formats beyond
+  EPUB are needed.'
+risks: 'GPL-3.0: separate process.'

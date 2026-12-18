@@ -1,0 +1,32 @@
+source: github.com/exiftool/exiftool
+name: ExifTool
+discovered: '2026-12-18'
+via:
+- research:document-media-color
+language: Perl
+license: Artistic-1.0-Perl OR GPL-1.0-or-later
+forms:
+- cli
+- library
+integration: cli
+install: brew install exiftool / apt install libimage-exiftool-perl
+activity:
+  stars: 5442
+  last_push: '2026-12-15'
+  latest_release: 13.69 (exiftool.org/ver.txt)
+  archived: false
+status: triaged
+selected_for:
+- color.profile.inspect
+- media.metadata.read
+- media.metadata.strip
+- media.metadata.write
+- media.probe.file-type
+- media.probe.info
+could_add:
+- image.color.assign-profile
+- media.metadata.copy
+notes: 'document-media-color: Metadata anchor: reads/writes metadata in hundreds of formats incl. PDF,
+  video, audio and ICC; also probes and identifies file types.'
+risks: 'Same terms as Perl (GPL option): call as a separate process. Primary home is exiftool.org; GitHub
+  repo is the official mirror.'

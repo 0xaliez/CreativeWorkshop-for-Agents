@@ -1,0 +1,27 @@
+source: github.com/qpdf/qpdf
+name: qpdf
+discovered: '2026-12-18'
+via:
+- research:document-media-color
+language: C++
+license: Apache-2.0
+forms:
+- cli
+- library
+integration: cli
+install: brew install qpdf / apt install qpdf
+activity:
+  stars: 5675
+  last_push: '2026-12-14'
+  latest_release: v12.4.3
+  archived: false
+status: triaged
+selected_for:
+- document.pdf.flatten
+- document.pdf.repair
+could_add:
+- document.pdf.encrypt
+- document.pdf.linearize
+- document.pdf.merge
+notes: 'document-media-color: Reference for structural PDF work; best repair, also linearises; also flattens
+  annotations. Already a dependency of OCRmyPDF (via pikepdf).'

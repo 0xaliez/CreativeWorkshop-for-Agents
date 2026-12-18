@@ -1,0 +1,22 @@
+source: github.com/baegwangbin/DSINE
+name: DSINE
+discovered: '2026-12-18'
+via:
+- research:image-ai
+language: Python
+license: Imperial College custom (NOASSERTION)
+weights_license: Imperial College custom
+forms:
+- library
+integration: library
+install: git clone
+activity:
+  stars: 934
+  last_push: '2024-07-10'
+  latest_release: none (no tags)
+  archived: false
+status: triaged
+could_add:
+- image.analyze.normals
+notes: 'image-ai: Strong normal estimator but custom licence and inactive.'
+risks: Custom licence.

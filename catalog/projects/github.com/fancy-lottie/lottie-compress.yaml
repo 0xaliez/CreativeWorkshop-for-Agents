@@ -1,0 +1,23 @@
+source: github.com/fancy-lottie/lottie-compress
+name: lottie-compress
+discovered: '2026-12-18'
+via:
+- research:3d-animation
+language: JavaScript
+license: MIT
+forms:
+- library
+- cli
+integration: library
+install: npm install lottie-compress
+activity:
+  stars: 77
+  last_push: '2026-09-10'
+  latest_release: 1.3.0 (npm)
+  archived: false
+status: triaged
+selected_for:
+- animation.lottie.optimize
+notes: '3d-animation: Maintained, focused Lottie size reducer; most gains come from recompressing embedded
+  images'
+risks: small project; npm lists ISC while GitHub repo is MIT; little gain on pure-vector files

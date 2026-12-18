@@ -1,0 +1,19 @@
+source: github.com/LAION-AI/CLAP
+name: CLAP
+discovered: '2026-12-18'
+via:
+- research:audio
+language: Python
+license: CC0-1.0
+weights_license: per checkpoint
+forms:
+- library
+integration: library
+install: pip install laion-clap
+activity:
+  stars: 2383
+  last_push: '2025-05-15'
+  latest_release: none
+  archived: false
+status: triaged
+notes: 'audio: Zero-shot audio tagging/search; candidate for a future audio.analyze.classify.'

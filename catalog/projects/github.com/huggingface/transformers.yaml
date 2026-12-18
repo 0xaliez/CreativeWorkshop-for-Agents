@@ -1,0 +1,33 @@
+source: github.com/huggingface/transformers
+name: Transformers
+discovered: '2026-12-18'
+via:
+- research:image-ai
+language: Python
+license: Apache-2.0
+weights_license: Apache-2.0 (SAM 2.1, Grounding DINO, Qwen3-VL-4B, Depth-Anything-V2-Small, SigLIP 2);
+  MIT (Florence-2)
+forms:
+- library
+integration: library
+install: pip install transformers torch
+activity:
+  stars: 169999
+  last_push: '2026-12-18'
+  latest_release: v5.27.1
+  archived: false
+status: triaged
+selected_for:
+- image.analyze.ask
+- image.analyze.caption
+- image.analyze.depth
+- image.analyze.detect-objects
+- image.analyze.embed
+- image.analyze.tags
+- image.segment.everything
+- image.segment.prompt
+- image.segment.text
+notes: 'image-ai: One runtime with native ports of SAM 2/3, Grounding DINO, Florence-2, Qwen3-VL, Depth
+  Anything, SigLIP 2; safetensors weights, CPU/MPS/CUDA.'
+risks: Depth-Anything-V2 Base/Large are CC-BY-NC (use Small only); SAM 3 and DINOv3 are under custom Meta
+  licences; Qwen3-VL-4B is ~9 GB in bf16 and slow on CPU.

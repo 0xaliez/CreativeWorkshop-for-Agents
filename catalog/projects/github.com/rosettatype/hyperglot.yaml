@@ -1,0 +1,21 @@
+source: github.com/rosettatype/hyperglot
+name: Hyperglot
+discovered: '2026-12-18'
+via:
+- research:vector-design-font
+language: Python
+license: Apache-2.0
+forms:
+- cli
+- library
+integration: cli
+install: pip install hyperglot
+activity:
+  stars: 211
+  last_push: '2026-10-26'
+  latest_release: 0.8.2
+  archived: false
+status: triaged
+could_add:
+- font.inspect.languages
+notes: 'vector-design-font: Language-support detection; candidate for a later font.inspect.languages.'

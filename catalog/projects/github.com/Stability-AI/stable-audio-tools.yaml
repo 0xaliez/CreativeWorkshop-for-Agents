@@ -1,0 +1,22 @@
+source: github.com/Stability-AI/stable-audio-tools
+name: stable-audio-tools
+discovered: '2026-12-18'
+via:
+- research:audio
+language: Python
+license: MIT
+weights_license: Stability Community License (Stable Audio Open)
+forms:
+- library
+integration: library
+install: pip install stable-audio-tools
+activity:
+  stars: 3937
+  last_push: '2026-11-01'
+  latest_release: 0.0.20 (PyPI, 2026-05-20)
+  archived: false
+status: triaged
+could_add:
+- audio.generate.sound-effect
+notes: 'audio: Older Stable Audio Open stack; Stable Audio 3 repo supersedes it for inference.'
+risks: restricted weights

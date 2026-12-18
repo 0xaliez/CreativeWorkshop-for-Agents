@@ -1,0 +1,21 @@
+source: github.com/IanManske/Okolors
+name: Okolors
+discovered: '2026-12-18'
+via:
+- research:document-media-color
+language: Rust
+license: Apache-2.0
+forms:
+- cli
+- library
+integration: cli
+install: cargo install okolors
+activity:
+  stars: 86
+  last_push: '2026-11-18'
+  latest_release: v0.9.0
+  archived: false
+status: triaged
+could_add:
+- image.analyze.palette
+notes: 'document-media-color: Fast Oklab k-means palettes; Pylette is pip-installable and more active.'

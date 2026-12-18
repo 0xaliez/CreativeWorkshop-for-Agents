@@ -1,0 +1,27 @@
+source: github.com/m-bain/whisperX
+name: WhisperX
+discovered: '2026-12-18'
+via:
+- research:audio
+language: Python
+license: BSD-2-Clause
+weights_license: Whisper large-v3-turbo MIT; pyannote speaker-diarization-community-1 CC-BY-4.0 (gated)
+forms:
+- cli
+- library
+integration: cli
+install: pip install whisperx
+activity:
+  stars: 26919
+  last_push: '2026-11-21'
+  latest_release: v3.8.6
+  archived: false
+status: triaged
+selected_for:
+- audio.transcribe.detect-language
+- audio.transcribe.diarize
+- audio.transcribe.speech
+- audio.transcribe.subtitles
+notes: 'audio: One CLI gives transcript with word timestamps, SRT/VTT, diarization and language detection
+  on faster-whisper (CPU-capable).'
+risks: Diarization model is gated (HF token, attribution); no Metal acceleration on Mac (CPU int8).

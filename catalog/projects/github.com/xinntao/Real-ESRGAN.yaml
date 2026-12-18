@@ -1,0 +1,26 @@
+source: github.com/xinntao/Real-ESRGAN
+name: Real-ESRGAN
+discovered: '2026-12-18'
+via:
+- research:image-ai
+- research:video
+language: Python
+license: BSD-3-Clause
+weights_license: BSD-3-Clause
+forms:
+- cli
+- library
+integration: cli
+install: pip install realesrgan
+activity:
+  stars: 38235
+  last_push: '2024-08-06'
+  latest_release: v0.3.0
+  archived: false
+status: triaged
+could_add:
+- image.enhance.upscale
+- video.enhance.upscale
+notes: 'image-ai: Source of the chosen upscale weights; the repo itself is inactive since 2024, so it
+  runs through spandrel. | video: Permissive reference upscaler, but no pushes since 2024-08.'
+risks: Inactive.

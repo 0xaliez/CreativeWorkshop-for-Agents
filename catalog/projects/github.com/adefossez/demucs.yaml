@@ -1,0 +1,23 @@
+source: github.com/adefossez/demucs
+name: Demucs (maintained fork)
+discovered: '2026-12-18'
+via:
+- research:audio
+language: Python
+license: MIT
+weights_license: MIT (htdemucs*)
+forms:
+- library
+integration: library
+install: pip install demucs
+activity:
+  stars: 3718
+  last_push: '2026-10-26'
+  latest_release: 4.1.0 (PyPI, 2026-07-11)
+  archived: false
+status: triaged
+could_add:
+- audio.separate.stems
+- audio.separate.vocals
+notes: 'audio: Same models are reached through audio-separator, which also runs Roformer and de-reverb
+  models.'

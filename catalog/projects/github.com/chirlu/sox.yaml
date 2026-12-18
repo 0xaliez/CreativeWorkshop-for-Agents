@@ -1,0 +1,23 @@
+source: github.com/chirlu/sox
+name: SoX (mirror)
+discovered: '2026-12-18'
+via:
+- research:audio
+language: C
+license: GPL-2.0 / LGPL-2.1
+forms:
+- cli
+- library
+integration: cli
+install: brew install sox
+activity:
+  stars: 974
+  last_push: '2023-11-24'
+  latest_release: none
+  archived: false
+status: triaged
+could_add:
+- audio.edit.pitch-shift
+- audio.effects.reverb
+notes: 'audio: Classic CLI with freeverb reverb and pitch; unmaintained since 2015 upstream.'
+risks: GPL CLI, unmaintained

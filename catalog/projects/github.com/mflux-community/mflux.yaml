@@ -1,0 +1,23 @@
+source: github.com/mflux-community/mflux
+name: mflux
+discovered: '2026-12-18'
+via:
+- research:image-ai
+language: Python
+license: MIT
+forms:
+- cli
+- library
+integration: cli
+install: pip install mflux
+activity:
+  stars: 2747
+  last_push: '2026-12-17'
+  latest_release: v.0.24.0
+  archived: false
+status: triaged
+could_add:
+- image.generate.edit
+- image.generate.from-text
+notes: 'image-ai: MLX-native generation for Apple Silicon; faster than PyTorch MPS but macOS-only.'
+risks: macOS only.

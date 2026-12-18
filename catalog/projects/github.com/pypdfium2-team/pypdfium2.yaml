@@ -1,0 +1,23 @@
+source: github.com/pypdfium2-team/pypdfium2
+name: pypdfium2
+discovered: '2026-12-18'
+via:
+- research:document-media-color
+language: Python
+license: Apache-2.0 OR BSD-3-Clause
+forms:
+- library
+- cli
+integration: library
+install: pip install pypdfium2
+activity:
+  stars: 885
+  last_push: '2026-12-18'
+  latest_release: 5.15.2
+  archived: false
+status: triaged
+selected_for:
+- document.extract.text
+- document.render.pages
+notes: 'document-media-color: PDFium (Chrome''s renderer) in self-contained wheels: fast, accurate rendering
+  and text, permissive, unlike PyMuPDF.'

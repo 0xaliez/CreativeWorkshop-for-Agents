@@ -1,0 +1,22 @@
+source: github.com/f3d-app/f3d
+name: F3D
+discovered: '2026-12-18'
+via:
+- research:3d-animation
+language: C++
+license: BSD-3-Clause
+forms:
+- cli
+- library
+integration: cli
+install: pip install f3d; brew/apt
+activity:
+  stars: 5204
+  last_push: '2026-12-17'
+  latest_release: v4.0.1
+  archived: false
+status: triaged
+could_add:
+- 3d.render.still
+- 3d.render.thumbnail
+notes: '3d-animation: Light permissive viewer/thumbnailer; could replace Blender for fast previews'
