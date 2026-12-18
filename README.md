@@ -46,27 +46,25 @@ languages and licenses. CreativeWorkshop gathers them into one box with one way 
 | **One utility, one implementation** | No duplicates and no settings jungle. Each utility is covered by the single best open-source project for it. |
 | **Building blocks all the way down** | Utilities snap into recipes. Recipes are utilities too, so they nest into bigger ones. |
 | **Nothing is coupled** | Every part is a small machine with a contract. Replace one, or delete it, and the rest keeps working. |
-| **Safe by default** | Every tool runs in its own environment, pinned to an exact version, with the network switched off. |
+| **Safe by default** | Every tool runs in its own isolated environment, pinned to an exact version (with network access blocked on macOS). |
 | **Credit first** | Everyone we build on is on the [Pioneers](#pioneers) wall, automatically. |
 
 ---
 
 ## Quickstart
 
+**Using an AI assistant (Claude, Cursor, Codex, etc.)?** Hand it this repository link and tell it what you want done — or [search the utility catalog](https://imagine-art.github.io/CreativeWorkshop-for-Agents/) and click **Give to AI** on any tool.
+
+**Running it yourself (macOS or Linux):** you need Git and [uv](https://github.com/astral-sh/uv).
+
 ```bash
 git clone https://github.com/imagine-art/CreativeWorkshop-for-Agents
+cd CreativeWorkshop-for-Agents
+bin/cw search
+bin/cw run recipes/image/social/retro-avatar.yaml examples/landscape.png -o retro-avatar.webp
 ```
 
-```bash
-cd CreativeWorkshop-for-Agents && bin/cw search
-```
-
-```bash
-bin/cw run recipes/image/social/retro-avatar.yaml examples/landscape.png
-```
-
-You need [uv](https://github.com/astral-sh/uv). The first run sets up the engine and each tool's own
-environment; after that, repeated steps come straight from the cache.
+The last command writes `retro-avatar.webp` in the repository folder. The first run sets up the engine and each tool's own environment; after that, repeated steps come straight from the cache.
 
 ---
 
@@ -131,8 +129,8 @@ Improve one block at the bottom and everything built on it gets better.
 **[Search every utility on the website →](https://imagine-art.github.io/CreativeWorkshop-for-Agents/)** Type what you want to do in plain words and it finds the
 utility, with what goes in, what comes out, and whether it works today.
 
-- **Working today:** image editing (resize, rotate, scale, invert, grayscale, posterize, blur, convert, inspect),
-  raster to vector tracing, and recipes across three pyramid levels.
+- **Working today:** image editing (crop, flip, trim, resize, rotate, scale, invert, grayscale, posterize, blur, convert, inspect),
+  raster to vector tracing, and five ready-to-use recipes across three pyramid levels (`profile-picture`, `retro-avatar`, `vintage-print`, `negative-glow`, and `logo.from-photo`).
 - **Mapped next:** image (classic and AI), video, audio, vector, design, fonts, 3D, animation, materials,
   documents, metadata and colour. Each one already has the open-source project that will power it picked out.
   See the [coverage map](docs/research/coverage.md).
@@ -183,7 +181,7 @@ The engine never changes for any of these. Start with [CONTRIBUTING.md](CONTRIBU
 | `spec/` | contracts: utilities, media types, machine contracts, provider protocol |
 | `providers/` | the tools behind the utilities, one folder each |
 | `modules/` | store, registry, router, executor, pipeline, each replaceable |
-| `runtimes/` | one isolated environment per tool, network blocked |
+| `runtimes/` | one isolated environment per tool (network blocked on macOS) |
 | `interfaces/` | the `cw` command |
 | `assembly/` | the only place that names machines |
 | `recipes/` | blocks made of blocks |
