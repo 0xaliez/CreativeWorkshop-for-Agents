@@ -253,7 +253,11 @@ class MCP:
 
     def _inside_workspace(self, folder):
         path = os.path.realpath(self._resolve(folder))
-        if os.path.commonpath([self.workspace, path]) != self.workspace:
+        try:
+            inside = os.path.commonpath([self.workspace, path]) == self.workspace
+        except ValueError:
+            inside = False
+        if not inside:
             raise ToolError("output.outside-workspace", f"{folder} is outside the workspace",
                             f"choose a folder inside {self.workspace}, or start the server with CW_WORKSPACE set")
         return path
