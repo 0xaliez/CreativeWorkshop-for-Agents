@@ -2,9 +2,8 @@
 import json
 import os
 import sys
-import tempfile
 
-os.environ.setdefault("NUMBA_CACHE_DIR", os.path.join(tempfile.gettempdir(), "cw-numba-cache"))
+os.environ.setdefault("NUMBA_CACHE_DIR", os.path.join(sys.prefix, "numba-cache"))
 
 import librosa
 import numpy as np

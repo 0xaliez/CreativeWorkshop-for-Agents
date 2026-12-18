@@ -23,9 +23,10 @@ class LibrosaTests(unittest.TestCase):
     def call(self, *requests):
         lines = "".join(json.dumps({"jsonrpc": "2.0", "id": i, **r}) + "\n" for i, r in enumerate(requests))
         env = {**os.environ, "PYTHONUTF8": "1"}
-        out = subprocess.run([sys.executable, "-I", "-X", "utf8", ADAPTER], input=lines, capture_output=True, text=True,
-                             encoding="utf-8", env=env).stdout
-        return [json.loads(line) for line in out.splitlines()]
+        proc = subprocess.run([sys.executable, "-I", "-X", "utf8", ADAPTER], input=lines, capture_output=True,
+                              text=True, encoding="utf-8", env=env)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        return [json.loads(line) for line in proc.stdout.splitlines()]
 
     def invoke(self, cap, settings=None, path=WAV):
         out_dir = tempfile.mkdtemp(dir=self.tmp)
@@ -37,6 +38,8 @@ class LibrosaTests(unittest.TestCase):
     def test_beats_tempo_and_pitch(self):
         beats = self.invoke("audio.analyze.beats@1")["result"]["outputs"]["beats"]
         self.assertIn("tempo_bpm", beats["props"])
+        repeated = self.invoke("audio.analyze.beats@1")["result"]["outputs"]["beats"]
+        self.assertEqual(repeated["props"], beats["props"])
 
         tempo = self.invoke("audio.analyze.tempo@1")["result"]["outputs"]["tempo"]
         self.assertIn("bpm", tempo["props"])
