@@ -101,10 +101,34 @@ def title_for(domain, group, operation, recipe=False):
     return sentence[:1].upper() + sentence[1:]
 
 
+# Every utility belongs to exactly one task, the first rule that matches. Plain words, one level.
+def task_for(domain, group, operation):
+    op = operation
+    if group in ("analyze", "probe", "inspect", "detect", "ocr", "transcribe", "hash", "accessibility") \
+            or op.startswith(("detect", "measure", "inspect", "read", "validate", "compare", "estimate", "check", "verify")):
+        return "analyze"
+    if group in ("generate", "synthesize") or (op.startswith(("generate", "from-")) and group not in ("logo",)):
+        return "generate"
+    if op.startswith(("remove", "strip", "clean", "repair", "redact", "trim-silence")) or group == "background" \
+            or op in ("denoise", "dehum", "declip", "declick", "deblur", "dereverb", "remove-silence"):
+        return "clean"
+    if group in ("enhance", "restore", "master", "stabilize") or op.startswith(
+            ("upscale", "sharpen", "normalize", "colorize", "interpolate", "enhance", "auto", "optimize", "compress")):
+        return "enhance"
+    if group in ("convert", "format", "encode", "vectorize") or op.startswith(("convert", "to-", "export", "develop")) \
+            or "-to-" in op or op in ("raster", "rasterize", "pdf", "png", "trace"):
+        return "convert"
+    if op.startswith(("merge", "concat", "split", "join", "separate", "stack", "pack", "unpack", "extract", "mix",
+                      "combine", "sprite", "atlas", "slice")) or group in ("separate", "frames", "audio", "mix"):
+        return "combine"
+    return "edit"
+
+
 def entry(uid, summary, inp, out, priority, status, title=None, recipe=False):
     domain, group, operation = (uid.split(".") + ["", ""])[:3]
     return {"id": uid, "title": title or title_for(domain, group, operation, recipe),
             "domain": domain, "domainLabel": DOMAINS.get(domain, domain.title()),
+            "task": task_for(domain, group, operation),
             "group": group, "operation": operation, "summary": (summary or "").strip(),
             "input": inp or "", "output": out or "", "priority": priority or "P1", "status": status}
 

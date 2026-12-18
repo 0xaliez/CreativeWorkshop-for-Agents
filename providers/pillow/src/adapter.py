@@ -8,7 +8,7 @@ import os
 import sys
 
 import PIL
-from PIL import Image, ImageFilter, ImageOps
+from PIL import Image, ImageChops, ImageFilter, ImageOps
 
 PROVIDER = "pillow"
 
@@ -74,6 +74,57 @@ def rotate(image, s):
     return image.rotate(s["degrees"], resample=Image.Resampling.BICUBIC, expand=s["expand"])
 
 
+GRAVITY = {
+    "center": (0.5, 0.5), "top": (0.5, 0.0), "bottom": (0.5, 1.0),
+    "left": (0.0, 0.5), "right": (1.0, 0.5),
+    "top-left": (0.0, 0.0), "top-right": (1.0, 0.0),
+    "bottom-left": (0.0, 1.0), "bottom-right": (1.0, 1.0),
+}
+
+
+def crop(image, s):
+    width, height = image.size
+    if s.get("box"):
+        try:
+            x, y, w, h = (int(part) for part in str(s["box"]).split(","))
+        except ValueError:
+            raise ValueError("box must be four whole numbers: x,y,width,height") from None
+        left, top = max(0, min(x, width)), max(0, min(y, height))
+        right, bottom = max(0, min(x + w, width)), max(0, min(y + h, height))
+        if right <= left or bottom <= top:
+            raise ValueError(f"box {s['box']!r} does not overlap the {width}x{height} image")
+        return image.crop((left, top, right, bottom))
+    ratio = float(s.get("aspect", 1))
+    if ratio <= 0:
+        raise ValueError("aspect must be positive, such as 1 for a square")
+    if width / height > ratio:                         # too wide: keep the full height
+        w, h = max(1, round(height * ratio)), height
+    else:                                              # too tall: keep the full width
+        w, h = width, max(1, round(width / ratio))
+    gx, gy = GRAVITY[s.get("gravity", "center")]
+    left, top = round((width - w) * gx), round((height - h) * gy)
+    return image.crop((left, top, left + w, top + h))
+
+
+def flip(image, s):
+    return ImageOps.mirror(image) if s.get("direction", "horizontal") == "horizontal" else ImageOps.flip(image)
+
+
+def trim(image, s):
+    tolerance = s.get("tolerance", 0)
+    if _has_alpha(image):
+        alpha = image.convert("RGBA").getchannel("A")
+        mask = alpha.point(lambda a: 255 if a > tolerance else 0)
+    else:
+        rgb = image.convert("RGB")
+        border = Image.new("RGB", rgb.size, rgb.getpixel((0, 0)))
+        red, green, blue = ImageChops.difference(rgb, border).split()
+        mask = ImageChops.lighter(ImageChops.lighter(red, green), blue).point(
+            lambda d: 255 if d > tolerance else 0)
+    box = mask.getbbox()
+    return image.crop(box) if box else image.copy()
+
+
 def invert(image, s):
     return _on_color(image, ImageOps.invert)
 
@@ -96,6 +147,9 @@ IMAGE_TO_IMAGE = {
     "image.geometry.scale": scale,
     "image.geometry.resize": resize,
     "image.geometry.rotate": rotate,
+    "image.geometry.crop": crop,
+    "image.geometry.flip": flip,
+    "image.geometry.trim": trim,
     "image.adjust.invert": invert,
     "image.adjust.grayscale": grayscale,
     "image.adjust.posterize": posterize,

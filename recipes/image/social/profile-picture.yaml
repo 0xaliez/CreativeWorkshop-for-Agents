@@ -1,0 +1,9 @@
+recipe: image.social.profile-picture
+version: 1.0.0
+summary: A square 512-pixel profile picture, cut around the centre and saved as WebP.
+input: Image
+output: Image
+steps:
+  - geometry.crop:   { aspect: 1, gravity: center }
+  - geometry.resize: { width: 512 }
+  - format.convert:  { format: webp, quality: 85 }

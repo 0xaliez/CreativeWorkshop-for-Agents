@@ -5,28 +5,57 @@
   <img src="docs/brand/logo-on-light.svg" alt="CreativeWorkshop" width="440">
 </picture>
 
-# CreativeWorkshop for Agents
+<br />
 
-Open-source image and SVG utilities for people and AI agents. Compose them into YAML recipes and run them from one CLI.
+# Everything creative. One toolbox.
+
+**Built for people and AI agents. Ask for what you want: crop it, trace it, master it, render it.**<br />
+**CreativeWorkshop runs the best open-source tool for the job.**<br />
+**Snap utilities into recipes, nest recipes into bigger ones, and build anything from one small step to a full production.**
 
 [![Checks](https://github.com/imagine-art/CreativeWorkshop-for-Agents/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/imagine-art/CreativeWorkshop-for-Agents/actions/workflows/checks.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-6A3FE0.svg?style=flat-square)](LICENSE)
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB.svg?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![Utilities](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fimagine-art.github.io%2FCreativeWorkshop-for-Agents%2Fdata%2Fstats.json&query=%24.badge&label=Utilities&color=8B6BFF&style=flat-square)](https://imagine-art.github.io/CreativeWorkshop-for-Agents/)
 
-[Quickstart](#quickstart) · [What works today](#what-works-today) · [How it works](#how-it-works) · [Recipes](#recipes) · [For AI agents](#for-ai-agents) · [Contribute](#contribute) · [Pioneers](#pioneers)
+<h3><a href="https://imagine-art.github.io/CreativeWorkshop-for-Agents/">Search every utility →</a></h3>
 
-<img src="docs/assets/hero.png" alt="A CreativeWorkshop recipe turning a photo into a negative glow, a retro avatar and a vector logo" width="100%" />
+[Quickstart](#quickstart) • [How it works](#how-it-works) • [Recipes](#recipes-building-blocks-all-the-way-down) • [What's inside](#whats-inside) • [For AI agents](#for-ai-agents) • [Contribute](#contribute) • [Pioneers](#pioneers)
+
+<br />
+
+<img src="docs/assets/hero.png" alt="Write a recipe, run it with cw, get results: a photo turned into a negative glow, a retro avatar and a vector logo" width="100%" />
+
+<br />
+<br />
+
+<a href="https://imagine-art.github.io/CreativeWorkshop-for-Agents/"><img src="https://imagine-art.github.io/CreativeWorkshop-for-Agents/assets/stats.svg" alt="How many utilities CreativeWorkshop maps, how many work today, across how many creative domains and open-source projects" width="100%" /></a>
 
 </div>
 
-Creative tools are spread across many repositories, languages and licenses. CreativeWorkshop gives them one interface. You name the operation you want, such as `image.geometry.resize` or `image.vectorize.trace`, and the project runs the implementation behind it.
+---
 
-Image and SVG work today. Video, audio, 3D and documents are on the roadmap.
+## Simple on the surface. A whole workshop underneath.
+
+Every creative tool you need already exists. It's just scattered across thousands of repositories,
+languages and licenses. CreativeWorkshop gathers them into one box with one way in.
+
+| Promise | What it means for you |
+| :--- | :--- |
+| **Ask for *what*, never *which tool*** | You say `background.remove` or `vectorize.trace`. Picking and running the tool is the box's job. Curious? Add `--explain`. |
+| **One utility, one implementation** | No duplicates and no settings jungle. Each utility is covered by the single best open-source project for it. |
+| **Building blocks all the way down** | Utilities snap into recipes. Recipes are utilities too, so they nest into bigger ones. |
+| **Nothing is coupled** | Every part is a small machine with a contract. Replace one, or delete it, and the rest keeps working. |
+| **Safe by default** | Every tool runs in its own isolated environment, pinned to an exact version (with network access blocked on macOS). |
+| **Credit first** | Everyone we build on is on the [Pioneers](#pioneers) wall, automatically. |
+
+---
 
 ## Quickstart
 
-You need macOS or Linux, Git and [uv](https://github.com/astral-sh/uv). The first run creates the Python environment and prepares each tool it needs.
+**Using an AI assistant (Claude, Cursor, Codex, etc.)?** Hand it this repository link and tell it what you want done — or [search the utility catalog](https://imagine-art.github.io/CreativeWorkshop-for-Agents/) and click **Give to AI** on any tool.
+
+**Running it yourself (macOS or Linux):** you need Git and [uv](https://github.com/astral-sh/uv).
 
 ```bash
 git clone https://github.com/imagine-art/CreativeWorkshop-for-Agents
@@ -35,65 +64,41 @@ bin/cw search
 bin/cw run recipes/image/social/retro-avatar.yaml examples/landscape.png -o retro-avatar.webp
 ```
 
-The last command writes `retro-avatar.webp` in the repository root. Repeated steps are reused from the cache.
+The last command writes `retro-avatar.webp` in the repository folder. The first run sets up the engine and each tool's own environment; after that, repeated steps come straight from the cache.
 
-You can also [search the utility catalog](https://imagine-art.github.io/CreativeWorkshop-for-Agents/) before cloning the repository.
-
-## What works today
-
-| Area | Utilities |
-| :--- | :--- |
-| Image geometry | `image.geometry.resize`, `image.geometry.rotate`, `image.geometry.scale` |
-| Image adjustment | `image.adjust.grayscale`, `image.adjust.invert`, `image.adjust.posterize` |
-| Image processing | `image.filter.blur`, `image.format.convert`, `image.analyze.properties` |
-| Vector graphics | `image.vectorize.trace` for raster-to-SVG tracing |
-
-Four recipes are included:
-
-| Recipe | Result |
-| :--- | :--- |
-| `image.effect.vintage-print` | Black-and-white image with flattened tones and a soft edge |
-| `image.effect.negative-glow` | Enlarged, inverted and softened image |
-| `image.social.retro-avatar` | 512-pixel vintage-print profile picture saved as WebP |
-| `image.logo.from-photo` | Flat, scalable SVG made from a photo |
-
-The [coverage map](docs/research/coverage.md) tracks the domains still being added, including video, audio, design, fonts, 3D, animation, materials, documents, metadata and colour. If a utility has no suitable open-source implementation yet, you can [suggest a tool](../../issues/new?template=tool-suggestion.yml).
-
-<a href="https://imagine-art.github.io/CreativeWorkshop-for-Agents/"><img src="https://imagine-art.github.io/CreativeWorkshop-for-Agents/assets/stats.svg" alt="CreativeWorkshop utility coverage and current status" width="100%" /></a>
+---
 
 ## How it works
 
-CreativeWorkshop separates the operation from the tool that performs it:
-
-1. **Ask.** Name a utility or provide a recipe.
-2. **Plan.** The pipeline resolves names, checks that connected types match and reuses completed steps.
-3. **Run.** Each provider runs in its own process and pinned environment. On macOS, network access is blocked when `sandbox-exec` is available.
+**1. Ask.** Name a utility, or hand over a recipe.<br />
+**2. Plan.** Names are resolved, every connection is type checked, and steps already done are reused.<br />
+**3. Run.** Each step runs in its tool's own sandbox and hands back a result. Nothing else is touched.
 
 ```mermaid
 flowchart LR
     you["You or an AI agent"] -->|"cw run"| pipeline["Pipeline<br/>resolve · type check · plan"]
     pipeline --> router["Router<br/>pick the implementation"]
     router --> executor["Executor<br/>cache · run · fall back"]
-    executor --> a["Tool A<br/>own environment"]
-    executor --> b["Tool B<br/>own environment"]
-    executor --> c["Tool C<br/>own environment"]
+    executor --> a["Tool A<br/>own sandbox"]
+    executor --> b["Tool B<br/>own sandbox"]
+    executor --> c["Tool C<br/>own sandbox"]
 ```
 
-The CLI has five commands:
+Five verbs do everything:
 
-| Command | Purpose |
+| Verb | Does |
 | :--- | :--- |
-| `cw search` | Find utilities by words or by type, for example `--in Image --out Vector` |
-| `cw describe` | Show a utility's inputs, outputs and settings |
-| `cw plan` | Show what will run before anything runs |
-| `cw run` | Run a utility or recipe on one file or a folder |
-| `cw inspect` | Read a file's properties |
+| `cw search` | find utilities by words or by type (`--in Image --out Vector`) |
+| `cw describe` | what a utility does, its inputs and settings |
+| `cw plan` | what will happen, before it happens |
+| `cw run` | run a utility or a recipe on one file or a whole folder |
+| `cw inspect` | a file's properties |
 
-Add `--explain` when you want to see which implementation will run and which license applies.
+---
 
-## Recipes
+## Recipes: building blocks all the way down
 
-A recipe is a YAML file. Each step names one utility:
+A recipe is a YAML file. Each line is one utility, like a chained call:
 
 ```yaml
 recipe: image.logo.from-photo
@@ -102,48 +107,85 @@ output: Vector
 steps:
   - geometry.resize:  { width: 640 }
   - adjust.posterize: { bits: 2 }
-  - vectorize.trace:  { curves: smooth }
+  - vectorize.trace:  { curves: smooth }    # Image goes in, Vector comes out
 ```
 
-Types connect the steps. After `vectorize.trace`, the value is a `Vector`, so later steps must accept that type. Recipes can also be used inside other recipes. The included vintage-print recipe, for example, is one step in the retro-avatar recipe.
+The type flowing through decides which names are available, so `path.simplify` after
+`vectorize.trace` just works. Recipes are utilities too, which builds a pyramid:
+
+| Level | What | Example |
+| :--- | :--- | :--- |
+| Atoms | one operation | `image.filter.blur` |
+| Techniques | a few atoms | `image.effect.vintage-print` |
+| Tasks | a job someone needs done | `image.social.retro-avatar` |
+| Productions | a whole deliverable | a brand kit, a podcast episode |
+
+Improve one block at the bottom and everything built on it gets better.
+
+---
+
+## What's inside
+
+**[Search every utility on the website →](https://imagine-art.github.io/CreativeWorkshop-for-Agents/)** Type what you want to do in plain words and it finds the
+utility, with what goes in, what comes out, and whether it works today.
+
+- **Working today:** image editing (crop, flip, trim, resize, rotate, scale, invert, grayscale, posterize, blur, convert, inspect),
+  raster to vector tracing, and five ready-to-use recipes across three pyramid levels (`profile-picture`, `retro-avatar`, `vintage-print`, `negative-glow`, and `logo.from-photo`).
+- **Mapped next:** image (classic and AI), video, audio, vector, design, fonts, 3D, animation, materials,
+  documents, metadata and colour. Each one already has the open-source project that will power it picked out.
+  See the [coverage map](docs/research/coverage.md).
+- **Not covered yet:** a short list of utilities with no good open-source option. Know one?
+  [Suggest a tool](../../issues/new?template=tool-suggestion.yml).
+
+The numbers above and the website update themselves from this repository on every change.
+
+---
 
 ## For AI agents
 
-An agent can call `cw` directly or write a recipe without knowing which library sits behind each utility. Search and describe expose the available operations in plain terms, plan shows the work before it runs, and errors name the problem and the fix.
+CreativeWorkshop is built so an agent never needs to know a single tool by name.
 
-An MCP interface using the same five commands is in development. Until it lands, the CLI and YAML recipes are the supported agent interface.
+- **Today:** an agent writes a recipe or calls `cw` directly. Every error says what went wrong, where, and how to fix it.
+- **Today, over MCP:** `bin/cw-mcp` is an MCP server with the same five verbs as tools (`search`, `describe`, `plan`, `run`, `inspect`), so any MCP client can use the whole box. Results stay inside a workspace folder you choose.
 
-The design is documented in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+```json
+{ "mcpServers": { "creative-workshop": {
+    "command": "/path/to/CreativeWorkshop-for-Agents/bin/cw-mcp",
+    "env": { "CW_WORKSPACE": "/path/to/your/project" } } } }
+```
+
+More in [interfaces/interface-mcp](interfaces/interface-mcp/README.md). Read the full design in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+---
 
 ## Contribute
 
-Start with [CONTRIBUTING.md](CONTRIBUTING.md). It maps each kind of contribution to the folders it should touch.
+This is a true open-source project: the box grows with every utility people add.
 
-| Contribution | Where it goes |
+| You are adding | You touch |
 | :--- | :--- |
-| New utility from a new tool | `catalog/`, `spec/capabilities/` and `providers/<tool>/` |
-| Recipe | One YAML file in `recipes/` |
-| New media type | `spec/media-types/` |
+| A new utility from a new tool | `catalog/` · `spec/capabilities/` · `providers/<tool>/` |
+| A recipe | one file in `recipes/` |
+| A new kind of file | `spec/media-types/` |
 
-You can also [request a utility](../../issues/new?template=utility-request.yml) or [suggest a tool](../../issues/new?template=tool-suggestion.yml). Commits need a Developer Certificate of Origin sign-off:
-
-```bash
-git commit -s
-```
+The engine never changes for any of these. Start with [CONTRIBUTING.md](CONTRIBUTING.md),
+[request a utility](../../issues/new?template=utility-request.yml) or
+[suggest a tool](../../issues/new?template=tool-suggestion.yml). Sign your commits with
+`git commit -s`.
 
 <details>
-<summary><strong>Repository layout</strong></summary>
+<summary><strong>What's in this repository</strong></summary>
 
-| Folder | Contents |
+| Folder | What |
 | :--- | :--- |
-| `spec/` | Utility, media-type, machine and provider contracts |
-| `providers/` | One folder for each tool behind a utility |
-| `modules/` | Store, registry, router, executor and pipeline |
-| `runtimes/` | Isolated provider environments |
-| `interfaces/` | The `cw` command |
-| `assembly/` | Composition of the default system |
-| `recipes/` | Reusable utility chains |
-| `conformance/`, `tests/`, `tools/` | Contract checks, architecture tests and repository tools |
+| `spec/` | contracts: utilities, media types, machine contracts, provider protocol |
+| `providers/` | the tools behind the utilities, one folder each |
+| `modules/` | store, registry, router, executor, pipeline, each replaceable |
+| `runtimes/` | one isolated environment per tool (network blocked on macOS) |
+| `interfaces/` | the `cw` command |
+| `assembly/` | the only place that names machines |
+| `recipes/` | blocks made of blocks |
+| `conformance/`, `tests/`, `tools/` | the checks that keep every promise true |
 
 </details>
 
@@ -157,7 +199,7 @@ git commit -s
 Every utility here exists because these people and projects built it first. Thank you.
 
 <p align="left">
-<a href="https://github.com/python-pillow"><img src="https://github.com/python-pillow.png?size=52" width="26" height="26" alt="python-pillow" title="python-pillow: Pillow · powers 9 utilities"></a><a href="https://github.com/visioncortex"><img src="https://github.com/visioncortex.png?size=52" width="26" height="26" alt="visioncortex" title="visioncortex: vtracer · powers 1 utility"></a>
+<a href="https://github.com/python-pillow"><img src="https://github.com/python-pillow.png?size=52" width="26" height="26" alt="python-pillow" title="python-pillow: Pillow · powers 12 utilities"></a><a href="https://github.com/visioncortex"><img src="https://github.com/visioncortex.png?size=52" width="26" height="26" alt="visioncortex" title="visioncortex: vtracer · powers 1 utility"></a>
 </p>
 
 <sub>2 pioneers · who built what: [PIONEERS.md](PIONEERS.md)</sub>
@@ -167,4 +209,6 @@ Every utility here exists because these people and projects built it first. Than
 
 ## License
 
-CreativeWorkshop is an [Imagine Art](https://www.imagine.art) project licensed under [Apache-2.0](LICENSE). See [NOTICE](NOTICE) for additional notices. Each provider keeps its own license and is credited in [PIONEERS.md](PIONEERS.md).
+CreativeWorkshop is an [Imagine Art](https://www.imagine.art) project, licensed under
+[Apache-2.0](LICENSE). See also [NOTICE](NOTICE). Each tool behind a utility keeps its own
+license (`cw describe <block> --explain`) and is credited in [PIONEERS.md](PIONEERS.md).

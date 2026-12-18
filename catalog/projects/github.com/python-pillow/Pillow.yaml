@@ -9,11 +9,14 @@ claims:
   - image.geometry.scale
   - image.geometry.resize
   - image.geometry.rotate
+  - image.geometry.crop
+  - image.geometry.flip
+  - image.geometry.trim
   - image.adjust.invert
   - image.adjust.grayscale
   - image.adjust.posterize
   - image.filter.blur
   - image.format.convert
   - image.analyze.properties
-status: integrated        # provider: providers/pillow · conformance: 9/9
-notes: First provider. Many more Pillow operations can be bound (crop, sharpen, autocontrast, …).
+status: integrated        # provider: providers/pillow · conformance: 12/12
+notes: First provider. Many more Pillow operations can be bound (sharpen, autocontrast, pad, …).

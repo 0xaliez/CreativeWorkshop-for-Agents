@@ -1,0 +1,10 @@
+capability: image.geometry.trim
+version: 1.0.0
+summary: Remove uniform borders around the content, cropping to what is left.
+inputs:
+  image: { type: Image, primary: true }
+outputs:
+  image: { type: Image, primary: true }
+settings:
+  tolerance: { type: integer, minimum: 0, maximum: 255, default: 0, description: "how far a pixel may differ from the border color (or how transparent it may be) and still count as border" }
+deterministic: true
