@@ -1,0 +1,12 @@
+capability: image.geometry.crop
+version: 1.0.0
+summary: Cut out a rectangular region, chosen by a pixel box or cut to an aspect ratio around a gravity point.
+inputs:
+  image: { type: Image, primary: true }
+outputs:
+  image: { type: Image, primary: true }
+settings:
+  box:     { type: string, default: "", description: "rectangle to keep as x,y,width,height in pixels, clamped to the image; takes precedence over aspect" }
+  aspect:  { type: number, minimum: 0.01, maximum: 100, default: 1, description: "width divided by height of the cut: 1 is square, 0.8 is 4:5, 1.78 is 16:9; ignored when box is set" }
+  gravity: { type: string, enum: [center, top, bottom, left, right, top-left, top-right, bottom-left, bottom-right], default: center, description: "where the aspect-ratio cut sits inside the image" }
+deterministic: true

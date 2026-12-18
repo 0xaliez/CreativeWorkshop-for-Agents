@@ -23,6 +23,9 @@ bindings:
   - image.geometry.scale@1
   - image.geometry.resize@1
   - image.geometry.rotate@1
+  - image.geometry.crop@1
+  - image.geometry.flip@1
+  - image.geometry.trim@1
   - image.adjust.invert@1
   - image.adjust.grayscale@1
   - image.adjust.posterize@1
