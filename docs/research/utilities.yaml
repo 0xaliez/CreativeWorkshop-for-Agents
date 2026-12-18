@@ -640,6 +640,7 @@ utilities:
   how: ffmpeg -filter_complex adelay per input + amix=inputs=N:normalize=0 (or amerge)
   confidence: high
 - id: audio.mix.volume
+  title: Change audio volume
   summary: Change gain in dB or as a factor, and set stereo pan/balance.
   input: Audio
   output: Audio
@@ -906,6 +907,7 @@ utilities:
   how: template engine fills HTML, then page.screenshot()/page.pdf() per row
   confidence: medium
 - id: design.typeset.text-image
+  title: Render text as an image
   summary: Render a text string with a given font, size and colour into an image.
   input: Text
   output: Image
@@ -1014,6 +1016,7 @@ utilities:
   how: typst compile doc.typ out.pdf
   confidence: high
 - id: document.ocr.searchable-pdf
+  title: Make a scanned PDF searchable (OCR)
   summary: Add an invisible OCR text layer to scanned PDFs or images, producing a searchable PDF.
   input: Document
   output: Document
@@ -1320,6 +1323,7 @@ utilities:
   how: sum x_advance from hb-shape/uharfbuzz output, scale by size/upem
   confidence: high
 - id: font.shape.text
+  title: Shape text with a font
   summary: Shape text into positioned glyphs (glyph IDs, clusters, advances, offsets).
   input: Font
   output: Data
@@ -1618,6 +1622,7 @@ utilities:
   how: Qwen/Qwen3-VL-4B-Instruct prompted for a JSON list of tags (optionally restricted to a given vocabulary)
   confidence: medium
 - id: image.analyze.text
+  title: Read text in an image (OCR)
   summary: OCR a single image to text, hOCR or ALTO (filed under image; owned here).
   input: Image
   output: Text
@@ -1719,6 +1724,7 @@ utilities:
   how: Image.alpha_composite / Image.paste with alpha mask
   confidence: high
 - id: image.composite.text
+  title: Add text to an image
   summary: Draw text with a font, size, colour, stroke and alignment.
   input: Image
   output: Image
@@ -2031,6 +2037,7 @@ utilities:
     weights (Apache-2.0 per model card)
   confidence: medium
 - id: image.restore.compression-artifacts
+  title: Remove compression artifacts
   summary: Remove JPEG blocking and ringing artifacts.
   input: Image
   output: Image

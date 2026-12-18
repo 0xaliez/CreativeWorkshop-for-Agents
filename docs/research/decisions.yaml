@@ -42,3 +42,13 @@ notes:
       Code and weights licenses differ (rembg's default model, FLUX variants, Depth Anything sizes,
       DDColor). The provider manifest names the exact checkpoint, and weights are stored as
       safetensors or ONNX only.
+
+# Human titles where the automatic one (built from the id) reads poorly. Shown on the website.
+titles:
+  image.analyze.text: Read text in an image (OCR)
+  document.ocr.searchable-pdf: Make a scanned PDF searchable (OCR)
+  design.typeset.text-image: Render text as an image
+  font.shape.text: Shape text with a font
+  image.composite.text: Add text to an image
+  audio.mix.volume: Change audio volume
+  image.restore.compression-artifacts: Remove compression artifacts
