@@ -7,6 +7,10 @@ Sources, all in this repository:
   spec/capabilities/**.yaml      utilities that work today
   recipes/**.yaml                blocks made of blocks, which also work today
 Which tool implements a utility is deliberately left out: people search for what to do.
+
+It also writes the numbers the README shows, so they never go stale:
+  site/data/stats.json     read by the live "utilities" badge
+  site/assets/stats.svg    the numbers strip under the README hero
 """
 import glob
 import json
@@ -120,7 +124,39 @@ def main():
     with open(os.path.join(ROOT, "site", "data", "utilities.json"), "w") as f:
         json.dump({"utilities": out}, f, separators=(",", ":"), ensure_ascii=False)
     counts = {s: sum(1 for e in out if e["status"] == s) for s in ("working", "mapped", "gap")}
+    projects = len({u.get("implementation") for u in research.get("utilities", [])
+                    if u.get("implementation") not in (None, "recipe")})
+    write_stats(len(out), counts["working"], len({e["domain"] for e in out}), projects)
     print(f"✓ {len(out)} utilities · {counts['working']} working · {counts['mapped']} mapped · {counts['gap']} gaps")
+
+
+def write_stats(total, working, domains, projects):
+    with open(os.path.join(ROOT, "site", "data", "stats.json"), "w") as f:
+        json.dump({"utilities": total, "working": working, "domains": domains, "projects": projects,
+                   "badge": f"{working} working \u00b7 {total} mapped"}, f)
+    cells = [(f"{total}", "utilities"), (f"{working}", "work today"), (f"{domains}", "creative domains"),
+             (f"{projects}", "open-source projects")]
+    w, h = 1600, 240
+    col = w / len(cells)
+    font = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
+    parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" '
+             f'aria-label="{total} utilities, {working} work today, {domains} creative domains, {projects} open-source projects">',
+             '<defs><linearGradient id="n" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#C9A6FF"/>'
+             '<stop offset="0.55" stop-color="#7C5CFF"/><stop offset="1" stop-color="#FF7AA2"/></linearGradient>'
+             '<radialGradient id="g" cx="0.5" cy="0" r="0.9"><stop offset="0" stop-color="#7C5CFF" stop-opacity="0.22"/>'
+             '<stop offset="1" stop-color="#0B0B0C" stop-opacity="0"/></radialGradient></defs>',
+             f'<rect width="{w}" height="{h}" rx="28" fill="#0B0B0C"/><rect width="{w}" height="{h}" rx="28" fill="url(#g)"/>',
+             f'<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="27" fill="none" stroke="#26262D" stroke-width="2"/>']
+    for i, (number, label) in enumerate(cells):
+        cx = col * i + col / 2
+        parts.append(f'<text x="{cx}" y="128" text-anchor="middle" font-family="{font}" font-size="92" font-weight="700" '
+                     f'letter-spacing="-3" fill="url(#n)">{number}</text>')
+        parts.append(f'<text x="{cx}" y="182" text-anchor="middle" font-family="{font}" font-size="30" fill="#9A9AA3">{label}</text>')
+        if i:
+            parts.append(f'<rect x="{col * i - 1}" y="60" width="2" height="120" fill="#26262D"/>')
+    parts.append("</svg>")
+    with open(os.path.join(ROOT, "site", "assets", "stats.svg"), "w") as f:
+        f.write("".join(parts))
 
 
 if __name__ == "__main__":

@@ -16,13 +16,20 @@
 [![Checks](https://github.com/imagine-art/CreativeWorkshop-for-Agents/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/imagine-art/CreativeWorkshop-for-Agents/actions/workflows/checks.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-6A3FE0.svg?style=flat-square)](LICENSE)
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB.svg?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
-[![Utilities](https://img.shields.io/badge/Utilities-10%20working%20%C2%B7%20315%20mapped-8B6BFF.svg?style=flat-square)](#whats-inside)
+[![Utilities](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fimagine-art.github.io%2FCreativeWorkshop-for-Agents%2Fdata%2Fstats.json&query=%24.badge&label=Utilities&color=8B6BFF&style=flat-square)](https://imagine-art.github.io/CreativeWorkshop-for-Agents/)
+
+<h3><a href="https://imagine-art.github.io/CreativeWorkshop-for-Agents/">Search every utility →</a></h3>
 
 [Quickstart](#quickstart) • [How it works](#how-it-works) • [Recipes](#recipes-building-blocks-all-the-way-down) • [What's inside](#whats-inside) • [For AI agents](#for-ai-agents) • [Contribute](#contribute) • [Pioneers](#pioneers)
 
 <br />
 
 <img src="docs/assets/hero.png" alt="Write a recipe, run it with cw, get results: a photo turned into a negative glow, a retro avatar and a vector logo" width="100%" />
+
+<br />
+<br />
+
+<a href="https://imagine-art.github.io/CreativeWorkshop-for-Agents/"><img src="https://imagine-art.github.io/CreativeWorkshop-for-Agents/assets/stats.svg" alt="How many utilities CreativeWorkshop maps, how many work today, across how many creative domains and open-source projects" width="100%" /></a>
 
 </div>
 
@@ -121,28 +128,18 @@ Improve one block at the bottom and everything built on it gets better.
 
 ## What's inside
 
-**Working today:** 10 utilities, the `cw` CLI, and recipes across three pyramid levels.
+**[Search every utility on the website →](https://imagine-art.github.io/CreativeWorkshop-for-Agents/)** Type what you want to do in plain words and it finds the
+utility, with what goes in, what comes out, and whether it works today.
 
-| Utility | Does |
-| :--- | :--- |
-| `image.geometry.scale` · `resize` · `rotate` | size and orientation |
-| `image.adjust.invert` · `grayscale` · `posterize` | colour and tone |
-| `image.filter.blur` | soften |
-| `image.format.convert` | PNG, JPEG, WebP, TIFF |
-| `image.analyze.properties` | size, mode, format, transparency |
-| `image.vectorize.trace` | raster to SVG |
+- **Working today:** image editing (resize, rotate, scale, invert, grayscale, posterize, blur, convert, inspect),
+  raster to vector tracing, and recipes across three pyramid levels.
+- **Mapped next:** image (classic and AI), video, audio, vector, design, fonts, 3D, animation, materials,
+  documents, metadata and colour. Each one already has the open-source project that will power it picked out.
+  See the [coverage map](docs/research/coverage.md).
+- **Not covered yet:** a short list of utilities with no good open-source option. Know one?
+  [Suggest a tool](../../issues/new?template=tool-suggestion.yml).
 
-**Mapped next:** 315 utilities across 7 domains, 302 of them coverable by 77 open-source projects,
-every everyday one included. See the [coverage map](docs/research/coverage.md).
-
-| Domain | Utilities |
-| :--- | :---: |
-| Image (classic and AI) | 81 |
-| Video | 45 |
-| Audio | 48 |
-| Vector, design and fonts | 43 |
-| 3D, animation and materials | 45 |
-| Documents, metadata and colour | 53 |
+The numbers above and the website update themselves from this repository on every change.
 
 ---
 
