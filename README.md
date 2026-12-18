@@ -13,13 +13,10 @@
 **CreativeWorkshop runs the best open-source tool for the job.**<br />
 **Snap utilities into recipes, nest recipes into bigger ones, and build anything from one small step to a full production.**
 
-[![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-6A3FE0.svg?style=flat-square)](LICENSE)
 [![Checks](https://github.com/imagine-art/CreativeWorkshop-for-Agents/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/imagine-art/CreativeWorkshop-for-Agents/actions/workflows/checks.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-6A3FE0.svg?style=flat-square)](LICENSE)
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB.svg?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![Utilities](https://img.shields.io/badge/Utilities-10%20working%20%C2%B7%20315%20mapped-8B6BFF.svg?style=flat-square)](#whats-inside)
-[![Zero coupling](https://img.shields.io/badge/Architecture-Zero%20coupling-10B981.svg?style=flat-square)](docs/ARCHITECTURE.md)
-[![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-F59E0B.svg?style=flat-square)](CONTRIBUTING.md)
-[![By Imagine Art](https://img.shields.io/badge/by-Imagine%20Art-7C5CFF.svg?style=flat-square)](https://www.imagine.art)
 
 [Quickstart](#quickstart) • [How it works](#how-it-works) • [Recipes](#recipes-building-blocks-all-the-way-down) • [What's inside](#whats-inside) • [For AI agents](#for-ai-agents) • [Contribute](#contribute) • [Pioneers](#pioneers)
 

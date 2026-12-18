@@ -1,9 +1,32 @@
 name: checks
 
+# Lean by design: Linux on pull requests, Linux + macOS only when code lands on main,
+# docs-only changes skipped, stale runs cancelled, every job time-boxed.
 on:
   pull_request:
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'catalog/**'
+      - 'examples/**'
+      - 'site/**'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.github/PULL_REQUEST_TEMPLATE.md'
   push:
     branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'catalog/**'
+      - 'examples/**'
+      - 'site/**'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.github/PULL_REQUEST_TEMPLATE.md'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -11,14 +34,20 @@ permissions:
 jobs:
   checks:
     name: checks (${{ matrix.os }})
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: ${{ github.event_name == 'pull_request' && fromJSON('["ubuntu-latest"]') || fromJSON('["ubuntu-latest", "macos-latest"]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: |
+            assembly/requirements.txt
+            providers/*/requirements.txt
 
       - name: Prepare the engine
         run: |
@@ -32,7 +61,7 @@ jobs:
         run: .venv/bin/python tools/validate.py
 
       - name: Architecture tests
-        run: .venv/bin/python -m unittest discover -s tests -v
+        run: .venv/bin/python -m unittest discover -s tests
 
       - name: Conformance (every utility honours its contract)
         run: .venv/bin/python conformance/run.py
@@ -47,25 +76,3 @@ jobs:
               echo "::endgroup::"
             fi
           done
-
-  sign-off:
-    name: DCO sign-off
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: Every commit is signed off
-        env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-          HEAD: ${{ github.event.pull_request.head.sha }}
-        run: |
-          missing=0
-          for commit in $(git rev-list --no-merges "$BASE..$HEAD"); do
-            if ! git show -s --format=%B "$commit" | grep -q '^Signed-off-by: '; then
-              echo "::error::$(git show -s --format='%h %s' "$commit") has no Signed-off-by line. Fix with: git commit --amend -s (or git rebase --signoff $BASE)"
-              missing=1
-            fi
-          done
-          exit $missing

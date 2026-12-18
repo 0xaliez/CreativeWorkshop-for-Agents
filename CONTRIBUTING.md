@@ -90,7 +90,7 @@ CI checks every commit in a pull request.
 1. Open an issue first for anything big ("Request a utility" or "Suggest a tool"), so nobody duplicates work.
 2. Make the change in the folders the map above names, nowhere else.
 3. Run the checks below, sign off, open the pull request, and fill in the template.
-4. CI runs every check on Linux and macOS. A maintainer reviews (see [GOVERNANCE.md](GOVERNANCE.md)).
+4. CI runs every check on Linux (and on macOS too once merged). A maintainer reviews (see [GOVERNANCE.md](GOVERNANCE.md)).
 
 Contract changes (an existing utility, a media type, the engine) start with an [RFC](docs/rfcs/).
 
