@@ -1,0 +1,9 @@
+recipe: image.logo.from-photo
+version: 1.0.0
+summary: Turn a photo into a flat, scalable logo-style SVG.
+input: Image
+output: Vector
+steps:
+  - geometry.resize:  { width: 640 }
+  - adjust.posterize: { bits: 2 }
+  - vectorize.trace:  { curves: smooth, ignore_specks: 8 }   # Image → Vector: the type changes here

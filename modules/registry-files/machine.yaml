@@ -1,0 +1,11 @@
+machine: registry-files
+kind: module
+implements: registry@1
+summary: Builds the block index from spec/, provider manifests and recipes on disk.
+entry: src/machine.py
+config: [spec_dir, providers_dir, recipes_dir]
+requirements: [pyyaml]
+version: 0.1.0
+status: experimental
+license: Apache-2.0
+maintainers: []

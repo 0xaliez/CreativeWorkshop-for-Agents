@@ -1,0 +1,10 @@
+source: github.com/visioncortex/vtracer
+discovered: 2026-12-18
+via: [pypi:vtracer]
+language: rust (python bindings)
+license: MIT
+forms: [cli, library]
+activity: { last_push: 2026-12-15, stars: 7803, latest_release: "1.0.0", archived: false }
+claims: [image.vectorize.trace]
+adds: [image.vectorize.trace]          # uncovered before: the reason it was integrated
+status: integrated

@@ -1,0 +1,10 @@
+capability: image.adjust.posterize
+version: 1.0.0
+summary: Reduce the number of tones per channel for a flat, printed-poster look.
+inputs:
+  image: { type: Image, primary: true }
+outputs:
+  image: { type: Image, primary: true }
+settings:
+  bits: { type: integer, minimum: 1, maximum: 8, default: 3, description: "bits kept per channel; fewer = flatter" }
+deterministic: true

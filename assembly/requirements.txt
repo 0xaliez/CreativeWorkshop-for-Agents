@@ -1,0 +1,2 @@
+# union of the requirements of the in-process machines this assembly loads
+pyyaml>=6

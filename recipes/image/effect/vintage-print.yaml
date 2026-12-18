@@ -1,0 +1,9 @@
+recipe: image.effect.vintage-print
+version: 1.0.0
+summary: Black and white, flattened tones and a soft edge, like an old printed photo.
+input: Image
+output: Image
+steps:
+  - adjust.grayscale
+  - adjust.posterize: { bits: 3 }
+  - filter.blur:      { radius: 0.6 }

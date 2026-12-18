@@ -1,0 +1,10 @@
+capability: image.geometry.scale
+version: 1.0.0
+summary: Scale an image up or down by a factor, keeping its proportions.
+inputs:
+  image: { type: Image, primary: true }
+outputs:
+  image: { type: Image, primary: true }
+settings:
+  factor: { type: number, minimum: 0.01, maximum: 16, default: 2, description: "2 doubles the size, 0.5 halves it" }
+deterministic: true

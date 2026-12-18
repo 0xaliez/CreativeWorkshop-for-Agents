@@ -1,0 +1,13 @@
+capability: image.vectorize.trace
+version: 1.0.0
+summary: Trace a raster image into scalable vector shapes (SVG).
+inputs:
+  image: { type: Image, primary: true }
+outputs:
+  vector: { type: Vector, primary: true }
+settings:
+  palette:   { type: string, enum: [color, black-and-white], default: color }
+  curves:    { type: string, enum: [smooth, polygon, pixel], default: smooth, description: "shape of traced edges" }
+  ignore_specks: { type: integer, minimum: 0, maximum: 128, default: 4, description: "drop blobs smaller than this many pixels" }
+  color_detail:  { type: integer, minimum: 1, maximum: 8, default: 6, description: "higher keeps more distinct colors" }
+deterministic: true

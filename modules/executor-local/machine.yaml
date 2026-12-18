@@ -1,0 +1,10 @@
+machine: executor-local
+kind: module
+implements: executor@1
+summary: Runs planned steps on this machine - cached by content, with fallback providers.
+entry: src/machine.py
+requires: [store@1, runtime@1]
+version: 0.1.0
+status: experimental
+license: Apache-2.0
+maintainers: []

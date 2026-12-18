@@ -1,0 +1,15 @@
+# assembly@1 — which machines make up this system. Swap a line, swap a machine.
+assembly: default
+paths:
+  spec_dir: spec
+  providers_dir: providers
+  recipes_dir: recipes
+  state_dir: .cw
+machines:
+  store:     store-cas-fs
+  registry:  registry-files
+  router:    router-simple
+  runtime:   runtime-venv
+  executor:  executor-local
+  pipeline:  pipeline-chain
+  interface: interface-cli

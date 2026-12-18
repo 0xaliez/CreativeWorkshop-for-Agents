@@ -1,0 +1,73 @@
+"""executor@1 — run one step on its chosen provider; cache by content; fall back on failure."""
+import hashlib
+import json
+import shutil
+import time
+
+
+class Executor:
+    def __init__(self, store, runtime):
+        self.store, self.runtime = store, runtime
+        self.sessions = {}
+
+    def cache_key(self, step, inputs, impl=None):
+        impl = impl or step["impl"]
+        material = {
+            "block": f"{step['block_id']}@{step['version']}",
+            "provider": f"{impl['machine']}@{impl['version']}",
+            "upstream": impl.get("upstream_version"),       # upgrading a tool never returns stale results
+            "settings": step["settings"],
+            "inputs": {port: ref["hash"] for port, ref in inputs.items()},
+        }
+        return hashlib.sha256(json.dumps(material, sort_keys=True).encode()).hexdigest()
+
+    def lookup(self, step, inputs):
+        if not step["deterministic"]:
+            return None
+        return self.store.cache_get(self.cache_key(step, inputs))
+
+    def execute(self, step, inputs):
+        started = time.monotonic()
+        cached = self.lookup(step, inputs)
+        if cached is not None:
+            return {"outputs": cached, "cached": True, "seconds": 0.0, "provider": step["impl"]["machine"],
+                    "upstream_version": step["impl"].get("upstream_version")}
+        failures = []
+        for impl in [step["impl"]] + step.get("fallbacks", []):
+            workspace = self.store.workspace()
+            try:
+                result = self._session(impl).call("invoke", {
+                    "capability": f"{step['block_id']}@{step['version'].split('.')[0]}",
+                    "inputs": {port: {"path": ref["path"], "format": ref["format"]} for port, ref in inputs.items()},
+                    "settings": step["settings"],
+                    "output_dir": workspace,
+                })
+                outputs = {port: self.store.put(out["path"], step["outputs"][port]["type"], out.get("props"))
+                           for port, out in result["outputs"].items()}
+                self.store.cache_put(self.cache_key(step, inputs, impl), outputs)
+                return {"outputs": outputs, "cached": False, "seconds": time.monotonic() - started,
+                        "provider": impl["machine"], "upstream_version": impl.get("upstream_version"),
+                        "failed_over": failures}
+            except Exception as exc:  # try the next implementation
+                failures.append({"provider": impl["machine"], "error": getattr(exc, "error", {"message": str(exc)})})
+            finally:
+                shutil.rmtree(workspace, ignore_errors=True)
+        last = failures[-1]["error"]
+        exc = RuntimeError(last.get("message"))
+        exc.error = {"code": last.get("code", "step.failed"), "message": last.get("message"),
+                     "where": step["where"], "fix": last.get("fix", "")}
+        raise exc
+
+    def close(self):
+        for session in self.sessions.values():
+            session.close()
+        self.sessions.clear()
+
+    def _session(self, impl):
+        if impl["machine"] not in self.sessions:
+            self.sessions[impl["machine"]] = self.runtime.session(impl)
+        return self.sessions[impl["machine"]]
+
+
+def create(config, deps):
+    return Executor(deps["store"], deps["runtime"])

@@ -1,0 +1,12 @@
+source: github.com/opencv/opencv-python
+discovered: 2026-12-18
+via: [pypi:opencv-python-headless]
+language: python (C++ core)
+license: Apache-2.0
+forms: [library]
+activity: { latest_release: "5.1.0.95" }
+claims: [image.geometry.scale, image.geometry.resize, image.geometry.rotate, image.adjust.invert, image.adjust.grayscale, image.filter.blur]
+status: triaged
+notes: >
+  Not integrated for these claims: every one is already covered. Revisit when we need a utility
+  nobody covers yet (computer-vision operations such as feature detection, perspective warp, inpainting).

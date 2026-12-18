@@ -1,0 +1,10 @@
+machine: store-cas-fs
+kind: module
+implements: store@1
+summary: Content-addressed file store on the local disk, plus the step cache.
+entry: src/machine.py
+config: [state_dir]
+version: 0.1.0
+status: experimental
+license: Apache-2.0
+maintainers: []

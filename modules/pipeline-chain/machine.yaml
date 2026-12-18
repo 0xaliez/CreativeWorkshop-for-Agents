@@ -1,0 +1,11 @@
+machine: pipeline-chain
+kind: module
+implements: pipeline@1
+summary: Loads chain recipes, resolves short names, type-checks wires, flattens nested recipes, runs them.
+entry: src/machine.py
+requires: [registry@1, router@1, executor@1, store@1]
+requirements: [pyyaml]
+version: 0.1.0
+status: experimental
+license: Apache-2.0
+maintainers: []

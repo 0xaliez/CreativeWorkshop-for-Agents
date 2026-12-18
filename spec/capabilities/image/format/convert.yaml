@@ -1,0 +1,11 @@
+capability: image.format.convert
+version: 1.0.0
+summary: Save an image in another file format, such as WebP or JPEG.
+inputs:
+  image: { type: Image, primary: true }
+outputs:
+  image: { type: Image, primary: true }
+settings:
+  format:  { type: string, enum: [png, jpeg, webp, tiff], default: png }
+  quality: { type: integer, minimum: 1, maximum: 100, default: 90, description: "for lossy formats" }
+deterministic: true

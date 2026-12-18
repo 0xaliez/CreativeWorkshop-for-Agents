@@ -1,0 +1,9 @@
+capability: image.adjust.invert
+version: 1.0.0
+summary: Invert the colors of an image into a negative; transparency is kept.
+inputs:
+  image: { type: Image, primary: true }
+outputs:
+  image: { type: Image, primary: true }
+settings: {}
+deterministic: true

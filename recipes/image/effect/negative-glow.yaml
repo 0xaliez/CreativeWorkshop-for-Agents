@@ -1,0 +1,9 @@
+recipe: image.effect.negative-glow
+version: 1.0.0
+summary: Enlarge, invert and soften an image into a glowing negative.
+input: Image
+output: Image
+steps:
+  - geometry.scale: { factor: 2 }
+  - adjust.invert
+  - filter.blur:    { radius: 4 }

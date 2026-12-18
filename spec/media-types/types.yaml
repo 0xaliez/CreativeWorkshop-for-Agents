@@ -1,0 +1,18 @@
+# media-types@1
+# Every port has one of these types. `home` decides which domain short names resolve in.
+# `interchange` is what every provider must be able to read and write for that type.
+# Only the types this slice uses are listed; the full set is in docs/ARCHITECTURE.md §6.
+
+types:
+  Image:
+    home: image
+    interchange: [png, tiff]
+    extensions: [png, jpg, jpeg, webp, tif, tiff, bmp, gif]
+  Vector:
+    home: vector
+    interchange: [svg]
+    extensions: [svg]
+  Data:
+    home: null            # not media: structured results such as properties or analysis
+    interchange: [json]
+    extensions: [json]

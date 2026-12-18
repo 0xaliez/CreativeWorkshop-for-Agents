@@ -1,0 +1,47 @@
+"""Conformance: every binding of every provider must honour its capability contract.
+
+    .venv/bin/python conformance/run.py
+Runs each bound capability with default settings on the CC0 fixture for its input type and
+checks: outputs exist, have the declared types, and PNG sizes match what the provider reports.
+"""
+import os
+import struct
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "assembly"))
+from compose import compose  # noqa: E402
+
+FIXTURES = {"Image": os.path.join(ROOT, "conformance", "fixtures", "image", "landscape.png")}
+
+
+def png_size(path):
+    with open(path, "rb") as f:
+        head = f.read(24)
+    assert head[:8] == b"\x89PNG\r\n\x1a\n", "not a PNG"
+    return struct.unpack(">II", head[16:24])
+
+
+system = compose(os.path.join(ROOT, "assembly", "default.yaml"))
+registry, pipeline = system["registry"], system["pipeline"]
+failures, passed = [], 0
+for block in registry.blocks():
+    for impl in [i for i in block["implementations"] if i["kind"] == "provider"]:
+        label = f"{impl['machine']} · {block['id']}"
+        in_type = next(p["type"] for p in block["inputs"].values() if p.get("primary"))
+        try:
+            result = pipeline.run(block["id"], [FIXTURES[in_type]])[0]
+            out = result["output"]
+            want = next(p["type"] for p in block["outputs"].values() if p.get("primary"))
+            assert out["type"] == want, f"output type {out['type']}, contract says {want}"
+            assert os.path.exists(out["path"]), "output file missing"
+            if out["format"] == "png":
+                size = png_size(out["path"])
+                assert size == (out["props"]["width"], out["props"]["height"]), f"PNG is {size}, provider reported otherwise"
+            passed += 1
+            print(f"  ✓ {label}")
+        except Exception as exc:
+            failures.append(label)
+            print(f"  ✗ {label}: {getattr(exc, 'error', {}).get('message', exc)}")
+print(f"\n{passed} passed · {len(failures)} failed")
+sys.exit(1 if failures else 0)

@@ -1,0 +1,11 @@
+capability: image.geometry.rotate
+version: 1.0.0
+summary: Rotate an image counter-clockwise by any angle.
+inputs:
+  image: { type: Image, primary: true }
+outputs:
+  image: { type: Image, primary: true }
+settings:
+  degrees: { type: number, minimum: -360, maximum: 360, default: 90, description: "counter-clockwise angle" }
+  expand:  { type: boolean, default: true, description: "grow the canvas so nothing is cut off" }
+deterministic: true

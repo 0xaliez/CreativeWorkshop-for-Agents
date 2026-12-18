@@ -1,0 +1,9 @@
+capability: image.analyze.properties
+version: 1.0.0
+summary: Read an image's properties - size, color mode, format, transparency.
+inputs:
+  image: { type: Image, primary: true }
+outputs:
+  properties: { type: Data, primary: true }
+settings: {}
+deterministic: true

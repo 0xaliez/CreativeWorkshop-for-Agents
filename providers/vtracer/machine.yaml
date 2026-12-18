@@ -1,0 +1,28 @@
+machine: vtracer
+kind: provider
+implements: provider-protocol@1
+summary: Raster-to-vector tracing (Rust core).
+
+upstream:
+  repo: https://github.com/visioncortex/vtracer
+  package: pypi:vtracer
+  version: "1.0.0"
+  license: MIT
+  forms: [cli, library]
+integration: library
+
+runtime:
+  type: venv
+  python: "3.12"
+  requirements: requirements.txt
+  network: none
+entry: src/adapter.py
+fusable: false
+
+bindings:
+  - image.vectorize.trace@1
+
+version: 0.1.0
+status: experimental
+license: Apache-2.0
+maintainers: []

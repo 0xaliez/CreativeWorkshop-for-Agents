@@ -1,0 +1,9 @@
+machine: router-simple
+kind: module
+implements: router@1
+summary: Orders a block's implementations - native providers first, then recipes - with optional provider pins.
+entry: src/machine.py
+version: 0.1.0
+status: experimental
+license: Apache-2.0
+maintainers: []

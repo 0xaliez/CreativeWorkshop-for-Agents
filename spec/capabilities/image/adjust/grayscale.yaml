@@ -1,0 +1,9 @@
+capability: image.adjust.grayscale
+version: 1.0.0
+summary: Turn an image black and white; transparency is kept.
+inputs:
+  image: { type: Image, primary: true }
+outputs:
+  image: { type: Image, primary: true }
+settings: {}
+deterministic: true

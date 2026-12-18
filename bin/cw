@@ -1,0 +1,8 @@
+#!/bin/sh
+# cw — CreativeWorkshop. Runs the assembly in $CW_ASSEMBLY (default: assembly/default.yaml).
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+if [ ! -x "$ROOT/.venv/bin/python" ]; then
+  echo "first run: preparing .venv …" >&2
+  uv venv --quiet --python 3.12 "$ROOT/.venv" && uv pip install --quiet --python "$ROOT/.venv/bin/python" -r "$ROOT/assembly/requirements.txt" || exit 1
+fi
+exec "$ROOT/.venv/bin/python" "$ROOT/assembly/compose.py" "$@"

@@ -1,0 +1,66 @@
+"""store@1 — content-addressed files on local disk, and the step cache."""
+import hashlib
+import json
+import os
+import shutil
+import tempfile
+
+
+class Store:
+    def __init__(self, state_dir):
+        self.objects = os.path.join(state_dir, "store", "objects")
+        self.cache = os.path.join(state_dir, "store", "cache")
+        self.work = os.path.join(state_dir, "work")
+        for path in (self.objects, self.cache, self.work):
+            os.makedirs(path, exist_ok=True)
+
+    def put(self, path, type, props=None):
+        digest = _sha256(path)
+        fmt = os.path.splitext(path)[1].lstrip(".").lower() or "bin"
+        fmt = "jpeg" if fmt == "jpg" else fmt
+        folder = os.path.join(self.objects, digest[:2])
+        target = os.path.join(folder, f"{digest}.{fmt}")
+        if not os.path.exists(target):
+            os.makedirs(folder, exist_ok=True)
+            tmp = target + ".tmp"
+            shutil.copyfile(path, tmp)
+            os.replace(tmp, target)          # atomic: a crash never leaves half a file
+        return {"hash": f"sha256:{digest}", "type": type, "format": fmt, "path": target, "props": props or {}}
+
+    def export(self, ref, dest):
+        if os.path.isdir(dest):
+            dest = os.path.join(dest, os.path.basename(ref["path"]))
+        os.makedirs(os.path.dirname(os.path.abspath(dest)), exist_ok=True)
+        shutil.copyfile(ref["path"], dest)
+        return dest
+
+    def workspace(self):
+        return tempfile.mkdtemp(dir=self.work)
+
+    def cache_get(self, key):
+        path = self._cache_path(key)
+        if not os.path.exists(path):
+            return None
+        with open(path) as f:
+            outputs = json.load(f)
+        # a cache entry is only valid while every object it points to still exists
+        return outputs if all(os.path.exists(ref["path"]) for ref in outputs.values()) else None
+
+    def cache_put(self, key, outputs):
+        with open(self._cache_path(key), "w") as f:
+            json.dump(outputs, f)
+
+    def _cache_path(self, key):
+        return os.path.join(self.cache, f"{key}.json")
+
+
+def _sha256(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def create(config, deps):
+    return Store(config["state_dir"])

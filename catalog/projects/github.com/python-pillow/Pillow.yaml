@@ -1,0 +1,19 @@
+source: github.com/python-pillow/Pillow
+discovered: 2026-12-18
+via: [pypi:pillow]
+language: python
+license: MIT-CMU
+forms: [library]
+activity: { last_push: 2026-12-18, stars: 14093, latest_release: "13.0.0", archived: false }
+claims:
+  - image.geometry.scale
+  - image.geometry.resize
+  - image.geometry.rotate
+  - image.adjust.invert
+  - image.adjust.grayscale
+  - image.adjust.posterize
+  - image.filter.blur
+  - image.format.convert
+  - image.analyze.properties
+status: integrated        # provider: providers/pillow · conformance: 9/9
+notes: First provider. Many more Pillow operations can be bound (crop, sharpen, autocontrast, …).
