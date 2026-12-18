@@ -1,4 +1,9 @@
-# CreativeWorkshop
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo-on-dark.svg">
+    <img src="docs/brand/logo-on-light.svg" alt="CreativeWorkshop" width="460">
+  </picture>
+</p>
 
 **A toolbox of creative utilities, for people and AI agents.**
 
