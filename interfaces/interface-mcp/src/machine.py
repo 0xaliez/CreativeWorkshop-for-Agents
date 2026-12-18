@@ -61,13 +61,13 @@ TOOLS = [
      "annotations": {"readOnlyHint": True, "idempotentHint": True, "openWorldHint": False}},
     {"name": "run", "title": "Run a utility or recipe",
      "description": "Run a block or a recipe file on one or more files. Results are written to output_dir "
-                    "(inside the workspace) and their paths are returned.",
+                    "(inside the workspace) and their paths are returned. Repeated runs create numbered files.",
      "inputSchema": _obj({
          "target": _TARGET, "files": _FILES, "settings": _SETTINGS, "explain": _EXPLAIN,
          "output_dir": {"type": "string", "default": "cw-out",
                         "description": "Folder for the results, relative to the workspace. Must stay inside it."}},
          ["target", "files"]),
-     "annotations": {"readOnlyHint": False, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False}},
+     "annotations": {"readOnlyHint": False, "destructiveHint": False, "idempotentHint": False, "openWorldHint": False}},
     {"name": "inspect", "title": "Inspect a file",
      "description": "A file's properties (size, format and so on) without opening it.",
      "inputSchema": _obj({"file": {"type": "string", "description": "Path of the file."}}, ["file"]),

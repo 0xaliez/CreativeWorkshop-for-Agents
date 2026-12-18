@@ -42,6 +42,8 @@ class Protocol(unittest.TestCase):
         self.assertEqual([t["name"] for t in tools], ["search", "describe", "plan", "run", "inspect"])
         for tool in tools:
             self.assertEqual(tool["inputSchema"]["type"], "object")
+        run = next(tool for tool in tools if tool["name"] == "run")
+        self.assertFalse(run["annotations"]["idempotentHint"])
 
     def test_bad_json_and_unknown_method(self):
         self.assertEqual(self.mcp.handle_line("{nope")["error"]["code"], -32700)
