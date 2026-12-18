@@ -18,7 +18,11 @@ FIXTURES = {
     "Video": os.path.join(ROOT, "conformance", "fixtures", "video", "clip.mp4"),
     "Audio": os.path.join(ROOT, "conformance", "fixtures", "audio", "tone.wav"),
     "Subtitle": os.path.join(ROOT, "conformance", "fixtures", "subtitle", "sample.srt"),
+    "Document": os.path.join(ROOT, "conformance", "fixtures", "document", "sample.pdf"),
     "Data": os.path.join(ROOT, "conformance", "fixtures", "data", "sample.json"),
+}
+CAPABILITY_FIXTURES = {
+    "document.convert.markup": os.path.join(ROOT, "conformance", "fixtures", "document", "sample.md"),
 }
 
 
@@ -37,7 +41,8 @@ for block in registry.blocks():
         label = f"{impl['machine']} · {block['id']}"
         in_type = next(p["type"] for p in block["inputs"].values() if p.get("primary"))
         try:
-            result = pipeline.run(block["id"], [FIXTURES[in_type]])[0]
+            fixture = CAPABILITY_FIXTURES.get(block["id"], FIXTURES[in_type])
+            result = pipeline.run(block["id"], [fixture])[0]
             out = result["output"]
             want = next(p["type"] for p in block["outputs"].values() if p.get("primary"))
             assert out["type"] == want, f"output type {out['type']}, contract says {want}"
