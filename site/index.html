@@ -21,9 +21,10 @@
   <div class="glow" aria-hidden="true"></div>
 
   <header class="top">
-    <a class="brand" href="./" aria-label="CreativeWorkshop home"><img src="assets/mark.svg" alt="" width="28" height="28"><span>CreativeWorkshop</span></a>
+    <a class="brand" id="home-link" href="./" aria-label="CreativeWorkshop home"><img src="assets/mark.svg" alt="" width="28" height="28"><span>CreativeWorkshop</span></a>
     <nav>
       <a href="https://github.com/imagine-art/CreativeWorkshop-for-Agents#quickstart">Quickstart</a>
+      <a href="https://github.com/imagine-art/CreativeWorkshop-for-Agents/blob/main/interfaces/interface-mcp/README.md">MCP</a>
       <a href="https://github.com/imagine-art/CreativeWorkshop-for-Agents/blob/main/CONTRIBUTING.md">Contribute</a>
       <a class="gh" href="https://github.com/imagine-art/CreativeWorkshop-for-Agents">GitHub</a>
     </nav>
@@ -43,19 +44,39 @@
       </form>
 
       <div class="examples" id="examples" aria-label="Example searches"></div>
+
+      <div class="task-browse" id="task-browse" aria-label="Browse by task">
+        <p class="task-browse-label">Or browse by what you want to do</p>
+        <div class="task-grid" id="task-grid"></div>
+      </div>
+
       <p class="stats" id="stats"></p>
     </section>
 
     <section class="results-wrap" id="results-wrap" hidden>
       <div class="filters">
-        <div class="chips" id="domains" aria-label="Filter by domain"></div>
-        <div class="segmented" id="status" aria-label="Filter by status">
-          <button data-status="all" class="on">All</button>
-          <button data-status="working">Works now</button>
-          <button data-status="coming">Coming</button>
+        <div class="filter-row filter-row-top">
+          <div class="filter-group">
+            <span class="filter-label">Task</span>
+            <div class="chips" id="tasks" aria-label="Filter by task"></div>
+          </div>
+          <div class="segmented" id="status" aria-label="Filter by status">
+            <button type="button" data-status="all" class="on">All</button>
+            <button type="button" data-status="working">Works now</button>
+            <button type="button" data-status="coming">Coming</button>
+          </div>
+        </div>
+        <div class="filter-row" id="domain-row">
+          <div class="filter-group">
+            <span class="filter-label">Type</span>
+            <div class="chips" id="domains" aria-label="Filter by media type"></div>
+          </div>
         </div>
       </div>
-      <p class="count" id="count" aria-live="polite"></p>
+      <div class="count-row">
+        <p class="count" id="count" aria-live="polite"></p>
+        <button type="button" class="clear-btn" id="clear-filters" hidden>Reset</button>
+      </div>
       <ol class="results" id="results"></ol>
     </section>
   </main>
