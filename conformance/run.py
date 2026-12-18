@@ -19,6 +19,7 @@ FIXTURES = {
     "Audio": os.path.join(ROOT, "conformance", "fixtures", "audio", "tone.wav"),
     "Subtitle": os.path.join(ROOT, "conformance", "fixtures", "subtitle", "sample.srt"),
     "Data": os.path.join(ROOT, "conformance", "fixtures", "data", "sample.json"),
+    "Palette": os.path.join(ROOT, "conformance", "fixtures", "palette", "sample.palette"),
 }
 
 
