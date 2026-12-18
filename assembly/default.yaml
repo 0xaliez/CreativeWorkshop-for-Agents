@@ -1,4 +1,4 @@
-# assembly@1 — which machines make up this system. Swap a line, swap a machine.
+# assembly@1: which machines make up this system. Swap a line, swap a machine.
 assembly: default
 paths:
   spec_dir: spec

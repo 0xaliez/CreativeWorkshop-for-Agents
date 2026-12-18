@@ -1,4 +1,4 @@
-"""router@1 — choose which implementation runs a block.
+"""router@1: choose which implementation runs a block.
 
 Each utility has one implementation: a tool that does it natively, or a recipe that composes
 it. The router finds it, and reports clearly when nothing covers a utility yet.

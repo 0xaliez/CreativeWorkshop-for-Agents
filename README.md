@@ -1,18 +1,18 @@
 # CreativeWorkshop
 
-**A toolbox of creative utilities — for people and AI agents.**
+**A toolbox of creative utilities, for people and AI agents.**
 
 Anyone can build anything with it: from one small step (invert an image) to a whole
 production (a brand kit, a podcast episode), using what people around the world have
 already built. You ask for *what* you need. *Who* built it is credited below.
 *How* it's built is nobody's concern.
 
-Building blocks all the way down — see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Building blocks all the way down. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-> **Status:** first working slice — ten utilities (image and image → vector), four recipes across
+> **Status:** first working slice with ten utilities (image and image → vector), four recipes across
 > three pyramid levels, the `cw` CLI. Everything else in the architecture builds on this.
 
-**Utility first.** You ask for *what* to do — invert, scale, blur — never *which tool* does it.
+**Utility first.** You ask for *what* to do (invert, scale, blur), never *which tool* does it.
 Each utility has one implementation; new tools are added only to bring utilities nobody covers
 yet. Curious what did the work? Add `--explain`.
 
@@ -44,8 +44,8 @@ steps:
 | Folder | What |
 |---|---|
 | `spec/` | contracts: capabilities, media types, machine contracts, provider protocol |
-| `providers/` | the tools behind the utilities, one folder each — invisible to users |
-| `modules/` | store, registry, router, executor, pipeline — each replaceable |
+| `providers/` | the tools behind the utilities, one folder each, invisible to users |
+| `modules/` | store, registry, router, executor, pipeline, each replaceable |
 | `runtimes/runtime-venv/` | one isolated environment per provider, network blocked |
 | `interfaces/interface-cli/` | the `cw` command |
 | `assembly/` | the only place that names machines; `compose.py` wires them |
@@ -62,10 +62,10 @@ steps:
 ## Contribute
 CreativeWorkshop grows by people contributing utilities, tools and recipes.
 
-- [CONTRIBUTING.md](CONTRIBUTING.md) — what you're adding → exactly which folders you touch; sign your commits (`git commit -s`)
+- [CONTRIBUTING.md](CONTRIBUTING.md): what you're adding → exactly which folders you touch; sign your commits (`git commit -s`)
 - [Adding a tool, step by step](docs/guides/adding-a-provider.md)
 - Ideas: [request a utility](../../issues/new?template=utility-request.yml) · [suggest a tool](../../issues/new?template=tool-suggestion.yml)
-- [GOVERNANCE.md](GOVERNANCE.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [SECURITY.md](SECURITY.md) — report vulnerabilities privately
+- [GOVERNANCE.md](GOVERNANCE.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [SECURITY.md](SECURITY.md): report vulnerabilities privately
 
 <!-- pioneers:start -->
 ## Pioneers
@@ -73,7 +73,7 @@ CreativeWorkshop grows by people contributing utilities, tools and recipes.
 Every utility here exists because these people and projects built it first. Thank you.
 
 <p align="left">
-<a href="https://github.com/python-pillow"><img src="https://github.com/python-pillow.png?size=52" width="26" height="26" alt="python-pillow" title="python-pillow — Pillow · powers 9 utilities"></a><a href="https://github.com/visioncortex"><img src="https://github.com/visioncortex.png?size=52" width="26" height="26" alt="visioncortex" title="visioncortex — vtracer · powers 1 utility"></a>
+<a href="https://github.com/python-pillow"><img src="https://github.com/python-pillow.png?size=52" width="26" height="26" alt="python-pillow" title="python-pillow: Pillow · powers 9 utilities"></a><a href="https://github.com/visioncortex"><img src="https://github.com/visioncortex.png?size=52" width="26" height="26" alt="visioncortex" title="visioncortex: vtracer · powers 1 utility"></a>
 </p>
 
 <sub>2 pioneers · who built what: [PIONEERS.md](PIONEERS.md)</sub>
@@ -81,5 +81,5 @@ Every utility here exists because these people and projects built it first. Than
 
 ## License
 CreativeWorkshop is an [Imagine Art](https://www.imagine.art) project, licensed under
-[Apache-2.0](LICENSE) — see also [NOTICE](NOTICE). Each tool behind a utility keeps its own
+[Apache-2.0](LICENSE). See also [NOTICE](NOTICE). Each tool behind a utility keeps its own
 license (`cw describe <block> --explain`) and is credited in [PIONEERS.md](PIONEERS.md).

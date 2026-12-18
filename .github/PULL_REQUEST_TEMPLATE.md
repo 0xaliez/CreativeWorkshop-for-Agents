@@ -20,4 +20,4 @@
 - [ ] Contracts and recipes say *what* to do, never which tool; settings use plain words
 - [ ] New tools: `.venv/bin/python tools/pioneers.py` run, so their authors are credited
 - [ ] `.venv/bin/python tools/validate.py` and `.venv/bin/python conformance/run.py` pass
-- [ ] Every commit is signed off (`git commit -s`) — see CONTRIBUTING.md
+- [ ] Every commit is signed off (`git commit -s`), see CONTRIBUTING.md

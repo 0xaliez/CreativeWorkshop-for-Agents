@@ -8,7 +8,7 @@ We want it to be a place where anyone can contribute and feel welcome.
 - **Be kind and respectful**, in code review, issues, discussions and anywhere else the project lives.
 - **Assume good intent.** Ask before you judge; most disagreements are misunderstandings.
 - **Critique ideas, not people.** Review the change, not the person who made it.
-- **Credit others.** The project exists because others built tools first — the same goes for each other's work.
+- **Credit others.** The project exists because others built tools first. Do the same for each other's work.
 - **Welcome newcomers.** Everyone started somewhere. Explain, link, help.
 
 ## What we don't accept

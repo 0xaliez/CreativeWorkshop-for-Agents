@@ -1,4 +1,4 @@
-"""Pillow provider — speaks provider-protocol@1 (JSON-RPC 2.0, one JSON object per line on stdio).
+"""Pillow provider: speaks provider-protocol@1 (JSON-RPC 2.0, one JSON object per line on stdio).
 
 This file is the whole adapter. It knows Pillow and the protocol; it knows nothing about
 the rest of CreativeWorkshop.

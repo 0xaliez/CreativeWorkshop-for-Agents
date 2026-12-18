@@ -36,7 +36,7 @@ nominate new ones; core maintainers confirm.
 
 These are what the project is, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md):
 
-1. **Utility first** — people ask for what to do, never which tool.
-2. **One utility, one implementation** — tools are added for new utilities, not as alternatives.
-3. **No coupling** — no machine depends on another; any part can be replaced.
-4. **Credit** — every project we build on is thanked on the Pioneers wall.
+1. **Utility first**: people ask for what to do, never which tool.
+2. **One utility, one implementation**: tools are added for new utilities, not as alternatives.
+3. **No coupling**: no machine depends on another; any part can be replaced.
+4. **Credit**: every project we build on is thanked on the Pioneers wall.

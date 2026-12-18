@@ -1,4 +1,4 @@
-"""vtracer provider — speaks provider-protocol@1 (JSON-RPC 2.0, one JSON object per line on stdio).
+"""vtracer provider: speaks provider-protocol@1 (JSON-RPC 2.0, one JSON object per line on stdio).
 
 Maps the tool-neutral contract settings (palette, curves …) to vtracer's own options.
 """

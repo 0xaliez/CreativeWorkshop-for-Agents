@@ -18,7 +18,7 @@ body:
     id: adds
     attributes:
       label: Which utilities would it add that nothing covers yet?
-      placeholder: e.g. audio.restore.dereverb — remove room echo from speech
+      placeholder: e.g. audio.restore.dereverb, to remove room echo from speech
     validations:
       required: true
   - type: input

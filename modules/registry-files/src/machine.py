@@ -1,4 +1,4 @@
-"""registry@1 — every block, its contract, and the one thing that implements it.
+"""registry@1: every block, its contract, and the one thing that implements it.
 
 One utility, one implementation: a second tool or recipe for a utility that is already
 covered adds nothing, so it is reported as a problem and ignored.
@@ -95,7 +95,7 @@ class Registry:
                 self.problems.append(f"{m['machine']}: binds {binding}, which is not in spec/")
                 continue
             if block["implementations"]:
-                self.problems.append(f"{m['machine']}: {block_id} is already covered — "
+                self.problems.append(f"{m['machine']}: {block_id} is already covered; "
                                      "bind only utilities nothing covers yet")
                 continue
             block["implementations"].append({
@@ -114,7 +114,7 @@ class Registry:
         existing = self._blocks.get(block_id)
         if existing:   # a recipe that composes a contract from spec/
             if existing["implementations"]:
-                self.problems.append(f"{path}: {block_id} is already covered — a recipe adds nothing here")
+                self.problems.append(f"{path}: {block_id} is already covered; a recipe adds nothing here")
                 return
             if (_primary(existing["inputs"])[1], _primary(existing["outputs"])[1]) != (r["input"], r["output"]):
                 self.problems.append(f"{path}: ports {r['input']} → {r['output']} don't match the contract of {block_id}")

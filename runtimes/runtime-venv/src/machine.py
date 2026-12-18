@@ -1,4 +1,4 @@
-"""runtime@1 — one isolated virtual environment per provider, started as a separate process.
+"""runtime@1: one isolated virtual environment per provider, started as a separate process.
 
 Isolation is what keeps providers independent: each has its own dependencies (no shared
 dependency tree), its own process (a crash affects nobody else), and no network when its

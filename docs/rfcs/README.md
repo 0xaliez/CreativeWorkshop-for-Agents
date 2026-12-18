@@ -8,4 +8,4 @@ tools and recipes depend on them.
 2. Open a pull request with only the RFC. Discussion happens on the pull request.
 3. Core maintainers accept or decline it. Accepted RFCs are merged, then implemented in follow-up pull requests.
 
-Adding a **new** utility doesn't need an RFC — a pull request to `spec/capabilities/` is enough.
+Adding a **new** utility doesn't need an RFC. A pull request to `spec/capabilities/` is enough.

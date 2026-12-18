@@ -1,5 +1,5 @@
 #!/bin/sh
-# cw — CreativeWorkshop. Runs the assembly in $CW_ASSEMBLY (default: assembly/default.yaml).
+# cw: CreativeWorkshop. Runs the assembly in $CW_ASSEMBLY (default: assembly/default.yaml).
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 if [ ! -x "$ROOT/.venv/bin/python" ]; then
   echo "first run: preparing .venv …" >&2

@@ -1,4 +1,4 @@
-"""Provider tests — run inside the provider's own environment, against the protocol only.
+"""Provider tests: run inside the provider's own environment, against the protocol only.
 
     .cw/envs/vtracer/bin/python -I providers/vtracer/tests/test_adapter.py
 """

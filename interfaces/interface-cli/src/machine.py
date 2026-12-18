@@ -1,4 +1,4 @@
-"""interface@1 — the `cw` command line. Five verbs: search · describe · plan · run · inspect."""
+"""interface@1: the `cw` command line. Five verbs: search · describe · plan · run · inspect."""
 import difflib
 import json
 import os
@@ -7,7 +7,7 @@ import time
 
 import yaml
 
-HELP = """{b}cw{r} — CreativeWorkshop
+HELP = """{b}cw{r} · CreativeWorkshop
 
   {b}search{r}   [words] [--in Type] [--out Type]     find blocks
   {b}describe{r} <block>                             what it does, its inputs and settings

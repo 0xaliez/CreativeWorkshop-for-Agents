@@ -1,4 +1,4 @@
-"""pipeline@1 — every run is a recipe; a single block is a one-step recipe.
+"""pipeline@1: every run is a recipe; a single block is a one-step recipe.
 
 load → compile (resolve, type-check, validate settings, flatten nested recipes) → plan / run.
 This slice supports chains (steps as a list). Graphs (steps as a map) are the next step.

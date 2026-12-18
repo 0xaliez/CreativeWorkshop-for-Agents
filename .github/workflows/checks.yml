@@ -28,16 +28,16 @@ jobs:
       - name: Prepare every tool, each in its own environment
         run: for dir in providers/*/; do bin/cw add "$(basename "$dir")"; done
 
-      - name: Validate — rules, no coupling, no tool names, one implementation, credits
+      - name: Validate (rules, no coupling, no tool names, one implementation, credits)
         run: .venv/bin/python tools/validate.py
 
       - name: Architecture tests
         run: .venv/bin/python -m unittest discover -s tests -v
 
-      - name: Conformance — every utility honours its contract
+      - name: Conformance (every utility honours its contract)
         run: .venv/bin/python conformance/run.py
 
-      - name: Tool tests — inside each tool's own environment
+      - name: Tool tests, each in its own environment
         run: |
           for dir in providers/*/; do
             name=$(basename "$dir")
@@ -64,7 +64,7 @@ jobs:
           missing=0
           for commit in $(git rev-list --no-merges "$BASE..$HEAD"); do
             if ! git show -s --format=%B "$commit" | grep -q '^Signed-off-by: '; then
-              echo "::error::$(git show -s --format='%h %s' "$commit") — no Signed-off-by line. Fix with: git commit --amend -s (or git rebase --signoff $BASE)"
+              echo "::error::$(git show -s --format='%h %s' "$commit") has no Signed-off-by line. Fix with: git commit --amend -s (or git rebase --signoff $BASE)"
               missing=1
             fi
           done
