@@ -12,6 +12,10 @@ types:
     home: vector
     interchange: [svg]
     extensions: [svg]
+  Palette:
+    home: color
+    interchange: [json]
+    extensions: [palette, gpl]
   Data:
     home: null            # not media: structured results such as properties or analysis
     interchange: [json]
