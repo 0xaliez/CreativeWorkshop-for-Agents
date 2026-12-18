@@ -1,0 +1,8 @@
+CreativeWorkshop
+Copyright 2026 Imagine Art
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+CreativeWorkshop calls third-party open-source tools through adapters in providers/.
+Each tool keeps its own license; none is linked into this project. The tools, their
+authors and their licenses are listed in PIONEERS.md.

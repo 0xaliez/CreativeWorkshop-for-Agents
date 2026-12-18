@@ -1,0 +1,41 @@
+name: Request a utility
+description: Something you want to be able to do that CreativeWorkshop can't do yet.
+labels: [utility-request]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe **what** you want to do, not which tool should do it. Check first: `bin/cw search <words>`.
+  - type: textarea
+    id: what
+    attributes:
+      label: What do you want to do?
+      placeholder: e.g. Remove the silence at the start and end of a recording.
+    validations:
+      required: true
+  - type: dropdown
+    id: input
+    attributes:
+      label: What goes in?
+      options: [Image, Video, Audio, Vector (SVG), 3D model, Document (PDF, DOCX …), Font, Color / palette / LUT, Text or data, Other]
+    validations:
+      required: true
+  - type: dropdown
+    id: output
+    attributes:
+      label: What comes out?
+      options: [Image, Video, Audio, Vector (SVG), 3D model, Document (PDF, DOCX …), Font, Color / palette / LUT, Text or data, Other]
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Where would you use it?
+      description: A real example helps us decide priority.
+  - type: checkboxes
+    id: searched
+    attributes:
+      label: Checked
+      options:
+        - label: I searched with `cw search` and it isn't covered yet.
+          required: true

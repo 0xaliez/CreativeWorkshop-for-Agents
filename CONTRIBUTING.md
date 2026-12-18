@@ -2,7 +2,7 @@
 
 CreativeWorkshop is about **utilities**: what you can do with a file, never which tool does it.
 Every contribution lives in a few known folders. Find what you're adding below, and you'll know
-exactly what to touch — and what to leave alone.
+exactly what to touch, and what to leave alone.
 
 ## The map
 
@@ -10,11 +10,11 @@ exactly what to touch — and what to leave alone.
 |---|---|---|
 | **A new utility, from a new tool** | `catalog/` · `spec/capabilities/` · `providers/<tool>/` · credits (generated: `README.md`, `PIONEERS.md`) | the engine |
 | **A new utility, from a tool we already have** | `spec/capabilities/` · `providers/<tool>/` (one binding + one function) | the engine |
-| **A higher-level block** (made of existing blocks) | `recipes/` — one YAML file | everything else |
+| **A higher-level block** (made of existing blocks) | `recipes/`, one YAML file | everything else |
 | **A new kind of file** (video, audio, 3D …) | `spec/media-types/types.yaml` · `conformance/fixtures/<type>/` | the engine |
-| **A better tool for a utility we cover** | `providers/` — move the binding from the old tool to the new | contracts and recipes |
-| **A repository you looked at but didn't add** | `catalog/` — with a note on what it *could* add | everything else |
-| **A new engine part** (a faster router, an MCP interface, a GPU runtime) | `modules/` · `runtimes/` or `interfaces/` — a new folder · one line in `assembly/` | other machines |
+| **A better tool for a utility we cover** | `providers/`: move the binding from the old tool to the new | contracts and recipes |
+| **A repository you looked at but didn't add** | `catalog/`, with a note on what it *could* add | everything else |
+| **A new engine part** (a faster router, an MCP interface, a GPU runtime) | `modules/` · `runtimes/` or `interfaces/` (a new folder) · one line in `assembly/` | other machines |
 
 **The engine** is `modules/`, `runtimes/`, `interfaces/`, `assembly/` and `tools/`. Adding
 utilities, tools, recipes or file types never requires changing it.
@@ -61,7 +61,7 @@ bin/cw run recipes/image/logo/from-photo.yaml photo.png
 
 Every repository we point to is thanked on the **Pioneers** wall in the README (their avatar,
 30 to a row) and listed in [PIONEERS.md](PIONEERS.md) with what they power. You don't write it
-by hand — after adding a tool, run:
+by hand. After adding a tool, run:
 
 ```bash
 .venv/bin/python tools/pioneers.py
@@ -70,6 +70,29 @@ by hand — after adding a tool, run:
 It reads every `providers/*/machine.yaml` `upstream.repo`. For a project that isn't on GitHub,
 add `upstream.owner` (a name) and `upstream.avatar` (an image URL). Validation fails until the
 credit is there.
+
+## Sign your work
+
+Every commit carries a sign-off line, the [Developer Certificate of Origin](https://developercertificate.org):
+by signing off you certify that you wrote the change, or otherwise have the right to submit it
+under the project's license.
+
+```bash
+git commit -s -m "Add vector tracing"
+```
+
+That adds `Signed-off-by: Your Name <you@example.com>` using your git identity. Forgot? Fix the last
+commit with `git commit --amend -s`, or a whole branch with `git rebase --signoff main`.
+CI checks every commit in a pull request.
+
+## How a pull request goes
+
+1. Open an issue first for anything big ("Request a utility" or "Suggest a tool"), so nobody duplicates work.
+2. Make the change in the folders the map above names, nowhere else.
+3. Run the checks below, sign off, open the pull request, and fill in the template.
+4. CI runs every check on Linux and macOS. A maintainer reviews (see [GOVERNANCE.md](GOVERNANCE.md)).
+
+Contract changes (an existing utility, a media type, the engine) start with an [RFC](docs/rfcs/).
 
 ## Rules your contribution is checked against
 
@@ -87,7 +110,7 @@ credit is there.
 | No machine imports another machine | so any part can be replaced or deleted |
 | Bindings point at a contract in `spec/` | no tool can invent a utility nobody can find |
 | Every recipe compiles | names resolve, types connect, no cycles |
-| Every tool is credited | the people who built it come first — Pioneers wall + PIONEERS.md |
+| Every tool is credited | the people who built it come first: Pioneers wall + PIONEERS.md |
 | Contract settings use plain words | `palette: black-and-white`, not a tool's own flag names; the adapter translates |
 
 ## Writing a utility's contract
@@ -96,6 +119,6 @@ credit is there.
   (`image.vectorize.trace` takes an Image).
 - One primary input and one primary output.
 - Settings in everyday words, each with a type, limits and a default. The adapter maps them to
-  the tool's own options — so the tool can be replaced later without changing a single recipe.
+  the tool's own options, so the tool can be replaced later without changing a single recipe.
 
 Step-by-step for wrapping a tool: [docs/guides/adding-a-provider.md](docs/guides/adding-a-provider.md).

@@ -1,4 +1,4 @@
-"""Provider tests — run inside the provider's own environment, against the protocol only.
+"""Provider tests: run inside the provider's own environment, against the protocol only.
 
     .cw/envs/pillow/bin/python -I providers/pillow/tests/test_adapter.py
 """

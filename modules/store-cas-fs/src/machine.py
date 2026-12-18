@@ -1,4 +1,4 @@
-"""store@1 — content-addressed files on local disk, and the step cache."""
+"""store@1: content-addressed files on local disk, and the step cache."""
 import hashlib
 import json
 import os

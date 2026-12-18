@@ -1,4 +1,4 @@
-"""Pioneers — credit every project CreativeWorkshop builds on.
+"""Pioneers: credit every project CreativeWorkshop builds on.
 
 Reads every provider's `upstream.repo`, and writes:
   README.md      a small avatar grid (30 per row) between the pioneers markers
@@ -53,7 +53,7 @@ def grid(people):
     for p in people:
         projects = ", ".join(x["name"] for x in p["projects"])
         count = sum(len(x["utilities"]) for x in p["projects"])
-        title = f"{p['name']} — {projects} · powers {count} utilit{'y' if count == 1 else 'ies'}"
+        title = f"{p['name']}: {projects} · powers {count} utilit{'y' if count == 1 else 'ies'}"
         image = (f'<img src="{_sized(p["avatar"], SIZE * 2)}" width="{SIZE}" height="{SIZE}" alt="{p["name"]}" title="{title}">'
                  if p["avatar"] else f'<sub title="{title}">{p["name"]}</sub>')
         row.append(f'<a href="{p["url"]}">{image}</a>')
@@ -77,7 +77,7 @@ def readme_section(people):
 def pioneers_page(people):
     lines = ["# Pioneers", "",
              "CreativeWorkshop doesn't reinvent anything. Every utility it offers is built on the work",
-             "below. This page is generated from the tools in `providers/` — "
+             "below. This page is generated from the tools in `providers/` by running "
              "`.venv/bin/python tools/pioneers.py`.", "",
              "| | Pioneer | Project | License | Powers |", "|---|---|---|---|---|"]
     for p in people:
@@ -122,7 +122,7 @@ if __name__ == "__main__":
     if "--check" in sys.argv:
         missing = stale()
         if missing:
-            print(f"✗ credits out of date in {', '.join(missing)} — run: .venv/bin/python tools/pioneers.py")
+            print(f"✗ credits out of date in {', '.join(missing)}. Run: .venv/bin/python tools/pioneers.py")
             sys.exit(1)
         print("✓ every project we build on is credited")
         sys.exit(0)

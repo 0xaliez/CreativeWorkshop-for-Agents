@@ -1,0 +1,26 @@
+name: Report a problem
+description: A utility, recipe or the cw command doesn't behave as expected.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: The command you ran, and its full output with --explain
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+  - type: input
+    id: system
+    attributes:
+      label: Operating system and version
+      placeholder: e.g. macOS 27.2, Ubuntu 24.04

@@ -46,7 +46,7 @@ for name, folder in machines.items():
             for mod in mods:
                 top = mod.split(".")[0]
                 if top in forbidden and top != name.replace("-", "_"):
-                    problems.append(f"{os.path.relpath(py, ROOT)}: imports {mod!r} — machines may only depend on contracts")
+                    problems.append(f"{os.path.relpath(py, ROOT)}: imports {mod!r}; machines may only depend on contracts")
                 if mod in ("importlib", "importlib.util") or mod.startswith("importlib.machinery"):
                     problems.append(f"{os.path.relpath(py, ROOT)}: dynamic imports belong in assembly/, not in machines")
 
@@ -78,7 +78,7 @@ for path in glob.glob(os.path.join(ROOT, "spec", "**", "*.yaml"), recursive=True
         glob.glob(os.path.join(ROOT, "recipes", "**", "*.yaml"), recursive=True):
     match = pattern and pattern.search(open(path).read())
     if match:
-        problems.append(f"{os.path.relpath(path, ROOT)}: names the tool {match.group(0)!r} — say what to do, not which tool does it")
+        problems.append(f"{os.path.relpath(path, ROOT)}: names the tool {match.group(0)!r}; say what to do, not which tool does it")
 
 # 6. every recipe compiles (names resolve, wires type-check, no cycles)
 sys.path.insert(0, os.path.join(ROOT, "assembly"))
@@ -97,7 +97,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 import pioneers  # noqa: E402
 
 for name in pioneers.stale():
-    problems.append(f"{name}: a tool isn't credited yet — run: .venv/bin/python tools/pioneers.py")
+    problems.append(f"{name}: a tool isn't credited yet. Run: .venv/bin/python tools/pioneers.py")
 
 if problems:
     print("✗ " + "\n✗ ".join(problems))

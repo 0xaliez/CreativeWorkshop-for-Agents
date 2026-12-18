@@ -1,0 +1,7 @@
+# Reviews are requested from these owners automatically. See GOVERNANCE.md.
+# Until domain maintainers are appointed, one core maintainer owns everything.
+
+*        @AhmadHassan-BTed
+
+# Contracts are shared by everyone's tools and recipes: changes need a spec steward.
+/spec/   @AhmadHassan-BTed

@@ -1,4 +1,4 @@
-# machine@1 — every machine.yaml
+# machine@1: every machine.yaml
 
 | Field | Required | Meaning |
 |---|---|---|

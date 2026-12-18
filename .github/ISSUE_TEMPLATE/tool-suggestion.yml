@@ -1,0 +1,35 @@
+name: Suggest a tool
+description: An open-source project that would bring utilities CreativeWorkshop doesn't have yet.
+labels: [tool-suggestion]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        We add tools for **new utilities**, never as alternatives: one utility, one implementation.
+        If everything the tool does is already covered, it belongs in `catalog/` only.
+  - type: input
+    id: repo
+    attributes:
+      label: Repository
+      placeholder: https://github.com/owner/repo
+    validations:
+      required: true
+  - type: textarea
+    id: adds
+    attributes:
+      label: Which utilities would it add that nothing covers yet?
+      placeholder: e.g. audio.restore.dereverb, to remove room echo from speech
+    validations:
+      required: true
+  - type: input
+    id: license
+    attributes:
+      label: License (code, and model weights if any)
+      placeholder: e.g. MIT code · Apache-2.0 weights
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: How it runs
+      description: CLI, library, service? Install method? Needs a GPU? Still maintained?

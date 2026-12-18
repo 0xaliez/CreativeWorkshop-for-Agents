@@ -1,6 +1,6 @@
-# CreativeWorkshop — Architecture v1.1
+# CreativeWorkshop architecture v1.1
 
-> A toolbox of creative utilities. Anyone — person or AI agent — can build anything with it,
+> A toolbox of creative utilities. Anyone, person or AI agent, can build anything with it,
 > from one small step to a whole production, using what others have already built.
 > It's about the utilities, never the implementations.
 > Open source. Fully modular. Building blocks all the way down.
@@ -21,7 +21,7 @@
   from lower ones, and improvements at the bottom flow up to every block above.
 - **Zero coupling.** Every part is a machine with a versioned contract. Machines know only
   contracts, never each other. Delete any machine and the rest keeps working.
-- **Five verbs everywhere:** `search · describe · plan · run · inspect` — the same in the
+- **Five verbs everywhere:** `search · describe · plan · run · inspect`, the same in the
   CLI, the SDK and the agent (MCP) interface.
 - **Every tool runs in its own isolated environment.** No shared dependency tree, so no
   conflicts at any scale.
@@ -30,15 +30,15 @@
 
 ---
 
-# Part I — Principles
+# Part I: Principles
 
 ## 1. The founding rule: everything is a machine
 
 The system is built from **machines**. A machine:
 
-1. **Has a contract** — declared inputs and outputs, versioned, written in `spec/`.
-2. **Hides everything else** — its language, libraries and internal design are its own business.
-3. **Knows no other machine** — it depends only on contracts, never on another machine's code.
+1. **Has a contract**: declared inputs and outputs, versioned, written in `spec/`.
+2. **Hides everything else**: its language, libraries and internal design are its own business.
+3. **Knows no other machine**: it depends only on contracts, never on another machine's code.
 4. **Can be improved, degraded, replaced or removed** without touching any other machine.
 
 > **The deletion test.** Delete any machine's folder. The rest of the system must still
@@ -51,10 +51,10 @@ The system is built from **machines**. A machine:
 | R1 | **Depend on contracts, never on implementations.** | Machines import `spec/` only. Never another machine. |
 | R2 | **Only `assembly/` names concrete machines.** | Swapping a machine = changing one line of config. |
 | R3 | **Communicate through messages and data, never shared state.** | No globals, no shared tables, no reaching into another folder. |
-| R4 | **No shared `utils/`.** | Shared helpers are versioned libraries in `kits/`, pinned like any third-party package — or the code is copied. A little copying beats a little coupling. |
+| R4 | **No shared `utils/`.** | Shared helpers are versioned libraries in `kits/`, pinned like any third-party package, or the code is copied. A little copying beats a little coupling. |
 | R5 | **Every contract has a conformance suite.** | Any implementation that passes it is a valid replacement. Replaceability is tested, not promised. |
 | R6 | **Composition is data, not code.** | Recipes, assemblies, the catalog and scores are files. Code exists only inside machines. |
-| R7 | **Utility first: one utility, one implementation.** | Contracts and recipes describe *what*, never which tool (CI rejects a tool name in them). If something already crops, cropping is done; a second tool for a covered utility is rejected. New tools earn their place by bringing utilities we don't have — video, 3D, audio, new operations. |
+| R7 | **Utility first: one utility, one implementation.** | Contracts and recipes describe *what*, never which tool (CI rejects a tool name in them). If something already crops, cropping is done; a second tool for a covered utility is rejected. New tools earn their place by bringing utilities we don't have: video, 3D, audio, new operations. |
 
 ### Dependency direction (enforced in CI)
 
@@ -64,7 +64,7 @@ The system is built from **machines**. A machine:
                   └──────────────▲──────────────┘
       ┌────────────┬─────────────┼─────────────┬─────────────┐
    modules/    providers/    runtimes/    interfaces/    crawlers/
-      ✗ never import each other — not across groups, not within a group ✗
+      ✗ never import each other, not across groups, not within a group ✗
       └────────────┴─────────────▲─────────────┴─────────────┘
                   ┌──────────────┴──────────────┐
                   │   assembly/   composition    │   the only place that
@@ -103,7 +103,7 @@ There is **one design pattern**, repeated at every scale:
 - **People and agents** compose **blocks**: capabilities and recipes.
 - **Contributors** build **machines**: providers, modules, runtimes, interfaces, crawlers.
 
-Both are the same idea — a contract in, a contract out, everything else hidden — at
+Both are the same idea (a contract in, a contract out, everything else hidden) at
 different scales:
 
 | Scale | Example | Ports |
@@ -144,7 +144,7 @@ into a pyramid:
              ┌───┴───────────────────────────────────────┴───┐
              │  1 · Atoms                                     │   image.filter.blur
          ┌───┴───────────────────────────────────────────────┴───┐
-         │  0 · Providers — the bedrock of outside tools          │   libvips · FFmpeg · Whisper
+         │  0 · Providers: the bedrock of outside tools           │   libvips · FFmpeg · Whisper
          └───────────────────────────────────────────────────────┘
 ```
 
@@ -232,7 +232,7 @@ audio.podcast.episode                             4
 
 ---
 
-# Part II — The model
+# Part II: The model
 
 ## 4. Capabilities, providers, bindings
 
@@ -290,7 +290,7 @@ adding a duplicate is not. A recipe can never contain the block it implements.
 - **Non-breaking change** (new optional field) → minor version, same `@1`.
 - **Breaking change** → new major `@2`. Old and new **coexist**; `@1` is deprecated with a
   stated window, never silently removed.
-- Contract changes go through an **RFC** (`docs/rfcs/`) — the only high-ceremony area.
+- Contract changes go through an **RFC** (`docs/rfcs/`): the only high-ceremony area.
   Machine changes are ordinary PRs. *Strict at the seams, free inside.*
 
 ### Capability contract example
@@ -328,7 +328,7 @@ fix: add vector.render.rasterize before "placed", or run with --auto-convert
 ## 6. Taxonomy and media types
 
 ### Capability IDs
-`<domain>.<group>.<operation>` — e.g. `video.timeline.trim`, `audio.separate.stems`.
+`<domain>.<group>.<operation>`, e.g. `video.timeline.trim`, `audio.separate.stems`.
 
 **Placement rule:** a capability lives in the **home domain of its primary input's media
 type**. Generation (no media input) lives in the home domain of its **output**.
@@ -339,7 +339,7 @@ signature (`Image → Vector`), so placement never hides anything.
 ### Media types and their home domains
 | Media type | Home domain | Interchange formats (what every provider must read/write) |
 |---|---|---|
-| `Image` | image | PNG, TIFF, EXR — with color space and bit depth |
+| `Image` | image | PNG, TIFF, EXR, with color space and bit depth |
 | `Video`, `ImageSequence`, `Subtitle` | video | lossless/mezzanine codec (FFV1, ProRes); numbered frames; SRT/VTT |
 | `Audio` | audio | WAV, FLAC |
 | `Vector` | vector | SVG |
@@ -349,8 +349,8 @@ signature (`Image → Vector`), so placement never hides anything.
 | `Document` | document | PDF |
 | `Font` | font | OTF/TTF |
 | `ColorProfile`, `Palette`, `LUT` | color | ICC, JSON, CUBE |
-| `Text`, `Data` | — (not media; generation rule applies) | UTF-8, JSON |
-| `[T]` (a list of any type) | — | used for batches (§7) |
+| `Text`, `Data` | none (not media; generation rule applies) | UTF-8, JSON |
+| `[T]` (a list of any type) | none | used for batches (§7) |
 
 Probed properties (dimensions, duration, frame rate, sample rate, color space, page count …)
 travel in every `media-ref`, so tools and agents can reason about files without opening them.
@@ -380,7 +380,7 @@ generated view of every binding backed by a model. Scientific imaging is `image.
 
 ---
 
-# Part III — Using it
+# Part III: Using it
 
 ## 7. Recipes
 
@@ -484,7 +484,7 @@ steps:
   voiced:  { use: video.audio.replace@1,     in: { video: $branded.video, audio: $clean.audio } }
   final:   { use: video.subtitle.burn@1,     in: { video: $voiced.video, subtitles: $words.subtitles } }
 ```
-Five domains, a nested recipe, several upstream projects — none of which knows the others
+Five domains, a nested recipe, several upstream projects, none of which knows the others
 exist. The audio, logo and reframe branches run in parallel.
 
 ### Recipe rules
@@ -521,7 +521,7 @@ Pipes pass references, not bytes, so chains are cheap and cached.
 Contributor and operator commands sit beside them: `cw add`, `cw remove` (install providers),
 `cw new` (scaffold a machine), `cw expand`, `cw validate`.
 
-**Python / TypeScript SDK** — generated from `spec/`, always complete and typed
+**Python / TypeScript SDK**: generated from `spec/`, always complete and typed
 ```python
 import creative_workshop as cw
 
@@ -534,12 +534,12 @@ cw.run("recipes/image/ecommerce/product-photo.yaml", "shoe.jpg").save("shoe.webp
    .save("shoe.webp"))
 ```
 
-**MCP for agents** — five tools, one per verb, instead of thousands. Agents either run blocks
+**MCP for agents**: five tools, one per verb, instead of thousands. Agents either run blocks
 one at a time, using `inspect` to look at each result, or write a recipe and `run` it.
 Previews (contact sheets for video, spectrograms for audio, turntables for 3D, page thumbnails
 for documents) let multimodal agents check their own work.
 
-**Canvas (later)** — an optional interface machine: a visual node editor that draws blocks like
+**Canvas (later)**: an optional interface machine, a visual node editor that draws blocks like
 §2 and saves to the same YAML. Built on an existing open-source node-editor library.
 
 **The YAML recipe is the single source of truth** for all of them.
@@ -578,7 +578,7 @@ image.ecommerce.product-photo@1                         shoe.jpg → shoe.webp
 
 ---
 
-# Part IV — Inside
+# Part IV: Inside
 
 ## 10. The machines
 
@@ -604,18 +604,18 @@ image.ecommerce.product-photo@1                         shoe.jpg → shoe.webp
 | Machine | Input → Output | Required? |
 |---|---|---|
 | **interface** (≥1) | outside call → `request` | yes |
-| **pipeline** | `request` → steps; collects results | yes — every run is a recipe, a single call is a one-step recipe |
+| **pipeline** | `request` → steps; collects results | yes (every run is a recipe, a single call is a one-step recipe) |
 | **registry** | `spec/` + manifests → `registry-index` | yes |
 | **router** | step + index (+ scores, policy) → `plan` with fallbacks | yes |
 | **executor** | `plan` → outputs + provenance | yes |
 | **store** | files → `media-ref` (content-addressed) | yes |
 | **runtime** (≥1) | invoke → provider process lifecycle | yes |
-| **policy** | binding + profile → allow / deny + reason | optional — absent: allow all |
-| **conformance** | provider + suites → `scores` | optional — absent: default order |
-| **search** | intent → ranked blocks | optional — absent: keyword and type lookup from the index |
-| **previews** | `media-ref` → preview image | optional — absent: metadata only |
-| **crawlers** | a source → catalog entries | optional — never in the request path |
-| **providers** | invoke → output files | each optional — removing one removes its bindings |
+| **policy** | binding + profile → allow / deny + reason | optional (absent: allow all) |
+| **conformance** | provider + suites → `scores` | optional (absent: default order) |
+| **search** | intent → ranked blocks | optional (absent: keyword and type lookup from the index) |
+| **previews** | `media-ref` → preview image | optional (absent: metadata only) |
+| **crawlers** | a source → catalog entries | optional (never in the request path) |
+| **providers** | invoke → output files | each optional (removing one removes its bindings) |
 
 **Graceful degradation is designed in.** An optional machine missing → less ability, nothing
 broken. A provider crashing → the router falls back to the next binding. No GPU runtime → GPU
@@ -659,7 +659,7 @@ Different deployments are different assembly files built from the same machines:
 
 ```
 creative-workshop/
-├── spec/                    CONTRACTS — the only shared dependency
+├── spec/                    CONTRACTS: the only shared dependency
 │   ├── capabilities/        one YAML per capability, by domain/group
 │   ├── machines/            router@1, store@1, runtime@1 …
 │   ├── media-types/         Image, Video, Audio, Mesh … with interchange formats
@@ -803,7 +803,7 @@ and that gap becomes the next thing to research and add.
 
 ---
 
-# Part V — Ecosystem
+# Part V: Ecosystem
 
 ## 15. Catalog and discovery
 
@@ -914,18 +914,18 @@ use five tools. Growth adds **blocks**, never **concepts**.
 
 ---
 
-# Part VI — Plan
+# Part VI: Plan
 
 ## 19. Build order
 
 | Phase | Output |
 |---|---|
-| 1 — **Research** ← *next* | catalog populated per domain; candidate providers ranked per capability; taxonomy validated against what really exists |
-| 2 — Spec | formats, machine contracts, media types, first capabilities, provider protocol, CI dependency check |
-| 3 — Walking skeleton | required machines + CLI + MCP + three providers (FFmpeg, libvips, rembg) + first recipes |
-| 4 — Quality | conformance suites, fixtures, scores, previews |
-| 5 — Breadth | providers domain by domain, in research-ranked order |
-| 6 — Continuous | crawlers, re-evaluation, deprecation, the canvas |
+| 1. **Research** ← *next* | catalog populated per domain; candidate providers ranked per capability; taxonomy validated against what really exists |
+| 2. Spec | formats, machine contracts, media types, first capabilities, provider protocol, CI dependency check |
+| 3. Walking skeleton | required machines + CLI + MCP + three providers (FFmpeg, libvips, rembg) + first recipes |
+| 4. Quality | conformance suites, fixtures, scores, previews |
+| 5. Breadth | providers domain by domain, in research-ranked order |
+| 6. Continuous | crawlers, re-evaluation, deprecation, the canvas |
 
 ## 20. Decisions
 

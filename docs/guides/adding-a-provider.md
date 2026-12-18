@@ -5,7 +5,7 @@ Worked example: `providers/pillow`. The same six steps work for any tool, in any
 ## 0. Ask first: what new utilities does it bring?
 We add tools for **coverage**, not for alternatives. List the utilities the repository offers
 and drop every one that something already covers (`cw search`). If nothing is left, don't add
-the tool — record it in the catalog as `triaged` with a note on what it *could* add later.
+the tool. Record it in the catalog as `triaged` with a note on what it *could* add later.
 Bind only the uncovered utilities; the registry rejects a second implementation.
 
 ## 1. Catalog it
@@ -14,7 +14,7 @@ capabilities it can fulfil (`claims`). Check the license before anything else.
 
 ## 2. Find or write the contracts
 For each operation, look in `spec/capabilities/<domain>/<group>/`. Reuse an existing
-contract whenever one fits — that's what lets the router choose between tools.
+contract whenever one fits. That's what lets the router choose between tools.
 Only write a new one if nothing fits; one primary input, one primary output.
 
 ## 3. Create the folder
@@ -29,7 +29,7 @@ providers/<name>/
 ## 4. Write the adapter
 Speak `provider-protocol@1` (see `spec/provider-protocol/README.md`): read one JSON request per
 line, answer `describe` and `invoke`, write outputs only inside `output_dir`, and turn every
-failure into an error response — never crash. Settings arrive complete; don't re-validate them.
+failure into an error response, never a crash. Settings arrive complete; don't re-validate them.
 The adapter may import only the upstream tool and the standard library.
 
 ## 5. Credit it, then check it

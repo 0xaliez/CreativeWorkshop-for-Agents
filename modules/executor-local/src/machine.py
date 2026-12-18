@@ -1,4 +1,4 @@
-"""executor@1 — run one step on its chosen provider; cache by content; fall back on failure."""
+"""executor@1: run one step on its chosen provider; cache by content; fall back on failure."""
 import hashlib
 import json
 import shutil

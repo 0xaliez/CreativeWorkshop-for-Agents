@@ -1,4 +1,4 @@
-"""The composition root — the ONLY code that names concrete machines.
+"""The composition root: the ONLY code that names concrete machines.
 
 Reads an assembly file, finds each named machine by its machine.yaml, builds them in
 dependency order, and injects each machine's required contracts. Machines never import
