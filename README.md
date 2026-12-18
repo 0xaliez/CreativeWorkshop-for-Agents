@@ -58,13 +58,14 @@ languages and licenses. CreativeWorkshop gathers them into one box with one way 
 **Running it yourself (macOS or Linux):** you need Git and [uv](https://github.com/astral-sh/uv).
 
 ```bash
-git clone https://github.com/imagine-art/CreativeWorkshop-for-Agents
+git clone --depth 1 --filter=blob:none --sparse https://github.com/imagine-art/CreativeWorkshop-for-Agents
 cd CreativeWorkshop-for-Agents
+git sparse-checkout set bin assembly spec modules runtimes interfaces providers recipes examples
 bin/cw search
 bin/cw run recipes/image/social/retro-avatar.yaml examples/landscape.png -o retro-avatar.webp
 ```
 
-The last command writes `retro-avatar.webp` in the repository folder. The first run sets up the engine and each tool's own environment; after that, repeated steps come straight from the cache.
+The last command writes `retro-avatar.webp` in the repository folder. No git history or unused docs are downloaded, and each tool installs only its own required files and dependencies lazily on first use — after that, repeated steps come straight from the cache.
 
 ---
 

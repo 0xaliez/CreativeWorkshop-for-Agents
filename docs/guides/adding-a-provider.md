@@ -17,11 +17,17 @@ For each operation, look in `spec/capabilities/<domain>/<group>/`. Reuse an exis
 contract whenever one fits. That's what lets the router choose between tools.
 Only write a new one if nothing fits; one primary input, one primary output.
 
-## 3. Create the folder
+## 3. Create the folder (minimal-fetch rule)
+CreativeWorkshop is a working toolbox, not a link list — and we **never** clone full upstream git history or whole repositories when only a fraction is needed. In `machine.yaml`, pull **only** the required files/binary and direct dependencies:
+
+- **PyPI package / wheel (`runtime.requirements`):** pin exact versions in `requirements.txt`.
+- **Upstream GitHub files (`runtime.source`):** shallow, blobless sparse checkout (`--depth 1 --filter=blob:none --sparse`) of **only** the declared `paths` at a pinned `ref`, with `.git` stripped afterwards.
+- **Precompiled release binary (`runtime.binary`):** fetch **only** the single OS/arch executable (SHA256-verified) into `<env>/bin`, with zero repo clone.
+
 ```
 providers/<name>/
 ├── machine.yaml        kind: provider · upstream · runtime · bindings
-├── requirements.txt    the upstream, pinned to one exact version
+├── requirements.txt    the upstream (or minimal deps), pinned to exact versions
 ├── src/adapter.py      the protocol loop + one function per capability
 └── tests/              run inside the provider's own environment
 ```

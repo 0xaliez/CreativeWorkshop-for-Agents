@@ -20,7 +20,7 @@
   const TASK_LABEL = Object.fromEntries(TASKS.map((t) => [t.id, t.label]));
   const SAMPLE_FILE = { Image: "photo.png", Video: "clip.mp4", Audio: "voice.wav", Vector: "logo.svg",
     Document: "file.pdf", Font: "font.ttf", Mesh: "model.glb", Scene: "scene.glb" };
-  const STATUS_LABEL = { working: "Works now", mapped: "Coming", gap: "Help wanted" };
+  const STATUS_LABEL = { working: "Works now", mapped: "Coming", gap: "No tool yet" };
   const RUN_MODES = [
     { id: "first", label: "First time" },
     { id: "ai",    label: "Give to AI" },
@@ -53,13 +53,16 @@
     }).join("");
   }
 
+  const CLONE_DIRS = "bin assembly spec modules runtimes interfaces providers recipes";
+
   function runSpec(item, mode) {
     const file = SAMPLE_FILE[item.input] || "input.file";
     const id = item.id;
+    const sparseClone = "git clone --depth 1 --filter=blob:none --sparse " + REPO + " ~/.creativeworkshop && git -C ~/.creativeworkshop sparse-checkout set " + CLONE_DIRS;
     if (mode === "ai") {
       return {
-        lead: "Paste this to Claude, Cursor, Codex or any coding agent — it clones CreativeWorkshop if it isn't on your PC yet:",
-        code: "Use CreativeWorkshop (" + REPO + "). If ~/.creativeworkshop is not cloned yet, clone it first (needs git and uv). Check settings with `~/.creativeworkshop/bin/cw describe " + id + "`, then run `~/.creativeworkshop/bin/cw run " + id + "` on my file.",
+        lead: "Paste this to Claude, Cursor, Codex or any coding agent — it grabs only the engine (no git history) if it isn't on your PC yet:",
+        code: "Use CreativeWorkshop (" + REPO + "). If ~/.creativeworkshop is missing, fetch only the engine with `" + sparseClone + "` (needs git and uv). Check settings with `~/.creativeworkshop/bin/cw describe " + id + "`, then run `~/.creativeworkshop/bin/cw run " + id + "` on my file.",
         copyLabel: "Copy prompt",
         note: "Already using MCP? Connect <code>bin/cw-mcp</code> and ask your agent to run <code>" + esc(id) + "</code>. · <a href=\"" + MCP_DOCS + "\" target=\"_blank\" rel=\"noopener\">MCP setup</a>",
       };
@@ -73,8 +76,8 @@
       };
     }
     return {
-      lead: "Don't have CreativeWorkshop on your PC yet? This clones it once into <code>~/.creativeworkshop</code> if missing, then runs from your current folder:",
-      code: "[ -d ~/.creativeworkshop ] || git clone " + REPO + " ~/.creativeworkshop\n~/.creativeworkshop/bin/cw run " + id + " " + file,
+      lead: "Don't have CreativeWorkshop on your PC yet? This grabs only what's needed into <code>~/.creativeworkshop</code> (no git history, only this tool's files on first run), then runs from your current folder:",
+      code: "[ -d ~/.creativeworkshop ] || (" + sparseClone + ")\n~/.creativeworkshop/bin/cw run " + id + " " + file,
       copyLabel: "Copy",
       note: "Replace <code>" + esc(file) + "</code> with your file · Needs <code>git</code> and <a href=\"" + UV_DOCS + "\" target=\"_blank\" rel=\"noopener\">uv</a> · See settings: <code>~/.creativeworkshop/bin/cw describe " + esc(id) + "</code>",
     };
