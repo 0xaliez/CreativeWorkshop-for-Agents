@@ -113,6 +113,39 @@ class Adapter(unittest.TestCase):
         out = self.invoke("image.geometry.trim@1", {"tolerance": 0}, path)["result"]["outputs"]["image"]
         self.assertEqual(_open_copy(out["path"]).size, (20, 10))
 
+    def test_trim_removes_a_solid_border_from_opaque_rgba(self):
+        picture = Image.new("RGBA", (40, 20), (255, 255, 255, 255))
+        picture.paste(Image.new("RGBA", (20, 10), (200, 0, 0, 255)), (10, 5))
+        path = self.png("bordered-rgba.png", picture)
+        out = self.invoke("image.geometry.trim@1", {"tolerance": 0}, path)["result"]["outputs"]["image"]
+        self.assertEqual(Image.open(out["path"]).size, (20, 10))
+
+    def test_auto_threshold_splits_a_bimodal_image(self):
+        picture = Image.new("RGB", (40, 20), (50, 50, 50))
+        picture.paste(Image.new("RGB", (20, 20), (200, 200, 200)), (20, 0))
+        path = self.png("bimodal.png", picture)
+        out = self.invoke("image.adjust.threshold@1", {"auto": True}, path)["result"]["outputs"]["image"]
+        image = Image.open(out["path"])
+        self.assertEqual(image.getpixel((0, 0)), 0)
+        self.assertEqual(image.getpixel((39, 0)), 255)
+
+    def test_typeset_aligns_center_and_right(self):
+        txt_file = os.path.join(self.dir, "lines.txt")
+        with open(txt_file, "w") as f:
+            f.write("Hello\nworld!")
+        for align in ("center", "right"):
+            res = self.call({"method": "invoke", "params": {
+                "capability": "design.typeset.text-image@1",
+                "settings": {"size": 24, "color": "#111111", "background": "#ffffff",
+                             "padding": 16, "align": align},
+                "inputs": {"text": {"path": txt_file, "format": "txt"}},
+                "output_dir": self.dir,
+            }})[0]
+            self.assertIn("result", res, (align, res))
+            image = Image.open(res["result"]["outputs"]["image"]["path"])
+            self.assertGreater(image.width, 32)
+            self.assertGreater(image.height, 32)
+
     def test_unsupported_capability_is_an_error_not_a_crash(self):
         response = self.invoke("image.nope@1")
         self.assertEqual(response["error"]["data"]["code"], "provider.unsupported")

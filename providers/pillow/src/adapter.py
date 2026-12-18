@@ -159,17 +159,26 @@ def flip(image, s):
     return ImageOps.mirror(image) if s.get("direction", "horizontal") == "horizontal" else ImageOps.flip(image)
 
 
+def _border_mask(image, tolerance):
+    rgb = image.convert("RGB")
+    border = Image.new("RGB", rgb.size, rgb.getpixel((0, 0)))
+    red, green, blue = ImageChops.difference(rgb, border).split()
+    return ImageChops.lighter(ImageChops.lighter(red, green), blue).point(
+        lambda d: 255 if d > tolerance else 0)
+
+
 def trim(image, s):
     tolerance = s.get("tolerance", 0)
     if _has_alpha(image):
         alpha = image.convert("RGBA").getchannel("A")
-        mask = alpha.point(lambda a: 255 if a > tolerance else 0)
+        # A fully opaque alpha channel has no margins to trim by, so fall
+        # back to the border colour. Most PNGs are opaque RGBA.
+        if alpha.getextrema()[0] > tolerance:
+            mask = _border_mask(image, tolerance)
+        else:
+            mask = alpha.point(lambda a: 255 if a > tolerance else 0)
     else:
-        rgb = image.convert("RGB")
-        border = Image.new("RGB", rgb.size, rgb.getpixel((0, 0)))
-        red, green, blue = ImageChops.difference(rgb, border).split()
-        mask = ImageChops.lighter(ImageChops.lighter(red, green), blue).point(
-            lambda d: 255 if d > tolerance else 0)
+        mask = _border_mask(image, tolerance)
     box = mask.getbbox()
     return image.crop(box) if box else image.copy()
 
@@ -346,7 +355,9 @@ def _otsu_threshold(gray_image):
 
 def threshold(image, s):
     gray = image.convert("L")
-    cutoff = _otsu_threshold(gray) if s.get("auto") else int(s.get("level", 128))
+    # Otsu returns the top of the darker class, so auto needs one past it;
+    # otherwise that whole class lands on the white side.
+    cutoff = _otsu_threshold(gray) + 1 if s.get("auto") else int(s.get("level", 128))
     binary = gray.point(lambda v: 255 if v >= cutoff else 0)
     if _has_alpha(image):
         out = binary.convert("LA")
@@ -570,7 +581,8 @@ def typeset_text_image(text_path, s, output_dir):
 
     font = ImageFont.load_default(size=size)
     scratch = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
-    bbox = scratch.multiline_textbbox((0, 0), text, font=font, align=align)
+    # Center and right alignment report float extents; the canvas needs ints.
+    bbox = tuple(round(v) for v in scratch.multiline_textbbox((0, 0), text, font=font, align=align))
     tw, th = max(1, bbox[2] - bbox[0]), max(1, bbox[3] - bbox[1])
     w, h = tw + pad_px * 2, th + pad_px * 2
     use_alpha = bg[3] < 255
