@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CreativeWorkshop · Every creative tool, one search</title>
+  <meta name="description" content="Search every creative utility in CreativeWorkshop: image, video, audio, vector, 3D, documents, fonts and colour. Open source, built for people and AI agents.">
+  <meta name="theme-color" content="#0B0B0C">
+  <meta property="og:title" content="CreativeWorkshop · Every creative tool, one search">
+  <meta property="og:description" content="One toolbox for every creative job. Search 300+ utilities, built on the best open-source tools.">
+  <meta property="og:image" content="https://raw.githubusercontent.com/imagine-art/CreativeWorkshop-for-Agents/main/docs/brand/social-preview.png">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="glow" aria-hidden="true"></div>
+
+  <header class="top">
+    <a class="brand" href="./" aria-label="CreativeWorkshop home"><img src="assets/mark.svg" alt="" width="28" height="28"><span>CreativeWorkshop</span></a>
+    <nav>
+      <a href="https://github.com/imagine-art/CreativeWorkshop-for-Agents#quickstart">Quickstart</a>
+      <a href="https://github.com/imagine-art/CreativeWorkshop-for-Agents/blob/main/CONTRIBUTING.md">Contribute</a>
+      <a class="gh" href="https://github.com/imagine-art/CreativeWorkshop-for-Agents">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="hero">
+      <img class="mark" src="assets/mark.svg" alt="" width="84" height="84">
+      <h1>Every creative tool.<br><span>One search.</span></h1>
+      <p class="lead">Say what you want to do. Find the utility that does it.</p>
+
+      <form class="search" role="search" onsubmit="return false">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <label class="sr-only" for="q">Search utilities</label>
+        <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="remove the background from a photo">
+        <kbd aria-hidden="true">/</kbd>
+      </form>
+
+      <div class="examples" id="examples" aria-label="Example searches"></div>
+      <p class="stats" id="stats"></p>
+    </section>
+
+    <section class="results-wrap" id="results-wrap" hidden>
+      <div class="filters">
+        <div class="chips" id="domains" aria-label="Filter by domain"></div>
+        <div class="segmented" id="status" aria-label="Filter by status">
+          <button data-status="all" class="on">All</button>
+          <button data-status="working">Works now</button>
+          <button data-status="coming">Coming</button>
+        </div>
+      </div>
+      <p class="count" id="count" aria-live="polite"></p>
+      <ol class="results" id="results"></ol>
+    </section>
+  </main>
+
+  <footer>
+    <p>Open source by <a href="https://www.imagine.art">Imagine Art</a> · built on the work of
+      <a href="https://github.com/imagine-art/CreativeWorkshop-for-Agents/blob/main/PIONEERS.md">the pioneers</a> ·
+      <a href="https://github.com/imagine-art/CreativeWorkshop-for-Agents/blob/main/LICENSE">Apache-2.0</a></p>
+    <p class="muted">This page rebuilds itself from the repository on every change.</p>
+  </footer>
+
+  <script src="search.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
