@@ -1,0 +1,22 @@
+source: github.com/oxipng/oxipng
+name: oxipng
+discovered: '2026-12-18'
+via:
+- research:image
+language: Rust
+license: MIT
+forms:
+- cli
+- library
+integration: cli
+install: brew install oxipng / cargo install oxipng
+activity:
+  stars: 4383
+  last_push: '2026-12-10'
+  latest_release: v10.2.1
+  archived: false
+status: triaged
+could_add:
+- image.compress.optimize
+notes: 'image: Reference lossless PNG optimiser; already used inside caesium. Permissive fallback if caesium''s
+  copyleft becomes a problem.'

@@ -1,0 +1,22 @@
+source: github.com/kornelski/pngquant
+name: pngquant
+discovered: '2026-12-18'
+via:
+- research:image
+language: C (libimagequant in Rust)
+license: GPL-3.0-or-later
+forms:
+- cli
+- library
+integration: cli
+install: brew install pngquant
+activity:
+  stars: 5794
+  last_push: '2026-10-27'
+  latest_release: 3.0.3 (tag)
+  archived: false
+status: triaged
+could_add:
+- image.compress.lossy
+notes: 'image: Reference lossy PNG quantiser; its library libimagequant is already used inside caesium.'
+risks: GPL-3.0-or-later or commercial licence.

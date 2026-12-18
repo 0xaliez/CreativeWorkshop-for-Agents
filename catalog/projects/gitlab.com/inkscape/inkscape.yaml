@@ -1,0 +1,33 @@
+source: gitlab.com/inkscape/inkscape
+name: Inkscape
+discovered: '2026-12-18'
+via:
+- research:vector-design-font
+language: C++
+license: GPL-3.0-or-later
+forms:
+- cli
+integration: cli
+install: brew install --cask inkscape / apt install inkscape / AppImage
+activity:
+  stars: 4035
+  last_push: '2026-12-18'
+  latest_release: 1.4.4 (2026-05-05)
+  archived: false
+status: triaged
+selected_for:
+- vector.convert.dxf
+- vector.convert.emf
+- vector.convert.eps
+- vector.convert.pdf
+- vector.convert.to-svg
+- vector.path.boolean
+- vector.path.offset
+- vector.path.simplify
+- vector.path.stroke-to-path
+- vector.svg.crop-to-content
+- vector.svg.recolor
+notes: 'vector-design-font: Anchor for vector editing and format conversion: boolean ops, simplify, stroke-to-path,
+  PDF/EPS/EMF/DXF in and out, all headless via --actions.'
+risks: 'GPL: run only as a separate process. Large install (GTK). Some ops read parameters from preferences
+  rather than flags.'

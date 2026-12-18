@@ -1,0 +1,30 @@
+source: github.com/danielgatis/rembg
+name: rembg
+discovered: '2026-12-18'
+via:
+- research:image-ai
+language: Python
+license: MIT
+weights_license: MIT (BiRefNet); Apache-2.0 (ViTMatte)
+forms:
+- cli
+- library
+- service
+integration: cli
+install: pip install "rembg[cpu,cli]"
+activity:
+  stars: 26257
+  last_push: '2026-12-17'
+  latest_release: v2.0.93
+  archived: false
+status: triaged
+selected_for:
+- image.background.remove
+- image.geometry.crop-to-subject
+- image.segment.matte
+- image.segment.subject
+notes: 'image-ai: The standard background-removal CLI; ONNX models run on CPU, ships BiRefNet and ViTMatte
+  matting, has batch and HTTP server modes.'
+risks: Default model bria-rmbg (RMBG-2.0) needs a paid BRIA licence for commercial use, so the model must
+  be pinned to birefnet-general; ben3 carries the DINOv3 licence. BiRefNet ONNX is ~1 GB and slowish on
+  CPU.

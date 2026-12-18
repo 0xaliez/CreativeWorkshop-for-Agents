@@ -1,0 +1,26 @@
+source: github.com/prs-eth/Marigold
+name: Marigold
+discovered: '2026-12-18'
+via:
+- research:3d-animation
+language: Python
+license: Apache-2.0
+weights_license: OpenRAIL++ (prs-eth/marigold-iid-appearance-v1-1, marigold-normals-v1-1, marigold-depth-v1-1)
+forms:
+- library
+integration: library
+install: pip install diffusers torch (Marigold pipelines are in diffusers)
+activity:
+  stars: 3275
+  last_push: '2026-09-06'
+  latest_release: v0.1.5 (tag)
+  archived: false
+status: triaged
+selected_for:
+- material.pbr.from-image
+could_add:
+- image.analyze.depth
+- image.analyze.normals
+notes: '3d-animation: One model family gives albedo, roughness, metallic, normals and depth; in diffusers,
+  commercially usable weights'
+risks: OpenRAIL++ weights carry use restrictions (commercial use allowed); GPU recommended; no AO map

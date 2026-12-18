@@ -1,0 +1,29 @@
+source: github.com/typst/typst
+name: Typst
+discovered: '2026-12-18'
+via:
+- research:document-media-color
+- research:vector-design-font
+language: Rust
+license: Apache-2.0
+forms:
+- cli
+- library
+integration: cli
+install: brew install typst / cargo install typst-cli / static binary
+activity:
+  stars: 57936
+  last_push: '2026-12-14'
+  latest_release: v0.15.1
+  archived: false
+status: triaged
+selected_for:
+- document.generate.from-template
+- document.generate.typeset
+could_add:
+- design.template.render
+- design.typeset.text-image
+notes: 'document-media-color: Fast single-binary typesetter with data inputs; also Pandoc''s PDF engine,
+  so one engine for markup→PDF. | vector-design-font: Excellent data-driven print layout (PDF/PNG/SVG);
+  better placed under document.generate.'
+risks: 'Pre-1.0: syntax can change between minor versions; pin the version.'

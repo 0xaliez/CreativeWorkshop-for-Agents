@@ -1,0 +1,21 @@
+source: github.com/ORB-HD/deface
+name: deface
+discovered: '2026-12-18'
+via:
+- research:video
+language: Python
+license: MIT
+forms:
+- cli
+integration: cli
+install: pip install deface
+activity:
+  stars: 1659
+  last_push: '2024-10-13'
+  latest_release: v1.5.0
+  archived: false
+status: triaged
+could_add:
+- video.effects.blur-faces
+notes: 'video: Does face blurring well, but no pushes since 2024-10.'
+risks: Unmaintained

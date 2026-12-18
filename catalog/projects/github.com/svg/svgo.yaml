@@ -1,0 +1,21 @@
+source: github.com/svg/svgo
+name: SVGO
+discovered: '2026-12-18'
+via:
+- research:vector-design-font
+language: JavaScript
+license: MIT
+forms:
+- cli
+- library
+integration: cli
+install: npm install -g svgo
+activity:
+  stars: 22879
+  last_push: '2026-12-06'
+  latest_release: v4.1.0
+  archived: false
+status: triaged
+selected_for:
+- vector.svg.optimize
+notes: 'vector-design-font: The reference SVG optimiser, plugin-based and widely used.'

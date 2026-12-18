@@ -1,0 +1,23 @@
+source: github.com/mm2/Little-CMS
+name: Little CMS
+discovered: '2026-12-18'
+via:
+- research:document-media-color
+language: C
+license: MIT
+forms:
+- library
+- cli
+integration: library
+install: brew install little-cms2
+activity:
+  stars: 769
+  last_push: '2026-12-17'
+  latest_release: lcms2.20
+  archived: false
+status: triaged
+could_add:
+- color.profile.transform-values
+notes: 'document-media-color: Reference ICC engine, already inside libvips; transicc could add ICC-accurate
+  value conversion (e.g. hex to FOGRA39 CMYK) later.'
+risks: Bundled CLI utilities are not shipped by every distro package.

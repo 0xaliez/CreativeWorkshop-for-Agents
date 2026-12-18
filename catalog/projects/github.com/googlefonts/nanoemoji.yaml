@@ -1,0 +1,21 @@
+source: github.com/googlefonts/nanoemoji
+name: nanoemoji
+discovered: '2026-12-18'
+via:
+- research:vector-design-font
+language: Python
+license: Apache-2.0
+forms:
+- cli
+integration: cli
+install: pip install nanoemoji
+activity:
+  stars: 336
+  last_push: '2026-11-10'
+  latest_release: v0.16.0
+  archived: false
+status: triaged
+could_add:
+- vector.convert.icon-font
+notes: 'vector-design-font: Builds colour (COLRv1/OT-SVG) fonts from SVGs; add later for colour icon/emoji
+  fonts.'

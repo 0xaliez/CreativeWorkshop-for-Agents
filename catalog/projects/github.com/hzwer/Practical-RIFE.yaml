@@ -1,0 +1,22 @@
+source: github.com/hzwer/Practical-RIFE
+name: Practical-RIFE
+discovered: '2026-12-18'
+via:
+- research:video
+language: Python
+license: MIT
+weights_license: 'MIT (README: model links are under the same MIT license); weights on Google Drive'
+forms:
+- cli
+integration: cli
+install: git clone; weights from Google Drive
+activity:
+  stars: 1077
+  last_push: '2026-08-27'
+  latest_release: none
+  archived: false
+status: triaged
+could_add:
+- video.enhance.interpolate
+notes: 'video: Permissive RIFE reference code; no package and weights only on Google Drive, so Video2X
+  was preferred.'

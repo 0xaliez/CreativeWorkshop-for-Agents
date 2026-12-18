@@ -1,0 +1,23 @@
+source: github.com/letmaik/rawpy
+name: rawpy
+discovered: '2026-12-18'
+via:
+- research:image
+language: Python (Cython)
+license: MIT
+forms:
+- library
+integration: library
+install: pip install rawpy
+activity:
+  stars: 832
+  last_push: '2026-12-12'
+  latest_release: v0.28.0
+  archived: false
+status: triaged
+selected_for:
+- image.format.develop-raw
+notes: 'image: Python binding to LibRaw, the reference RAW decoder (1000+ cameras); wheels bundle LibRaw,
+  headless, numpy output.'
+risks: 'Bundled LibRaw is LGPL-2.1 or CDDL-1.0 (dual): fine as a dynamically linked library. Default demosaic
+  only; GPL demosaic packs are not in the wheels.'

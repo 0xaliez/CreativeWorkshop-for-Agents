@@ -1,0 +1,23 @@
+source: github.com/CPJKU/madmom
+name: madmom
+discovered: '2026-12-18'
+via:
+- research:audio
+language: Python
+license: BSD-2-Clause (code)
+weights_license: CC-BY-NC-SA-4.0 (models)
+forms:
+- library
+integration: library
+install: pip install madmom
+activity:
+  stars: 1752
+  last_push: '2026-03-20'
+  latest_release: v0.16.1 (2018-11-14)
+  archived: false
+status: triaged
+could_add:
+- audio.analyze.beats
+- audio.analyze.key
+notes: 'audio: Strong beat/downbeat/key models but non-commercial weights and no release since 2018.'
+risks: non-commercial weights

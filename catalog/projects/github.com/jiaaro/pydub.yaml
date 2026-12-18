@@ -1,0 +1,18 @@
+source: github.com/jiaaro/pydub
+name: pydub
+discovered: '2026-12-18'
+via:
+- research:audio
+language: Python
+license: MIT
+forms:
+- library
+integration: library
+install: pip install pydub
+activity:
+  stars: 9812
+  last_push: '2026-12-09'
+  latest_release: v0.25.1 (2021-03-10)
+  archived: false
+status: triaged
+notes: 'audio: Thin Python layer over FFmpeg; adds nothing FFmpeg lacks.'

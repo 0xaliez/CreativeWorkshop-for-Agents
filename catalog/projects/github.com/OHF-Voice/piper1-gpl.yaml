@@ -1,0 +1,23 @@
+source: github.com/OHF-Voice/piper1-gpl
+name: Piper
+discovered: '2026-12-18'
+via:
+- research:audio
+language: C++/Python
+license: GPL-3.0
+weights_license: per voice (mostly MIT/CC)
+forms:
+- cli
+- library
+integration: cli
+install: pip install piper-tts
+activity:
+  stars: 6664
+  last_push: '2026-12-17'
+  latest_release: v1.9.2
+  archived: false
+status: triaged
+could_add:
+- audio.generate.speech
+notes: 'audio: Very fast offline TTS with many voices; GPL and lower naturalness.'
+risks: GPL-3.0; rhasspy/piper archived

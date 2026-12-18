@@ -1,0 +1,30 @@
+source: github.com/docling-project/docling
+name: Docling
+discovered: '2026-12-18'
+via:
+- research:document-media-color
+language: Python
+license: MIT
+weights_license: 'Apache-2.0 (layout: docling-layout-heron); CDLA-Permissive-2.0 / Apache-2.0 (docling-models,
+  TableFormer)'
+forms:
+- cli
+- library
+- service
+integration: library
+install: pip install docling
+activity:
+  stars: 72138
+  last_push: '2026-12-18'
+  latest_release: v2.159.1
+  archived: false
+status: triaged
+selected_for:
+- document.extract.markdown
+- document.extract.tables
+could_add:
+- document.extract.text
+- document.ocr.text
+notes: 'document-media-color: Best permissive structured extraction across PDF/DOCX/PPTX/XLSX/HTML with
+  table structure; permissive weights.'
+risks: Heavy install (PyTorch, model download); slower than plain text extraction.

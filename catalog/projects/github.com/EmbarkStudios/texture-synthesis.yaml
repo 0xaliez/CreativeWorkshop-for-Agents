@@ -1,0 +1,22 @@
+source: github.com/EmbarkStudios/texture-synthesis
+name: texture-synthesis
+discovered: '2026-12-18'
+via:
+- research:3d-animation
+language: Rust
+license: Apache-2.0
+forms:
+- cli
+- library
+integration: cli
+install: cargo install texture-synthesis-cli
+activity:
+  stars: 1818
+  last_push: '2023-01-22'
+  latest_release: n/a
+  archived: false
+status: triaged
+could_add:
+- material.texture.synthesize
+notes: '3d-animation: Example-based synthesis and tiling, but archived'
+risks: archived

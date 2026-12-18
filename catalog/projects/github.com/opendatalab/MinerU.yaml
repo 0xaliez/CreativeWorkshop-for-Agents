@@ -1,0 +1,24 @@
+source: github.com/opendatalab/MinerU
+name: MinerU
+discovered: '2026-12-18'
+via:
+- research:document-media-color
+language: Python
+license: Apache-2.0 + additional commercial terms
+forms:
+- cli
+- library
+- service
+integration: library
+install: pip install mineru
+activity:
+  stars: 85388
+  last_push: '2026-12-18'
+  latest_release: mineru-4.4.6-released
+  archived: false
+status: triaged
+could_add:
+- document.extract.markdown
+- document.extract.tables
+notes: 'document-media-color: High-quality PDF→Markdown, but licence adds commercial thresholds.'
+risks: 'Non-standard licence (GitHub: NOASSERTION).'

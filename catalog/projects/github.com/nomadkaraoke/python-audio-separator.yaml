@@ -1,0 +1,27 @@
+source: github.com/nomadkaraoke/python-audio-separator
+name: python-audio-separator
+discovered: '2026-12-18'
+via:
+- research:audio
+language: Python
+license: MIT
+weights_license: 'Per model: Demucs v4 htdemucs* MIT; UVR/Roformer community checkpoints mostly unlicensed'
+forms:
+- cli
+- library
+integration: cli
+install: pip install audio-separator[cpu]
+activity:
+  stars: 1571
+  last_push: '2026-12-14'
+  latest_release: v0.49.1
+  archived: false
+status: triaged
+selected_for:
+- audio.separate.stems
+- audio.separate.vocals
+could_add:
+- audio.restore.dereverb
+notes: 'audio: One CLI runs Demucs v4, MDX-Net and Roformer models, so it covers stems and vocals (and
+  could run de-reverb models); actively maintained while upstream Demucs is archived.'
+risks: Pin Demucs (MIT) checkpoints; many UVR/Roformer checkpoints (incl. de-reverb) have no stated licence.

@@ -1,0 +1,20 @@
+source: github.com/JohannesBuchner/imagehash
+name: ImageHash
+discovered: '2026-12-18'
+via:
+- research:image
+language: Python
+license: BSD-2-Clause
+forms:
+- library
+integration: library
+install: pip install ImageHash
+activity:
+  stars: 3902
+  last_push: '2026-12-13'
+  latest_release: 5.0.3 (PyPI; GitHub releases stop at v4.1.0)
+  archived: false
+status: triaged
+selected_for:
+- image.analyze.perceptual-hash
+notes: 'image: Reference Python perceptual hashing library; works directly on Pillow images.'

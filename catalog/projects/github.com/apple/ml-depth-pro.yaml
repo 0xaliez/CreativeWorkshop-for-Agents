@@ -1,0 +1,22 @@
+source: github.com/apple/ml-depth-pro
+name: Depth Pro
+discovered: '2026-12-18'
+via:
+- research:image-ai
+language: Python
+license: Apple custom (NOASSERTION)
+weights_license: apple-amlr
+forms:
+- library
+integration: library
+install: transformers (DepthProForDepthEstimation)
+activity:
+  stars: 5831
+  last_push: '2026-09-11'
+  latest_release: none (no tags)
+  archived: false
+status: triaged
+could_add:
+- image.analyze.depth
+notes: 'image-ai: Sharp metric depth, but weights are under Apple''s research licence.'
+risks: Research-only weights.

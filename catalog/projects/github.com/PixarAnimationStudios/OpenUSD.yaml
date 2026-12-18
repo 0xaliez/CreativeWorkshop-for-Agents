@@ -1,0 +1,23 @@
+source: github.com/PixarAnimationStudios/OpenUSD
+name: OpenUSD
+discovered: '2026-12-18'
+via:
+- research:3d-animation
+language: C++/Python
+license: TOST-1.0 (Apache-2.0 variant)
+forms:
+- cli
+- library
+integration: library
+install: pip install usd-core
+activity:
+  stars: 7734
+  last_push: '2026-12-16'
+  latest_release: v26.11.1
+  archived: false
+status: triaged
+could_add:
+- 3d.format.usdz-package
+- 3d.scene.usd-flatten
+notes: '3d-animation: Could add USD-specific tools (usdcat, usdzip, usdchecker); Blender covers conversion
+  for now'

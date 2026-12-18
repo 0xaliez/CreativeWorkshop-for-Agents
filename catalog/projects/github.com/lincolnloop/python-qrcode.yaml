@@ -1,0 +1,22 @@
+source: github.com/lincolnloop/python-qrcode
+name: python-qrcode
+discovered: '2026-12-18'
+via:
+- research:vector-design-font
+language: Python
+license: BSD-3-Clause
+forms:
+- cli
+- library
+integration: library
+install: pip install qrcode
+activity:
+  stars: 4968
+  last_push: '2026-12-18'
+  latest_release: none (PyPI releases)
+  archived: false
+status: triaged
+could_add:
+- design.code.qr
+notes: 'vector-design-font: Popular QR library; narrower than bwip-js.'
+risks: API shows NOASSERTION; LICENSE is BSD-3-Clause text.

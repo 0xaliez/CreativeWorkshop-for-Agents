@@ -1,0 +1,21 @@
+source: github.com/tkarabela/pysubs2
+name: pysubs2
+discovered: '2026-12-18'
+via:
+- research:video
+language: Python
+license: MIT
+forms:
+- library
+- cli
+integration: library
+install: pip install pysubs2
+activity:
+  stars: 467
+  last_push: '2026-11-10'
+  latest_release: 1.9.1 (tag)
+  archived: false
+status: triaged
+could_add:
+- video.subtitle.convert
+notes: 'video: Finer SRT/ASS/VTT editing (shift, styles) than FFmpeg; could add subtitle editing utilities.'

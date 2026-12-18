@@ -1,0 +1,24 @@
+source: github.com/HugoTini/DeepBump
+name: DeepBump
+discovered: '2026-12-18'
+via:
+- research:3d-animation
+language: Python
+license: GPL-3.0
+weights_license: GPL-3.0 (ONNX weights in repo)
+forms:
+- cli
+- plugin
+integration: cli
+install: git clone; Blender add-on
+activity:
+  stars: 1444
+  last_push: '2025-03-17'
+  latest_release: v8
+  archived: false
+status: triaged
+could_add:
+- material.pbr.from-image
+- material.pbr.normal-from-height
+notes: '3d-animation: Normal/height from a photo with CLI, but GPL and inactive since 2025-03'
+risks: GPL

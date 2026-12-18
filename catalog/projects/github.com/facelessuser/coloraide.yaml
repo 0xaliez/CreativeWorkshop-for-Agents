@@ -1,0 +1,28 @@
+source: github.com/facelessuser/coloraide
+name: ColorAide
+discovered: '2026-12-18'
+via:
+- research:document-media-color
+language: Python
+license: MIT
+forms:
+- library
+integration: library
+install: pip install coloraide
+activity:
+  stars: 369
+  last_push: '2026-12-14'
+  latest_release: 8.17.2
+  archived: false
+status: triaged
+selected_for:
+- color.accessibility.contrast
+- color.accessibility.simulate-cvd
+- color.convert.values
+- color.palette.harmony
+- color.palette.scale
+could_add:
+- color.convert.name
+notes: 'document-media-color: Covers colour maths in one pure-Python library: many spaces incl. OKLCH,
+  gamut mapping, interpolation, harmonies, WCAG contrast, CVD filters.'
+risks: No APCA in core; CMYK is naive (not ICC-based).

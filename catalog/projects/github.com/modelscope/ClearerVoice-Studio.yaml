@@ -1,0 +1,23 @@
+source: github.com/modelscope/ClearerVoice-Studio
+name: ClearerVoice-Studio
+discovered: '2026-12-18'
+via:
+- research:audio
+language: Python
+license: Apache-2.0
+weights_license: not checked
+forms:
+- library
+integration: library
+install: pip install clearvoice
+activity:
+  stars: 4722
+  last_push: '2025-08-14'
+  latest_release: clearvoice 0.1.2 (PyPI, 2025-07-11)
+  archived: false
+status: triaged
+could_add:
+- audio.restore.dereverb
+- audio.restore.enhance-speech
+notes: 'audio: Speech enhancement, speaker separation and super-resolution; inactive since 2025-08, GPU-oriented.'
+risks: inactive

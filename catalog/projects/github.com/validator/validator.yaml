@@ -1,0 +1,22 @@
+source: github.com/validator/validator
+name: Nu Html Checker (vnu)
+discovered: '2026-12-18'
+via:
+- research:vector-design-font
+language: Java
+license: MIT
+forms:
+- cli
+- service
+integration: cli
+install: npm install vnu-jar / brew install vnu
+activity:
+  stars: 2019
+  last_push: '2026-12-17'
+  latest_release: latest (rolling, 2026-12-17)
+  archived: false
+status: triaged
+selected_for:
+- vector.svg.validate
+notes: 'vector-design-font: W3C''s own checker; validates standalone SVG and returns JSON.'
+risks: Needs a Java runtime.

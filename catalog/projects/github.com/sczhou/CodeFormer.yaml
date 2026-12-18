@@ -1,0 +1,22 @@
+source: github.com/sczhou/CodeFormer
+name: CodeFormer
+discovered: '2026-12-18'
+via:
+- research:image-ai
+language: Python
+license: S-Lab-1.0 (non-commercial)
+weights_license: S-Lab-1.0 (non-commercial)
+forms:
+- cli
+integration: cli
+install: git clone + pip install -r requirements.txt
+activity:
+  stars: 18296
+  last_push: '2025-11-18'
+  latest_release: v0.1.0
+  archived: false
+status: triaged
+could_add:
+- image.restore.face
+notes: 'image-ai: Often better face restoration than GFPGAN, but code and weights are non-commercial.'
+risks: Non-commercial.

@@ -1,0 +1,24 @@
+source: github.com/ByteDance-Seed/Depth-Anything-3
+name: Depth Anything 3
+discovered: '2026-12-18'
+via:
+- research:image-ai
+language: Python
+license: Apache-2.0
+weights_license: Apache-2.0 (DA3-BASE); CC-BY-NC-4.0 (DA3-LARGE)
+forms:
+- library
+- cli
+integration: library
+install: pip install depth-anything-3
+activity:
+  stars: 6835
+  last_push: '2026-07-27'
+  latest_release: depth-anything-3 0.1.1 (PyPI)
+  archived: false
+status: triaged
+could_add:
+- image.analyze.depth
+notes: 'image-ai: Newer, adds metric and multi-view depth; needs its own package (not in transformers);
+  DA3-BASE is Apache - candidate upgrade.'
+risks: Large weights non-commercial.

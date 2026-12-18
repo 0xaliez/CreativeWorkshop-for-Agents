@@ -1,0 +1,22 @@
+source: github.com/gotenberg/gotenberg
+name: Gotenberg
+discovered: '2026-12-18'
+via:
+- research:document-media-color
+language: Go
+license: MIT
+forms:
+- service
+integration: service
+install: docker run gotenberg/gotenberg
+activity:
+  stars: 13812
+  last_push: '2026-12-18'
+  latest_release: v9.16.0
+  archived: false
+status: triaged
+could_add:
+- document.convert.html-to-pdf
+- document.convert.office-to-pdf
+notes: 'document-media-color: Docker API around Chromium + LibreOffice; could add JS-capable HTML→PDF
+  later.'

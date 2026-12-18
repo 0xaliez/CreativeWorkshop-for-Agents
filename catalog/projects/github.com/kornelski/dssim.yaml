@@ -1,0 +1,22 @@
+source: github.com/kornelski/dssim
+name: dssim
+discovered: '2026-12-18'
+via:
+- research:image
+language: Rust
+license: AGPL-3.0
+forms:
+- cli
+- library
+integration: cli
+install: cargo install dssim
+activity:
+  stars: 1212
+  last_push: '2026-10-01'
+  latest_release: 3.4.0
+  archived: false
+status: triaged
+could_add:
+- image.analyze.compare
+notes: 'image: Perceptual (multi-scale SSIM in Lab) difference tool; scikit-image SSIM is enough.'
+risks: AGPL-3.0.

@@ -1,0 +1,21 @@
+source: github.com/ftCLI/FoundryTools-CLI
+name: FoundryTools-CLI
+discovered: '2026-12-18'
+via:
+- research:vector-design-font
+language: Python
+license: MIT
+forms:
+- cli
+integration: cli
+install: pip install foundrytools-cli
+activity:
+  stars: 115
+  last_push: '2026-12-18'
+  latest_release: v3.4.5
+  archived: false
+status: triaged
+could_add:
+- font.convert.outlines
+- font.edit.rename
+notes: 'vector-design-font: Handy CLI over fontTools; fontTools itself is enough.'

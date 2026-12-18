@@ -1,0 +1,21 @@
+source: github.com/LibRaw/LibRaw
+name: LibRaw
+discovered: '2026-12-18'
+via:
+- research:image
+language: C++
+license: LGPL-2.1 OR CDDL-1.0
+forms:
+- library
+- cli
+integration: library
+install: brew install libraw
+activity:
+  stars: 1652
+  last_push: '2026-12-15'
+  latest_release: 0.22.3
+  archived: false
+status: triaged
+could_add:
+- image.format.develop-raw
+notes: 'image: The RAW decoder itself; reached through rawpy, which bundles it.'

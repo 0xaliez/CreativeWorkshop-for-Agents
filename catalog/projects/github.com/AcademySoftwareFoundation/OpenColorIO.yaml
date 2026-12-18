@@ -1,0 +1,24 @@
+source: github.com/AcademySoftwareFoundation/OpenColorIO
+name: OpenColorIO
+discovered: '2026-12-18'
+via:
+- research:document-media-color
+language: C++
+license: BSD-3-Clause
+forms:
+- cli
+- library
+integration: cli
+install: brew install opencolorio / pip install opencolorio
+activity:
+  stars: 2164
+  last_push: '2026-12-11'
+  latest_release: v2.6.0
+  archived: false
+status: triaged
+could_add:
+- color.lut.convert
+- color.lut.create
+- image.adjust.apply-lut
+notes: 'document-media-color: Studio standard (ACES configs, ociobakelut); add when config-driven colour
+  management is needed.'

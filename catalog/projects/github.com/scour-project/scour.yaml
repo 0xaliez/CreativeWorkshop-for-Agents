@@ -1,0 +1,22 @@
+source: github.com/scour-project/scour
+name: Scour
+discovered: '2026-12-18'
+via:
+- research:vector-design-font
+language: Python
+license: Apache-2.0
+forms:
+- cli
+- library
+integration: cli
+install: pip install scour
+activity:
+  stars: 881
+  last_push: '2024-08-16'
+  latest_release: v0.38.2 (tag)
+  archived: false
+status: triaged
+could_add:
+- vector.svg.optimize
+notes: 'vector-design-font: SVGO is more active and capable.'
+risks: No commits since 2024-08.

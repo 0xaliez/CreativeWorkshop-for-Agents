@@ -1,0 +1,22 @@
+source: github.com/jpcy/xatlas
+name: xatlas
+discovered: '2026-12-18'
+via:
+- research:3d-animation
+language: C++
+license: MIT
+forms:
+- library
+integration: library
+install: pip install xatlas
+activity:
+  stars: 2662
+  last_push: '2024-06-16'
+  latest_release: none
+  archived: false
+status: triaged
+could_add:
+- 3d.uv.unwrap
+notes: '3d-animation: Good permissive unwrapper, but inactive since 2024-06 and Blender already covers
+  unwrapping'
+risks: no activity in 12+ months

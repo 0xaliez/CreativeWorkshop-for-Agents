@@ -1,0 +1,22 @@
+source: github.com/assimp/assimp
+name: Assimp
+discovered: '2026-12-18'
+via:
+- research:3d-animation
+language: C++
+license: BSD-3-Clause
+forms:
+- cli
+- library
+integration: cli
+install: apt/brew install assimp; pip install pyassimp
+activity:
+  stars: 13392
+  last_push: '2026-12-18'
+  latest_release: v6.0.6
+  archived: false
+status: triaged
+could_add:
+- 3d.format.convert
+notes: '3d-animation: Permissive, reads 40+ formats, but export (FBX, glTF) is weaker than Blender and
+  has no USD export'

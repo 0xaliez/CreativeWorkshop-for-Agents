@@ -1,0 +1,21 @@
+source: github.com/ZhengPeng7/BiRefNet
+name: BiRefNet
+discovered: '2026-12-18'
+via:
+- research:image-ai
+language: Python
+license: MIT
+weights_license: MIT
+forms:
+- library
+integration: library
+install: transformers AutoModelForImageSegmentation (trust_remote_code)
+activity:
+  stars: 4545
+  last_push: '2026-12-15'
+  latest_release: v1
+  archived: false
+status: triaged
+could_add:
+- image.background.remove
+notes: 'image-ai: Upstream of the chosen background model; rembg ships it as ONNX with a CLI.'

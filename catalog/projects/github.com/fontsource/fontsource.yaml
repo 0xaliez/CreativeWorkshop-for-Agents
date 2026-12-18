@@ -1,0 +1,23 @@
+source: github.com/fontsource/fontsource
+name: Fontsource
+discovered: '2026-12-18'
+via:
+- research:vector-design-font
+language: TypeScript
+license: MIT
+forms:
+- service
+- library
+integration: service
+install: none (HTTP API api.fontsource.org) / npm install @fontsource/<family>
+activity:
+  stars: 6342
+  last_push: '2026-12-18'
+  latest_release: publish-v0.6.1
+  archived: false
+status: triaged
+selected_for:
+- font.discover.download
+- font.discover.search
+notes: 'vector-design-font: Keyless API and npm packages over 1,500+ open fonts (Google Fonts and others).'
+risks: Hosted API dependency; each font has its own license (mostly OFL) to pass through.

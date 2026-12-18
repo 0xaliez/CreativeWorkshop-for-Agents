@@ -1,0 +1,21 @@
+source: github.com/SarahWeiii/CoACD
+name: CoACD
+discovered: '2026-12-18'
+via:
+- research:3d-animation
+language: C++/Python
+license: MIT
+forms:
+- library
+- cli
+integration: library
+install: pip install coacd
+activity:
+  stars: 1242
+  last_push: '2026-12-03'
+  latest_release: 1.0.14
+  archived: false
+status: triaged
+could_add:
+- 3d.mesh.convex-decompose
+notes: '3d-animation: Could add collision-mesh convex decomposition for games and physics'

@@ -1,0 +1,25 @@
+source: github.com/ImageOptim/gifski
+name: gifski
+discovered: '2026-12-18'
+via:
+- research:image
+- research:video
+language: Rust
+license: AGPL-3.0
+forms:
+- cli
+- library
+integration: cli
+install: brew install gifski / cargo install gifski
+activity:
+  stars: 5742
+  last_push: '2026-06-17'
+  latest_release: 1.34.0
+  archived: false
+status: triaged
+could_add:
+- image.animated.assemble
+- video.format.to-animation
+notes: 'image: Highest-quality GIF encoder from frames (per-frame palettes, dithering); already used inside
+  caesium. | video: Higher-quality GIF encoder than FFmpeg''s palette filters; AGPL.'
+risks: AGPL-3.0 or commercial licence.

@@ -1,0 +1,25 @@
+source: github.com/Wan-Video/Wan2.2
+name: Wan2.2
+discovered: '2026-12-18'
+via:
+- research:video
+language: Python
+license: Apache-2.0
+weights_license: Apache-2.0 (Wan-AI/Wan2.2-T2V-A14B, I2V-A14B, TI2V-5B on Hugging Face)
+forms:
+- cli
+- library
+integration: cli
+install: git clone + pip install -r requirements.txt; weights from Hugging Face; also runs through diffusers
+activity:
+  stars: 20202
+  last_push: '2026-09-21'
+  latest_release: none (no releases or tags)
+  archived: false
+status: triaged
+selected_for:
+- video.generate.from-image
+- video.generate.from-text
+notes: 'video: Strongest open text/image-to-video model family with Apache-2.0 code and weights; one repo
+  covers both.'
+risks: Needs a CUDA GPU (5B model ~24 GB VRAM, A14B much more); large downloads; no packaged release.

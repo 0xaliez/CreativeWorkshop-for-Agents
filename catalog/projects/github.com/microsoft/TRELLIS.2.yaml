@@ -1,0 +1,22 @@
+source: github.com/microsoft/TRELLIS.2
+name: TRELLIS.2
+discovered: '2026-12-18'
+via:
+- research:3d-animation
+language: Python
+license: MIT
+weights_license: MIT (microsoft/TRELLIS.2-4B)
+forms:
+- library
+integration: library
+install: git clone + setup (CUDA)
+activity:
+  stars: 13784
+  last_push: '2026-06-05'
+  latest_release: none
+  archived: false
+status: triaged
+could_add:
+- 3d.generate.from-image
+notes: '3d-animation: Newer, higher-quality image-to-3D from the same team; could replace TRELLIS for
+  from-image'

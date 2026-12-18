@@ -1,0 +1,25 @@
+source: github.com/harfbuzz/harfbuzz
+name: HarfBuzz
+discovered: '2026-12-18'
+via:
+- research:vector-design-font
+language: C++
+license: MIT-Modern-Variant
+forms:
+- cli
+- library
+integration: cli
+install: brew install harfbuzz (hb-view, hb-shape) / pip install uharfbuzz
+activity:
+  stars: 6305
+  last_push: '2026-12-17'
+  latest_release: 15.2.0
+  archived: false
+status: triaged
+selected_for:
+- font.render.text
+- font.shape.measure
+- font.shape.text
+notes: 'vector-design-font: The text-shaping engine used by browsers and OSes; hb-view and hb-shape cover
+  rendering and measuring.'
+risks: License is 'Old MIT' per COPYING (API shows NOASSERTION). hb-view needs a cairo-enabled build.

@@ -1,0 +1,22 @@
+source: github.com/PaddlePaddle/PaddleOCR
+name: PaddleOCR
+discovered: '2026-12-18'
+via:
+- research:document-media-color
+language: Python
+license: Apache-2.0
+forms:
+- cli
+- library
+integration: library
+install: pip install paddleocr
+activity:
+  stars: 94646
+  last_push: '2026-12-03'
+  latest_release: v3.8.0
+  archived: false
+status: triaged
+could_add:
+- image.analyze.text
+notes: 'document-media-color: Better than Tesseract on photos/CJK; heavier stack. Candidate if scene-text
+  OCR is needed.'

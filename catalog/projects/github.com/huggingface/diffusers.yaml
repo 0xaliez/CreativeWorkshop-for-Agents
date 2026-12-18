@@ -1,0 +1,38 @@
+source: github.com/huggingface/diffusers
+name: Diffusers
+discovered: '2026-12-18'
+via:
+- research:image-ai
+- research:video
+language: Python
+license: Apache-2.0
+weights_license: Apache-2.0 (FLUX.2-klein-4B, Z-Image-Turbo, Z-Image Fun ControlNet Union); OpenRAIL++-M
+  (Marigold normals)
+forms:
+- library
+integration: library
+install: pip install diffusers transformers torch
+activity:
+  stars: 35135
+  last_push: '2026-12-18'
+  latest_release: v0.43.0
+  archived: false
+status: triaged
+selected_for:
+- image.analyze.normals
+- image.generate.edit
+- image.generate.from-structure
+- image.generate.from-text
+- image.generate.inpaint
+- image.generate.outpaint
+- image.generate.restyle
+- image.generate.variation
+could_add:
+- video.generate.from-image
+- video.generate.from-text
+notes: 'image-ai: The reference library for diffusion pipelines; FLUX.2 klein 4B gives generation, editing,
+  multi-reference and inpainting under Apache-2.0 in one model. | video: Common runtime that can host
+  Wan, LTX and CogVideoX pipelines; a possible single runtime for all generation later.'
+risks: FLUX.2-klein-4B needs ~13 GB VRAM (CPU offload or Apple Silicon is slow); FLUX.2-klein-9B, FLUX.2-dev
+  and FLUX.1-dev are non-commercial, so pin the 4B checkpoint. Marigold OpenRAIL++-M carries use-based
+  restrictions.

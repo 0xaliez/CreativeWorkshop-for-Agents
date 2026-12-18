@@ -1,0 +1,22 @@
+source: github.com/invoke-ai/InvokeAI
+name: InvokeAI
+discovered: '2026-12-18'
+via:
+- research:image-ai
+language: TypeScript/Python
+license: Apache-2.0
+forms:
+- service
+integration: service
+install: installer / pip install invokeai
+activity:
+  stars: 29379
+  last_push: '2026-12-18'
+  latest_release: v7.0.0
+  archived: false
+status: triaged
+could_add:
+- image.generate.from-text
+- image.generate.inpaint
+- image.generate.outpaint
+notes: 'image-ai: App-first (UI + server); diffusers is the lower-level library it builds on.'

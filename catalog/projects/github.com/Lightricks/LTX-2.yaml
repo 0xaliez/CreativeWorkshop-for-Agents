@@ -1,0 +1,25 @@
+source: github.com/Lightricks/LTX-2
+name: LTX-2
+discovered: '2026-12-18'
+via:
+- research:video
+language: Python
+license: Apache-2.0
+weights_license: LTX-2 Community License Agreement (custom, not OSI)
+forms:
+- cli
+- library
+integration: library
+install: pip install from repo; weights from Hugging Face
+activity:
+  stars: 10705
+  last_push: '2026-11-24'
+  latest_release: v1.6.3
+  archived: false
+status: triaged
+could_add:
+- video.generate.from-image
+- video.generate.from-text
+notes: 'video: Fast audio+video generation; weights under a custom community license, so Wan2.2 (Apache
+  weights) was chosen.'
+risks: Custom weights license

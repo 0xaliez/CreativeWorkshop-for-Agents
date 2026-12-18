@@ -1,0 +1,20 @@
+source: github.com/facebookresearch/demucs
+name: Demucs (original)
+discovered: '2026-12-18'
+via:
+- research:audio
+language: Python
+license: MIT
+weights_license: MIT
+forms:
+- library
+integration: library
+install: pip install demucs
+activity:
+  stars: 10454
+  last_push: '2024-04-24'
+  latest_release: none
+  archived: true
+status: triaged
+notes: 'audio: Archived; superseded by adefossez/demucs.'
+risks: archived

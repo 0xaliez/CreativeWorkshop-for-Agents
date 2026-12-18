@@ -1,0 +1,21 @@
+source: github.com/facebookresearch/AnimatedDrawings
+name: Animated Drawings
+discovered: '2026-12-18'
+via:
+- research:3d-animation
+language: Python
+license: MIT
+forms:
+- library
+integration: library
+install: git clone + pip
+activity:
+  stars: 12812
+  last_push: '2025-09-03'
+  latest_release: v0.0.1
+  archived: false
+status: triaged
+could_add:
+- animation.rig-2d.from-image
+notes: '3d-animation: Exactly the drawing-to-animation utility, but archived'
+risks: archived

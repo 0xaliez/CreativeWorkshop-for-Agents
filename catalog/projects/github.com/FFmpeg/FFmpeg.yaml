@@ -1,0 +1,93 @@
+source: github.com/FFmpeg/FFmpeg
+name: FFmpeg
+discovered: '2026-12-18'
+via:
+- research:3d-animation
+- research:audio
+- research:video
+language: C
+license: LGPL-2.1-or-later
+forms:
+- cli
+- library
+integration: cli
+install: apt/brew install ffmpeg or static builds
+activity:
+  stars: 69799
+  last_push: '2026-12-18'
+  latest_release: n8.1.4 (tag)
+  archived: false
+status: triaged
+selected_for:
+- animation.sprite.unpack
+- audio.analyze.loudness
+- audio.analyze.silence
+- audio.analyze.spectrogram
+- audio.analyze.waveform
+- audio.edit.concat
+- audio.edit.fade
+- audio.edit.pitch-shift
+- audio.edit.remove-silence
+- audio.edit.split
+- audio.edit.tempo
+- audio.edit.trim
+- audio.effects.distort
+- audio.effects.echo
+- audio.effects.modulate
+- audio.effects.reverb
+- audio.format.channels
+- audio.format.convert
+- audio.format.resample
+- audio.master.compress
+- audio.master.eq
+- audio.master.limit
+- audio.master.normalize
+- audio.mix.duck
+- audio.mix.tracks
+- audio.mix.volume
+- audio.restore.declick
+- audio.restore.dehum
+- audio.restore.denoise
+- audio.synthesize.tone
+- video.analyze.compare-quality
+- video.audio.extract
+- video.audio.mix-in
+- video.audio.mute
+- video.audio.replace
+- video.color.adjust
+- video.color.apply-lut
+- video.composite.overlay
+- video.composite.stack
+- video.composite.text-overlay
+- video.effects.fade
+- video.encode.change-frame-rate
+- video.encode.compress
+- video.encode.package-stream
+- video.format.convert
+- video.format.to-animation
+- video.frames.assemble
+- video.frames.contact-sheet
+- video.frames.extract
+- video.frames.thumbnail
+- video.stabilize.deshake
+- video.subtitle.add-track
+- video.subtitle.burn-in
+- video.subtitle.convert
+- video.timeline.change-speed
+- video.timeline.concat
+- video.timeline.cut-out
+- video.timeline.split
+- video.timeline.trim
+- video.transform.crop
+- video.transform.reframe
+- video.transform.rotate
+- video.transform.scale
+- video.transition.crossfade
+could_add:
+- video.frames.to-sprite-sheet
+- video.subtitle.generate
+notes: '3d-animation: Already chosen elsewhere; untile/tile filters split and build grid sprite sheets
+  | audio: Cross-domain anchor; one binary covers format, edit, mix, master, classic restore, effects,
+  tone synthesis and loudness/waveform/spectrogram analysis. | video: Reference implementation for nearly
+  every timeline, transform, encode, frames, audio, subtitle, composite and color operation.'
+risks: GPL if built with GPL components (e.g. libx264); use as separate process

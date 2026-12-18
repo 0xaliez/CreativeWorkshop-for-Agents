@@ -1,0 +1,23 @@
+source: github.com/py-pdf/pypdf
+name: pypdf
+discovered: '2026-12-18'
+via:
+- research:document-media-color
+language: Python
+license: BSD-3-Clause
+forms:
+- library
+integration: library
+install: pip install pypdf
+activity:
+  stars: 10337
+  last_push: '2026-12-18'
+  latest_release: 7.4.1
+  archived: false
+status: triaged
+could_add:
+- document.pdf.fill-form
+- document.pdf.merge
+notes: 'document-media-color: Pure-Python, no binaries; narrower than pdfcpu (no text stamping, page numbers
+  or imposition).'
+risks: GitHub reports NOASSERTION; LICENSE file is BSD-3-Clause.

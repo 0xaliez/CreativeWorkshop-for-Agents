@@ -1,0 +1,21 @@
+source: github.com/plemeri/transparent-background
+name: transparent-background
+discovered: '2026-12-18'
+via:
+- research:image-ai
+language: Python
+license: MIT
+forms:
+- cli
+- library
+integration: cli
+install: pip install transparent-background
+activity:
+  stars: 1316
+  last_push: '2026-07-08'
+  latest_release: 1.3.4
+  archived: false
+status: triaged
+could_add:
+- image.background.remove
+notes: 'image-ai: InSPyReNet-based CLI; rembg offers more models and a server.'

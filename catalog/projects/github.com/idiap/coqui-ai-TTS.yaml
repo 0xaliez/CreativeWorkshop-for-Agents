@@ -1,0 +1,22 @@
+source: github.com/idiap/coqui-ai-TTS
+name: Coqui TTS (Idiap fork)
+discovered: '2026-12-18'
+via:
+- research:audio
+language: Python
+license: MPL-2.0
+weights_license: per model (XTTS-v2 under Coqui Public Model License, non-commercial)
+forms:
+- library
+integration: library
+install: pip install coqui-tts
+activity:
+  stars: 2361
+  last_push: '2026-12-17'
+  latest_release: v0.29.0
+  archived: false
+status: triaged
+could_add:
+- audio.generate.speech
+notes: 'audio: Broad model zoo; best models carry non-commercial weights.'
+risks: weights

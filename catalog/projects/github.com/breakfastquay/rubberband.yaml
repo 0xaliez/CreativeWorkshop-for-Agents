@@ -1,0 +1,24 @@
+source: github.com/breakfastquay/rubberband
+name: Rubber Band
+discovered: '2026-12-18'
+via:
+- research:audio
+language: C++
+license: GPL-2.0
+forms:
+- cli
+- library
+integration: cli
+install: brew install rubberband
+activity:
+  stars: 828
+  last_push: '2026-12-09'
+  latest_release: none (tags only)
+  archived: false
+status: triaged
+could_add:
+- audio.edit.pitch-shift
+- audio.edit.tempo
+notes: 'audio: Higher-quality time-stretch/pitch-shift (formant preserving); could replace FFmpeg asetrate
+  trick behind a process boundary.'
+risks: GPL-2.0 (commercial licence sold separately)

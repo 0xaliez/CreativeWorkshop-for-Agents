@@ -1,0 +1,22 @@
+source: github.com/prusa3d/PrusaSlicer
+name: PrusaSlicer
+discovered: '2026-12-18'
+via:
+- research:3d-animation
+language: C++
+license: AGPL-3.0
+forms:
+- cli
+- app
+integration: cli
+install: AppImage/Flatpak/official installers; prusa-slicer CLI
+activity:
+  stars: 9570
+  last_push: '2026-12-16'
+  latest_release: version_2.9.8
+  archived: false
+status: triaged
+selected_for:
+- 3d.print.slice
+notes: '3d-animation: Mature slicer with a documented CLI and printer profiles'
+risks: 'AGPL: separate process only; large GUI-bundled install'

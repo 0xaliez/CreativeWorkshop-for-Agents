@@ -1,0 +1,27 @@
+source: github.com/ImageMagick/ImageMagick
+name: ImageMagick
+discovered: '2026-12-18'
+via:
+- research:image
+language: C
+license: ImageMagick
+forms:
+- cli
+- library
+integration: cli
+install: brew install imagemagick
+activity:
+  stars: 18109
+  last_push: '2026-12-18'
+  latest_release: 7.1.2-38
+  archived: false
+status: triaged
+could_add:
+- image.composite.blend
+- image.composite.grid
+- image.filter.vignette
+- image.geometry.perspective
+notes: 'image: Covers almost everything (montage, distort, 200+ formats), but duplicates Pillow; only
+  worth adding for montage/distort-grade features.'
+risks: Permissive licence (ImageMagick, Apache-style); large attack surface with a long CVE history, needs
+  a strict policy.xml.

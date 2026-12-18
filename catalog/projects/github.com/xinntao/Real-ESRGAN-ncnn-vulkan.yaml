@@ -1,0 +1,22 @@
+source: github.com/xinntao/Real-ESRGAN-ncnn-vulkan
+name: Real-ESRGAN-ncnn-vulkan
+discovered: '2026-12-18'
+via:
+- research:video
+language: C
+license: MIT
+forms:
+- cli
+integration: cli
+install: prebuilt binaries (Linux/macOS/Windows)
+activity:
+  stars: 2339
+  last_push: '2024-05-10'
+  latest_release: v0.2.0
+  archived: false
+status: triaged
+could_add:
+- video.enhance.upscale
+notes: 'video: Portable MIT upscaler binary with macOS support; stale since 2024. Permissive fallback
+  if Video2X''s AGPL is unacceptable.'
+risks: Unmaintained

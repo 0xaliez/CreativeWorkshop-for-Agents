@@ -1,0 +1,21 @@
+source: github.com/kozakdenys/qr-code-styling
+name: qr-code-styling
+discovered: '2026-12-18'
+via:
+- research:vector-design-font
+language: TypeScript
+license: MIT
+forms:
+- library
+integration: library
+install: npm install qr-code-styling
+activity:
+  stars: 3006
+  last_push: '2026-02-14'
+  latest_release: v1.9.2
+  archived: false
+status: triaged
+could_add:
+- design.code.qr-branded
+notes: 'vector-design-font: Styled QR (dot shapes, logo, gradients); candidate for a later design.code.qr-branded.'
+risks: Browser-first; needs jsdom/canvas in Node.

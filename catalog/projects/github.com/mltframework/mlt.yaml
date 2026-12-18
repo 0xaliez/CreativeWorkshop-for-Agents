@@ -1,0 +1,27 @@
+source: github.com/mltframework/mlt
+name: MLT Multimedia Framework
+discovered: '2026-12-18'
+via:
+- research:video
+language: C
+license: LGPL-2.1
+forms:
+- cli
+- library
+integration: cli
+install: brew install mlt (provides melt); apt install melt
+activity:
+  stars: 1896
+  last_push: '2026-12-17'
+  latest_release: v7.42.0
+  archived: false
+status: triaged
+selected_for:
+- video.timeline.render-edit
+could_add:
+- video.composite.text-overlay
+- video.transition.crossfade
+notes: 'video: Mature timeline engine (Kdenlive, Shotcut) that renders a declarative multi-track XML edit
+  headlessly with melt.'
+risks: MLT XML is verbose for agents; needs a JSON-to-MLT adapter. Some modules (e.g. frei0r, GPL plugins)
+  change license if loaded.

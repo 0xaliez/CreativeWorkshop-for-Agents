@@ -1,0 +1,22 @@
+source: github.com/googlefonts/diffenator2
+name: diffenator2
+discovered: '2026-12-18'
+via:
+- research:vector-design-font
+language: Python
+license: Apache-2.0
+forms:
+- cli
+integration: cli
+install: pip install diffenator2
+activity:
+  stars: 71
+  last_push: '2026-12-10'
+  latest_release: v0.5.1
+  archived: false
+status: triaged
+could_add:
+- font.render.specimen
+- font.validate.diff
+notes: 'vector-design-font: Proof pages and visual diffs between font versions; useful for a later specimen
+  or diff utility.'

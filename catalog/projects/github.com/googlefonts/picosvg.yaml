@@ -1,0 +1,22 @@
+source: github.com/googlefonts/picosvg
+name: picosvg
+discovered: '2026-12-18'
+via:
+- research:vector-design-font
+language: Python
+license: Apache-2.0
+forms:
+- cli
+- library
+integration: library
+install: pip install picosvg
+activity:
+  stars: 224
+  last_push: '2026-10-26'
+  latest_release: v0.23.0
+  archived: false
+status: triaged
+could_add:
+- vector.path.stroke-to-path
+- vector.svg.normalize
+notes: 'vector-design-font: Good permissive normaliser (strokes to fills) but narrower than usvg.'

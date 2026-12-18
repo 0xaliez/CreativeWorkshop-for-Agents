@@ -1,0 +1,25 @@
+source: github.com/microsoft/TRELLIS
+name: TRELLIS
+discovered: '2026-12-18'
+via:
+- research:3d-animation
+language: Python
+license: MIT
+weights_license: MIT (microsoft/TRELLIS-image-large, microsoft/TRELLIS-text-xlarge)
+forms:
+- library
+integration: library
+install: git clone + setup.sh (conda, CUDA extensions); no pip package
+activity:
+  stars: 14605
+  last_push: '2026-10-27'
+  latest_release: none (no releases)
+  archived: false
+status: triaged
+selected_for:
+- 3d.generate.from-image
+- 3d.generate.from-text
+could_add:
+- 3d.generate.from-images
+notes: '3d-animation: One project covers image-to-3D and text-to-3D with MIT code and MIT weights'
+risks: NVIDIA GPU (16 GB+) required; heavy CUDA build; no packaged release

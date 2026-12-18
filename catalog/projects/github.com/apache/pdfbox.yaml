@@ -1,0 +1,22 @@
+source: github.com/apache/pdfbox
+name: Apache PDFBox
+discovered: '2026-12-18'
+via:
+- research:document-media-color
+language: Java
+license: Apache-2.0
+forms:
+- cli
+- library
+integration: library
+install: java -jar pdfbox-app.jar
+activity:
+  stars: 3150
+  last_push: '2026-12-18'
+  latest_release: tags only
+  archived: false
+status: triaged
+could_add:
+- document.extract.text
+- document.pdf.merge
+notes: 'document-media-color: Mature but needs a JVM; nothing pdfcpu+qpdf lack.'

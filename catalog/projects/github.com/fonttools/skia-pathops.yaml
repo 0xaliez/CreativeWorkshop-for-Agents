@@ -1,0 +1,22 @@
+source: github.com/fonttools/skia-pathops
+name: skia-pathops
+discovered: '2026-12-18'
+via:
+- research:vector-design-font
+language: Cython
+license: BSD-3-Clause
+forms:
+- library
+integration: library
+install: pip install skia-pathops
+activity:
+  stars: 65
+  last_push: '2026-02-16'
+  latest_release: v0.9.2
+  archived: false
+status: triaged
+could_add:
+- vector.path.boolean
+- vector.path.simplify
+notes: 'vector-design-font: Permissive Skia path booleans; would replace Inkscape for booleans if GPL
+  becomes a problem.'

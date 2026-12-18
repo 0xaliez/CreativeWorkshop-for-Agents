@@ -1,0 +1,22 @@
+source: github.com/svg-sprite/svg-sprite
+name: svg-sprite
+discovered: '2026-12-18'
+via:
+- research:vector-design-font
+language: JavaScript
+license: MIT
+forms:
+- cli
+- library
+integration: cli
+install: npm install -g svg-sprite
+activity:
+  stars: 1992
+  last_push: '2026-02-28'
+  latest_release: v2.0.4
+  archived: false
+status: triaged
+selected_for:
+- vector.svg.sprite
+notes: 'vector-design-font: Most complete sprite builder (symbol, stack, CSS modes) with SVGO built in.'
+risks: Last release 2024-03; commits continue.

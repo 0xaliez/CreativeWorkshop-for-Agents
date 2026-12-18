@@ -1,0 +1,23 @@
+source: github.com/Sanster/IOPaint
+name: IOPaint
+discovered: '2026-12-18'
+via:
+- research:image-ai
+language: Python
+license: Apache-2.0
+weights_license: Apache-2.0 (LaMa)
+forms:
+- cli
+- service
+integration: cli
+install: pip install iopaint
+activity:
+  stars: 23275
+  last_push: '2025-04-29'
+  latest_release: iopaint-1.5.3
+  archived: true
+status: triaged
+could_add:
+- image.restore.remove-object
+notes: 'image-ai: Good batch object-removal CLI, but the repository is archived; LaMa runs via spandrel.'
+risks: Archived.

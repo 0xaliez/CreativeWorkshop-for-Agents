@@ -1,0 +1,22 @@
+source: github.com/file/file
+name: file / libmagic
+discovered: '2026-12-18'
+via:
+- research:document-media-color
+language: C
+license: BSD-2-Clause-like
+forms:
+- cli
+- library
+integration: cli
+install: preinstalled / brew install libmagic
+activity:
+  stars: 1715
+  last_push: '2026-12-14'
+  latest_release: tags only
+  archived: false
+status: triaged
+could_add:
+- media.probe.file-type
+notes: 'document-media-color: Classic magic-number detection; ExifTool already identifies media types.'
+risks: GitHub reports NOASSERTION; COPYING is a BSD-style licence.

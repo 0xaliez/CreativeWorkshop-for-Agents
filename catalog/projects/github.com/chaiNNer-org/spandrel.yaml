@@ -1,0 +1,36 @@
+source: github.com/chaiNNer-org/spandrel
+name: Spandrel
+discovered: '2026-12-18'
+via:
+- research:image-ai
+language: Python
+license: MIT
+weights_license: BSD-3-Clause (Real-ESRGAN), Apache-2.0 (SCUNet, FBCNN, LaMa, DDColor card), MIT (NAFNet,
+  HVI-CIDNet), Apache-2.0 with third-party notes (GFPGAN)
+forms:
+- library
+integration: library
+install: pip install spandrel spandrel-extra-arches
+activity:
+  stars: 321
+  last_push: '2026-04-12'
+  latest_release: v0.4.2
+  archived: false
+status: triaged
+selected_for:
+- image.enhance.low-light
+- image.enhance.upscale
+- image.restore.colorize
+- image.restore.compression-artifacts
+- image.restore.deblur
+- image.restore.denoise
+- image.restore.face
+- image.restore.remove-object
+notes: 'image-ai: One loader for 40+ image-to-image architectures (ESRGAN, SCUNet, NAFNet, FBCNN, LaMa,
+  GFPGAN, DDColor, HVI-CIDNet); used by ComfyUI and A1111; permissive archs separated from non-commercial
+  ones.'
+risks: Most weights are pickle .pth files (spandrel uses a restricted unpickler; convert to safetensors
+  and pin hashes). Small maintainer base (321 stars, last push 2026-04). GFPGAN repo licence lists StyleGAN2
+  (NVIDIA) and DFDNet (CC BY-NC-SA) components. DDColor upstream and model card say Apache-2.0 but spandrel's
+  vendored copy is headed 'academic and non-commercial use only' - needs clarification. Face restore needs
+  a separate face-alignment step.

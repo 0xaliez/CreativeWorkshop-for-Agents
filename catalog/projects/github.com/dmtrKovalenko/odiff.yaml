@@ -1,0 +1,22 @@
+source: github.com/dmtrKovalenko/odiff
+name: odiff
+discovered: '2026-12-18'
+via:
+- research:image
+language: Zig
+license: MIT
+forms:
+- cli
+- library
+integration: cli
+install: npm install odiff-bin
+activity:
+  stars: 3329
+  last_push: '2026-12-09'
+  latest_release: v4.5.1
+  archived: false
+status: triaged
+could_add:
+- image.analyze.compare
+notes: 'image: Very fast pixel diff with anti-alias handling and diff image, aimed at visual regression;
+  pixel-level only, no SSIM score.'

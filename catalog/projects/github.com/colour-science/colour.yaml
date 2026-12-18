@@ -1,0 +1,26 @@
+source: github.com/colour-science/colour
+name: Colour (colour-science)
+discovered: '2026-12-18'
+via:
+- research:document-media-color
+language: Python
+license: BSD-3-Clause
+forms:
+- library
+integration: library
+install: pip install colour-science
+activity:
+  stars: 2720
+  last_push: '2026-12-17'
+  latest_release: v0.4.7 (2025-12-06)
+  archived: false
+status: triaged
+selected_for:
+- color.lut.convert
+- color.lut.create
+- image.adjust.apply-lut
+could_add:
+- image.filter.simulate-cvd
+notes: 'document-media-color: Scientific colour library with LUT read/write/apply and CVD matrices for
+  images.'
+risks: Last tagged release Dec 2025, but commits are active.

@@ -1,0 +1,21 @@
+source: github.com/Netflix/vmaf
+name: VMAF
+discovered: '2026-12-18'
+via:
+- research:video
+language: C
+license: BSD-2-Clause-Patent
+forms:
+- cli
+- library
+integration: library
+install: brew install libvmaf
+activity:
+  stars: 5692
+  last_push: '2026-12-17'
+  latest_release: v3.2.1
+  archived: false
+status: triaged
+could_add:
+- video.analyze.compare-quality
+notes: 'video: Used through FFmpeg''s libvmaf filter; the standalone vmaf CLI could add per-frame reports.'

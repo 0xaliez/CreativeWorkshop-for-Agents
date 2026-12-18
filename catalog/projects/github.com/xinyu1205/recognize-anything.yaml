@@ -1,0 +1,22 @@
+source: github.com/xinyu1205/recognize-anything
+name: Recognize Anything (RAM++)
+discovered: '2026-12-18'
+via:
+- research:image-ai
+language: Python
+license: Apache-2.0
+weights_license: Apache-2.0
+forms:
+- library
+integration: library
+install: git clone + pip install -e .
+activity:
+  stars: 3750
+  last_push: '2025-02-18'
+  latest_release: none (no tags)
+  archived: false
+status: triaged
+could_add:
+- image.analyze.tags
+notes: 'image-ai: Dedicated fast tagger with a fixed 4,500-tag vocabulary, but inactive since 2025-02.'
+risks: Inactive.

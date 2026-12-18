@@ -1,0 +1,21 @@
+source: github.com/veraPDF/veraPDF-library
+name: veraPDF
+discovered: '2026-12-18'
+via:
+- research:document-media-color
+language: Java
+license: GPL-3.0 OR MPL-2.0
+forms:
+- cli
+- library
+integration: cli
+install: installer / docker
+activity:
+  stars: 358
+  last_push: '2026-12-17'
+  latest_release: v1.30.4
+  archived: false
+status: triaged
+could_add:
+- document.pdf.validate-pdfa
+notes: 'document-media-color: Reference PDF/A validator; add if a validate utility is wanted.'

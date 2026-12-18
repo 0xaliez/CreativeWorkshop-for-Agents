@@ -1,0 +1,21 @@
+source: github.com/jantic/DeOldify
+name: DeOldify
+discovered: '2026-12-18'
+via:
+- research:image-ai
+language: Python
+license: MIT
+forms:
+- library
+integration: library
+install: git clone
+activity:
+  stars: 18438
+  last_push: '2024-10-19'
+  latest_release: none (no tags)
+  archived: true
+status: triaged
+could_add:
+- image.restore.colorize
+notes: 'image-ai: Well-known colorizer, but archived; DDColor is newer.'
+risks: Archived.

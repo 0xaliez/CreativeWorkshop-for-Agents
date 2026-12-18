@@ -1,0 +1,21 @@
+source: github.com/google/magika
+name: Magika
+discovered: '2026-12-18'
+via:
+- research:document-media-color
+language: Rust
+license: Apache-2.0
+forms:
+- cli
+- library
+integration: cli
+install: pip install magika / brew install magika
+activity:
+  stars: 18931
+  last_push: '2026-12-15'
+  latest_release: cli/v1.1.0
+  archived: false
+status: triaged
+could_add:
+- media.probe.file-type
+notes: 'document-media-color: AI file-type detection, better than ExifTool for code/text/non-media files.'

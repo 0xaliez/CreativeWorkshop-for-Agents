@@ -1,0 +1,21 @@
+source: github.com/nihui/rife-ncnn-vulkan
+name: rife-ncnn-vulkan
+discovered: '2026-12-18'
+via:
+- research:video
+language: C
+license: MIT
+forms:
+- cli
+integration: cli
+install: prebuilt binaries (Linux/macOS/Windows)
+activity:
+  stars: 1159
+  last_push: '2024-01-02'
+  latest_release: '20221029'
+  archived: false
+status: triaged
+could_add:
+- video.enhance.interpolate
+notes: 'video: Portable RIFE binary including macOS, but no activity since 2024.'
+risks: Unmaintained

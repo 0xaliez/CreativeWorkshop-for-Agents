@@ -1,0 +1,23 @@
+source: github.com/deepinsight/insightface
+name: InsightFace
+discovered: '2026-12-18'
+via:
+- research:image-ai
+language: Python
+license: MIT (code; no SPDX on GitHub)
+weights_license: non-commercial research only
+forms:
+- library
+integration: library
+install: pip install insightface
+activity:
+  stars: 30453
+  last_push: '2026-12-17'
+  latest_release: model-zoo
+  archived: false
+status: triaged
+could_add:
+- image.analyze.detect-faces
+- image.analyze.face-embed
+notes: 'image-ai: Reference face detection/recognition, but all pretrained models are non-commercial.'
+risks: Non-commercial weights.

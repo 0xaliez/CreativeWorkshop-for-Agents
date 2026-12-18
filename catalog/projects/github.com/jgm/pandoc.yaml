@@ -1,0 +1,23 @@
+source: github.com/jgm/pandoc
+name: Pandoc
+discovered: '2026-12-18'
+via:
+- research:document-media-color
+language: Haskell
+license: GPL-2.0-or-later
+forms:
+- cli
+- library
+integration: cli
+install: brew install pandoc / static binary
+activity:
+  stars: 47314
+  last_push: '2026-12-17'
+  latest_release: '3.15'
+  archived: false
+status: triaged
+selected_for:
+- document.convert.markup
+notes: 'document-media-color: Universal markup converter (Markdown/HTML/DOCX/ODT/EPUB/LaTeX); with Typst
+  as its PDF engine, no LaTeX install is needed.'
+risks: 'GPL: call as a separate process only.'

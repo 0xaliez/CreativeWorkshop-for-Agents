@@ -1,0 +1,23 @@
+source: github.com/ArtifexSoftware/ghostpdl
+name: Ghostscript
+discovered: '2026-12-18'
+via:
+- research:document-media-color
+language: C
+license: AGPL-3.0
+forms:
+- cli
+- library
+integration: cli
+install: brew install ghostscript
+activity:
+  stars: 326
+  last_push: '2026-12-17'
+  latest_release: tags only
+  archived: false
+status: triaged
+could_add:
+- document.pdf.compress
+- document.pdf.to-pdfa
+notes: 'document-media-color: Used indirectly through OCRmyPDF; not wrapped directly.'
+risks: 'AGPL-3.0 (GitHub: NOASSERTION; LICENSE says Affero GPL).'

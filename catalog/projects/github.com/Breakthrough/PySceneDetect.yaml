@@ -1,0 +1,22 @@
+source: github.com/Breakthrough/PySceneDetect
+name: PySceneDetect
+discovered: '2026-12-18'
+via:
+- research:video
+language: Python
+license: BSD-3-Clause
+forms:
+- cli
+- library
+integration: cli
+install: pip install scenedetect[opencv]; docker ghcr.io/breakthrough/pyscenedetect
+activity:
+  stars: 5845
+  last_push: '2026-12-05'
+  latest_release: v0.7.4
+  archived: false
+status: triaged
+selected_for:
+- video.analyze.detect-scenes
+notes: 'video: The standard open-source shot-boundary detector, with CLI and Python API; FFmpeg''s scene
+  score is cruder.'

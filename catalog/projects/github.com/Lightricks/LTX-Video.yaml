@@ -1,0 +1,24 @@
+source: github.com/Lightricks/LTX-Video
+name: LTX-Video
+discovered: '2026-12-18'
+via:
+- research:video
+language: Python
+license: Apache-2.0
+weights_license: other (custom license on Hugging Face)
+forms:
+- cli
+- library
+integration: library
+install: pip install from repo
+activity:
+  stars: 11759
+  last_push: '2026-11-02'
+  latest_release: none
+  archived: false
+status: triaged
+could_add:
+- video.generate.from-image
+- video.generate.from-text
+notes: 'video: Predecessor of LTX-2; same weights-license concern.'
+risks: Custom weights license

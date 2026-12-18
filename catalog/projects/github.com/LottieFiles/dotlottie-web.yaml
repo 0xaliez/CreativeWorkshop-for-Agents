@@ -1,0 +1,20 @@
+source: github.com/LottieFiles/dotlottie-web
+name: dotLottie web/rs
+discovered: '2026-12-18'
+via:
+- research:3d-animation
+language: TypeScript/Rust
+license: MIT
+forms:
+- library
+integration: library
+install: npm install @lottiefiles/dotlottie-web
+activity:
+  stars: 981
+  last_push: '2026-12-17'
+  latest_release: n/a
+  archived: false
+status: triaged
+could_add:
+- animation.render.frames
+notes: '3d-animation: Player built on ThorVG; ThorVG directly is simpler for headless rendering'

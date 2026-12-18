@@ -1,0 +1,22 @@
+source: github.com/acoustid/chromaprint
+name: Chromaprint
+discovered: '2026-12-18'
+via:
+- research:audio
+language: C++
+license: LGPL-2.1
+forms:
+- cli
+- library
+integration: cli
+install: brew install chromaprint / apt install libchromaprint-tools
+activity:
+  stars: 1456
+  last_push: '2026-12-16'
+  latest_release: v1.6.2
+  archived: false
+status: triaged
+selected_for:
+- audio.analyze.fingerprint
+notes: 'audio: De-facto acoustic fingerprint (AcoustID/MusicBrainz); fpcalc CLI.'
+risks: Own code MIT but bundled FFmpeg parts make the whole LGPL-2.1.

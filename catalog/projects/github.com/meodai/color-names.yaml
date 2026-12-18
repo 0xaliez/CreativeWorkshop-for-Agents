@@ -1,0 +1,21 @@
+source: github.com/meodai/color-names
+name: color-names (color-name-list)
+discovered: '2026-12-18'
+via:
+- research:document-media-color
+language: JavaScript
+license: MIT
+forms:
+- library
+integration: library
+install: npm install color-name-list
+activity:
+  stars: 3128
+  last_push: '2026-12-17'
+  latest_release: v14.86.0
+  archived: false
+status: triaged
+selected_for:
+- color.convert.name
+notes: 'document-media-color: Largest curated open colour-name dataset; nearest match done with ColorAide.'
+risks: 'Dataset only: lookup logic is ours.'

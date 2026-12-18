@@ -1,0 +1,44 @@
+# Reconciliation decisions, applied by tools/research_merge.py on top of the domain research.
+# Each one keeps the rules: one implementation per utility, as few projects as possible.
+
+# The same utility proposed under two names: keep one id.
+merge:
+  - keep: image.analyze.palette
+    drop: image.analyze.dominant-colors
+    why: Both extract the main colours of an image. "palette" is the plainer word.
+
+# A project that is already chosen does the job well, so the utility moves to it.
+reassign:
+  - utility: image.analyze.palette
+    to: github.com/python-pillow/Pillow
+    how: "Image.quantize(colors=N, method=Quantize.MEDIANCUT) + getcolors() for shares"
+    why: Pillow is already chosen for 37 image utilities; no extra project needed.
+  - utility: image.color.convert-profile
+    to: github.com/python-pillow/Pillow
+    how: "ImageCms.profileToProfile(im, src, dst, renderingIntent=...) (Little CMS inside)"
+    why: Pillow ships Little CMS bindings; libvips would be a new project for one utility.
+  - utility: material.texture.channel-pack
+    to: github.com/python-pillow/Pillow
+    how: "Image.merge('RGB', [ao, roughness, metallic]) on single-channel images"
+    why: Packing three grey maps into one RGB image is a single Pillow call.
+
+# Not a tool's job: implemented as a recipe of utilities we already have.
+compose:
+  - utility: video.subtitle.generate
+    steps: [video.audio.extract, audio.transcribe.subtitles]
+    why: Generating subtitles is speech-to-text on the video's audio; FFmpeg only extracts the audio.
+
+# Project-wide decisions the domain research disagreed on.
+notes:
+  - id: ffmpeg-build
+    decision: Use a full GPL build of FFmpeg (libx264, libx265, libass, vid.stab, rubberband).
+    why: >
+      FFmpeg always runs as a separate process, which our rules allow for copyleft tools.
+      The video research needs GPL-only filters and encoders; the audio research had limited
+      pitch shifting to stay LGPL. One full build serves both, and lets pitch shift use rubberband.
+  - id: model-weights
+    decision: Pin a specific commercially usable checkpoint for every model-backed utility.
+    why: >
+      Code and weights licenses differ (rembg's default model, FLUX variants, Depth Anything sizes,
+      DDColor). The provider manifest names the exact checkpoint, and weights are stored as
+      safetensors or ONNX only.

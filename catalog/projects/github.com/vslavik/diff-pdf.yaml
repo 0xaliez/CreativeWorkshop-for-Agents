@@ -1,0 +1,21 @@
+source: github.com/vslavik/diff-pdf
+name: diff-pdf
+discovered: '2026-12-18'
+via:
+- research:document-media-color
+language: C++
+license: GPL-2.0
+forms:
+- cli
+integration: cli
+install: brew install diff-pdf
+activity:
+  stars: 4377
+  last_push: '2026-12-02'
+  latest_release: v0.6.0
+  archived: false
+status: triaged
+selected_for:
+- document.pdf.compare
+notes: 'document-media-color: Established visual PDF diff CLI producing a highlighted diff PDF.'
+risks: 'GPL: separate process only. Visual diff only, no text/semantic diff.'

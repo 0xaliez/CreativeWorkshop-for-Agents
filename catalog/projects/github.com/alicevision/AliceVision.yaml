@@ -1,0 +1,20 @@
+source: github.com/alicevision/AliceVision
+name: AliceVision (Meshroom)
+discovered: '2026-12-18'
+via:
+- research:3d-animation
+language: C++
+license: MPL-2.0
+forms:
+- cli
+integration: cli
+install: Meshroom release bundles
+activity:
+  stars: 3559
+  last_push: '2026-12-18'
+  latest_release: v3.3.0
+  archived: false
+status: triaged
+could_add:
+- 3d.generate.from-photos
+notes: '3d-animation: Full photogrammetry with texturing; larger bundle than COLMAP'

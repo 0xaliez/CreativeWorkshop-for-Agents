@@ -1,0 +1,30 @@
+source: github.com/isl-org/Open3D
+name: Open3D
+discovered: '2026-12-18'
+via:
+- research:3d-animation
+language: C++/Python
+license: MIT
+forms:
+- library
+integration: library
+install: pip install open3d
+activity:
+  stars: 14356
+  last_push: '2026-12-13'
+  latest_release: v0.20.0
+  archived: false
+status: triaged
+selected_for:
+- 3d.generate.from-depth
+- 3d.pointcloud.clean
+- 3d.pointcloud.downsample
+- 3d.pointcloud.estimate-normals
+- 3d.pointcloud.reconstruct-surface
+could_add:
+- 3d.mesh.sample-points
+- 3d.pointcloud.convert
+- 3d.pointcloud.register
+notes: '3d-animation: Standard permissive point cloud library: downsampling, normals, outliers, Poisson
+  reconstruction, RGB-D'
+risks: large wheel; no LAS/LAZ support

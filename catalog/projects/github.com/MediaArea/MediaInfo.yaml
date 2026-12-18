@@ -1,0 +1,22 @@
+source: github.com/MediaArea/MediaInfo
+name: MediaInfo
+discovered: '2026-12-18'
+via:
+- research:document-media-color
+language: C++
+license: BSD-2-Clause
+forms:
+- cli
+- library
+integration: cli
+install: brew install media-info
+activity:
+  stars: 2102
+  last_push: '2026-12-17'
+  latest_release: v26.12
+  archived: false
+status: triaged
+could_add:
+- media.probe.info
+notes: 'document-media-color: More detailed audio/video stream info than ExifTool; FFprobe likely covers
+  this in the video domain.'

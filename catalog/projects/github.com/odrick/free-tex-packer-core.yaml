@@ -1,0 +1,25 @@
+source: github.com/odrick/free-tex-packer-core
+name: Free Texture Packer (core + cli)
+discovered: '2026-12-18'
+via:
+- research:3d-animation
+language: JavaScript
+license: MIT
+forms:
+- library
+- cli
+integration: cli
+install: npm install -g free-tex-packer-cli (uses free-tex-packer-core)
+activity:
+  stars: 152
+  last_push: '2026-11-24'
+  latest_release: 0.5.0 (npm core); cli 0.4.1
+  archived: false
+status: triaged
+selected_for:
+- animation.sprite.pack
+could_add:
+- material.texture.atlas
+notes: '3d-animation: Open-source TexturePacker equivalent: MaxRects packing, trimming, JSON/Phaser/Pixi/Unity
+  exporters'
+risks: small project (152 stars core, 26 cli)

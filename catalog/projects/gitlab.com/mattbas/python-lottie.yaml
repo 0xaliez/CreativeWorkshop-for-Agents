@@ -1,0 +1,26 @@
+source: gitlab.com/mattbas/python-lottie
+name: python-lottie
+discovered: '2026-12-18'
+via:
+- research:3d-animation
+language: Python
+license: AGPL-3.0-or-later
+forms:
+- cli
+- library
+integration: cli
+install: pip install lottie (extras for GIF/video)
+activity:
+  stars: 135
+  last_push: '2026-04-15'
+  latest_release: v0.7.2 (2025-05-01)
+  archived: false
+status: triaged
+selected_for:
+- animation.lottie.convert
+- vector.convert.to-lottie
+could_add:
+- animation.lottie.edit
+- animation.render.video
+notes: '3d-animation: Only maintained converter between Lottie, dotLottie, TGS and SVG with a CLI (lottie_convert.py)'
+risks: 'AGPL: separate process only; hosted on GitLab (not GitHub); small maintainer team'

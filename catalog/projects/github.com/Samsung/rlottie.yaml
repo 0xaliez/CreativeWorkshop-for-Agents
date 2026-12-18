@@ -1,0 +1,20 @@
+source: github.com/Samsung/rlottie
+name: rlottie
+discovered: '2026-12-18'
+via:
+- research:3d-animation
+language: C++
+license: MIT (with bundled parts under other licences)
+forms:
+- library
+integration: library
+install: build from source / distro packages
+activity:
+  stars: 1460
+  last_push: '2026-09-30'
+  latest_release: v0.2
+  archived: false
+status: triaged
+could_add:
+- animation.render.frames
+notes: '3d-animation: Older Lottie renderer; ThorVG has better spec coverage and activity'

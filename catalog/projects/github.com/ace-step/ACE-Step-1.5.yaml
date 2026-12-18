@@ -1,0 +1,24 @@
+source: github.com/ace-step/ACE-Step-1.5
+name: ACE-Step 1.5
+discovered: '2026-12-18'
+via:
+- research:audio
+language: Python
+license: MIT
+weights_license: MIT (ACE-Music/Ace-Step1.5)
+forms:
+- library
+- service
+integration: library
+install: git clone + uv sync (pip install from repo)
+activity:
+  stars: 16209
+  last_push: '2026-12-14'
+  latest_release: v0.1.8
+  archived: false
+status: triaged
+selected_for:
+- audio.generate.music
+notes: 'audio: Best open music model with commercially usable weights (text + lyrics to song); MusicGen
+  weights are non-commercial.'
+risks: Large model; CUDA recommended, MPS/CPU supported (README).

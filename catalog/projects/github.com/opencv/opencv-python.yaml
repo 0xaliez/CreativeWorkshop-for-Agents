@@ -1,12 +1,25 @@
 source: github.com/opencv/opencv-python
-discovered: 2026-12-18
-via: [pypi:opencv-python-headless]
-language: python (C++ core)
-license: Apache-2.0
-forms: [library]
-activity: { latest_release: "5.1.0.95" }
-claims: [image.geometry.scale, image.geometry.resize, image.geometry.rotate, image.adjust.invert, image.adjust.grayscale, image.filter.blur]
+name: OpenCV (opencv-python)
+discovered: '2026-12-18'
+via:
+- research:image
+language: Python (C++ core, Apache-2.0)
+license: MIT
+forms:
+- library
+integration: library
+install: pip install opencv-python-headless
+activity:
+  stars: 5485
+  last_push: '2026-11-25'
+  latest_release: 95 (5.1.0.95 on PyPI)
+  archived: false
 status: triaged
-notes: >
-  Not integrated for these claims: every one is already covered. Revisit when we need a utility
-  nobody covers yet (computer-vision operations such as feature detection, perspective warp, inpainting).
+could_add:
+- image.analyze.sharpness
+- image.filter.denoise
+- image.geometry.perspective
+- image.geometry.straighten
+notes: 'image: Fast reference CV library; scikit-image covers the same needs with a lighter, pure-Python
+  dependency. Already triaged in the catalog.'
+risks: Large wheels; OpenCV core is Apache-2.0.

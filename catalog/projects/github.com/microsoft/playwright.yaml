@@ -1,0 +1,24 @@
+source: github.com/microsoft/playwright
+name: Playwright
+discovered: '2026-12-18'
+via:
+- research:vector-design-font
+language: TypeScript
+license: Apache-2.0
+forms:
+- library
+- cli
+integration: library
+install: npm install playwright && npx playwright install chromium (or pip install playwright)
+activity:
+  stars: 102815
+  last_push: '2026-12-18'
+  latest_release: v1.66.1
+  archived: false
+status: triaged
+selected_for:
+- design.layout.render-html
+- design.template.render
+notes: 'vector-design-font: Headless Chromium gives full HTML/CSS layout, web fonts and exact PNG/PDF
+  output.'
+risks: 'Heavy: downloads a browser (~150 MB).'

@@ -1,0 +1,23 @@
+source: github.com/contentauth/c2patool
+name: c2patool
+discovered: '2026-12-18'
+via:
+- research:document-media-color
+language: Rust
+license: Apache-2.0
+forms:
+- cli
+integration: cli
+install: cargo install c2patool / prebuilt binary
+activity:
+  stars: 185
+  last_push: '2026-12-17'
+  latest_release: v0.29.1
+  archived: false
+status: triaged
+selected_for:
+- media.provenance.sign
+- media.provenance.verify
+notes: 'document-media-color: Official Content Authenticity Initiative CLI over c2pa-rs: sign, read and
+  validate Content Credentials.'
+risks: Signing needs a real certificate for trusted output; test certs show as untrusted.

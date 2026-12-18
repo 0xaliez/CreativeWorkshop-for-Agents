@@ -1,0 +1,22 @@
+source: github.com/bigcat88/pillow_heif
+name: pillow-heif
+discovered: '2026-12-18'
+via:
+- research:image
+language: Python (C extension)
+license: BSD-3-Clause
+forms:
+- library
+- plugin
+integration: plugin
+install: pip install pillow-heif
+activity:
+  stars: 310
+  last_push: '2026-12-17'
+  latest_release: v1.9.0
+  archived: false
+status: triaged
+notes: 'image: Pillow plugin (register_heif_opener) that adds HEIC/HEIF read/write to the Pillow binding
+  of image.format.convert; not a second implementation.'
+risks: 'Source is BSD-3 but the binary wheels are GPLv2 as a whole (bundle x265 GPLv2, libheif and libde265
+  LGPLv3): load it only in a separate process. HEVC is patent-encumbered.'

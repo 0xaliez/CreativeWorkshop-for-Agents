@@ -1,0 +1,25 @@
+source: github.com/spotify/pedalboard
+name: Pedalboard
+discovered: '2026-12-18'
+via:
+- research:audio
+language: C++/Python
+license: GPL-3.0
+forms:
+- cli
+- library
+integration: cli
+install: pip install pedalboard
+activity:
+  stars: 6578
+  last_push: '2026-11-09'
+  latest_release: v0.9.26
+  archived: false
+status: triaged
+could_add:
+- audio.effects.distort
+- audio.effects.modulate
+- audio.effects.reverb
+notes: 'audio: Studio-quality effects and VST3/AU hosting; algorithmic reverb FFmpeg lacks. Process boundary
+  only.'
+risks: GPL-3.0

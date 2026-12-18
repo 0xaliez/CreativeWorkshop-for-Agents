@@ -1,0 +1,30 @@
+source: github.com/mikedh/trimesh
+name: trimesh
+discovered: '2026-12-18'
+via:
+- research:3d-animation
+language: Python
+license: MIT
+forms:
+- library
+integration: library
+install: pip install trimesh manifold3d
+activity:
+  stars: 3772
+  last_push: '2026-12-18'
+  latest_release: 5.2.5
+  archived: false
+status: triaged
+selected_for:
+- 3d.analyze.inspect
+- 3d.analyze.measure
+- 3d.mesh.boolean
+- 3d.mesh.repair
+- 3d.mesh.transform
+could_add:
+- 3d.mesh.convex-hull
+- 3d.mesh.section
+- 3d.mesh.voxelize
+notes: '3d-animation: Lightweight, permissive reference library for inspecting, measuring, transforming
+  and boolean ops on meshes'
+risks: repair is basic (no robust manifold remeshing)

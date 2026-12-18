@@ -1,0 +1,22 @@
+source: github.com/RawTherapee/RawTherapee
+name: RawTherapee
+discovered: '2026-12-18'
+via:
+- research:image
+language: C++
+license: GPL-3.0
+forms:
+- cli
+- application
+integration: cli
+install: brew install --cask rawtherapee
+activity:
+  stars: 4342
+  last_push: '2026-11-29'
+  latest_release: '5.13'
+  archived: false
+status: triaged
+could_add:
+- image.format.develop-raw
+notes: 'image: rawtherapee-cli with .pp3 profiles; same trade-off as darktable.'
+risks: GPL-3.0; large install.

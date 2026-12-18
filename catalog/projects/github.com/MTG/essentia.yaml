@@ -1,0 +1,22 @@
+source: github.com/MTG/essentia
+name: Essentia
+discovered: '2026-12-18'
+via:
+- research:audio
+language: C++/Python
+license: AGPL-3.0
+forms:
+- library
+- cli
+integration: library
+install: pip install essentia
+activity:
+  stars: 3854
+  last_push: '2026-11-18'
+  latest_release: 2.1b6.dev1438 (PyPI, 2026-05-19)
+  archived: false
+status: triaged
+selected_for:
+- audio.analyze.key
+notes: 'audio: Reference key/scale estimator; no permissive library offers comparable key detection.'
+risks: 'AGPL-3.0: run only as a separate process, flagged. Only beta builds on PyPI.'

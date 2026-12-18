@@ -1,0 +1,22 @@
+source: github.com/Doubiiu/ToonCrafter
+name: ToonCrafter
+discovered: '2026-12-18'
+via:
+- research:3d-animation
+language: Python
+license: Apache-2.0
+weights_license: unspecified on Hugging Face (Doubiiu/ToonCrafter); README says research exploration
+forms:
+- library
+integration: library
+install: git clone + pip
+activity:
+  stars: 6099
+  last_push: '2025-03-19'
+  latest_release: none
+  archived: false
+status: triaged
+could_add:
+- animation.keyframe.interpolate
+notes: '3d-animation: Cartoon in-betweening model, but weights licence unclear and inactive since 2025-03'
+risks: unclear weights licence; GPU

@@ -1,0 +1,26 @@
+source: github.com/ggml-org/whisper.cpp
+name: whisper.cpp
+discovered: '2026-12-18'
+via:
+- research:audio
+language: C++
+license: MIT
+weights_license: MIT (Whisper)
+forms:
+- cli
+- library
+- service
+integration: cli
+install: brew install whisper-cpp
+activity:
+  stars: 56224
+  last_push: '2026-12-11'
+  latest_release: v1.9.6
+  archived: false
+status: triaged
+could_add:
+- audio.transcribe.detect-language
+- audio.transcribe.speech
+- audio.transcribe.subtitles
+notes: 'audio: Fastest on Apple Silicon (Metal) with SRT/VTT output; no real diarization, so WhisperX
+  covers more.'

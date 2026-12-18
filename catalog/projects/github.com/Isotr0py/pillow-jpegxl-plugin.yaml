@@ -1,0 +1,22 @@
+source: github.com/Isotr0py/pillow-jpegxl-plugin
+name: pillow-jxl-plugin
+discovered: '2026-12-18'
+via:
+- research:image
+language: Rust
+license: GPL-3.0
+forms:
+- library
+- plugin
+integration: plugin
+install: pip install pillow-jxl-plugin
+activity:
+  stars: 69
+  last_push: '2026-10-12'
+  latest_release: v1.3.8
+  archived: false
+status: triaged
+could_add:
+- image.format.convert
+notes: 'image: Would add JXL to Pillow in-process, but GPL-3.0 and small.'
+risks: GPL-3.0 in-process plugin.

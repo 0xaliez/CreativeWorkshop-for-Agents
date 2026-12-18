@@ -1,0 +1,34 @@
+source: github.com/libvips/libvips
+name: libvips
+discovered: '2026-12-18'
+via:
+- research:3d-animation
+- research:document-media-color
+- research:image
+language: C
+license: LGPL-2.1
+forms:
+- cli
+- library
+integration: cli
+install: apt/brew install libvips; pip install pyvips
+activity:
+  stars: 11900
+  last_push: '2026-12-18'
+  latest_release: v8.19.0
+  archived: false
+status: triaged
+could_add:
+- image.adjust.local-contrast
+- image.color.convert-profile
+- image.composite.blend
+- image.geometry.smart-crop
+- image.geometry.tile-pyramid
+- material.texture.channel-pack
+- material.texture.resize
+notes: '3d-animation: Already chosen elsewhere; bandjoin/extract_band do channel packing in one command
+  | document-media-color: Already the image anchor elsewhere; icc_transform (Little CMS inside) is fast
+  and correct for profile conversion. | image: Fast, low-memory, strong overlap with Pillow; what it adds
+  beyond Pillow (deep-zoom pyramids, attention smart-crop, all PDF blend modes, gigapixel streaming) is
+  specialist today.'
+risks: 'LGPL: dynamic linking or CLI use'

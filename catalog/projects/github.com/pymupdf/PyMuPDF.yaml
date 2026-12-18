@@ -1,0 +1,28 @@
+source: github.com/pymupdf/PyMuPDF
+name: PyMuPDF
+discovered: '2026-12-18'
+via:
+- research:document-media-color
+language: Python
+license: AGPL-3.0
+forms:
+- library
+- cli
+integration: library
+install: pip install pymupdf
+activity:
+  stars: 11345
+  last_push: '2026-12-18'
+  latest_release: '2.3'
+  archived: false
+status: triaged
+selected_for:
+- document.pdf.redact
+could_add:
+- document.extract.images
+- document.extract.text
+- document.render.pages
+notes: 'document-media-color: Only mature open-source library that truly removes redacted content; no
+  permissive equivalent.'
+risks: 'AGPL-3.0 (commercial licence from Artifex): run only as a separate process, used for redaction
+  only.'

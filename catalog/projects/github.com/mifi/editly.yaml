@@ -1,0 +1,22 @@
+source: github.com/mifi/editly
+name: editly
+discovered: '2026-12-18'
+via:
+- research:video
+language: TypeScript
+license: MIT
+forms:
+- cli
+- library
+integration: cli
+install: npm install -g editly
+activity:
+  stars: 5681
+  last_push: '2025-05-12'
+  latest_release: v0.15.0-rc.1
+  archived: false
+status: triaged
+could_add:
+- video.timeline.render-edit
+notes: 'video: JSON-spec video editing is a good fit for agents, but no activity in the last ~19 months.'
+risks: Stale

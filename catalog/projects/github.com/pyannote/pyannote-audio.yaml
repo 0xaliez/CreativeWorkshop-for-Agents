@@ -1,0 +1,22 @@
+source: github.com/pyannote/pyannote-audio
+name: pyannote.audio
+discovered: '2026-12-18'
+via:
+- research:audio
+language: Python
+license: MIT
+weights_license: CC-BY-4.0 community-1 / MIT 3.1 (gated)
+forms:
+- library
+integration: library
+install: pip install pyannote.audio
+activity:
+  stars: 10919
+  last_push: '2026-12-03'
+  latest_release: 4.2.0
+  archived: false
+status: triaged
+could_add:
+- audio.transcribe.diarize
+notes: 'audio: Standalone diarization without transcription; already used by WhisperX.'
+risks: gated weights

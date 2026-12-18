@@ -1,0 +1,22 @@
+source: github.com/microsoft/markitdown
+name: MarkItDown
+discovered: '2026-12-18'
+via:
+- research:document-media-color
+language: Python
+license: MIT
+forms:
+- cli
+- library
+integration: cli
+install: pip install markitdown
+activity:
+  stars: 202562
+  last_push: '2026-12-14'
+  latest_release: v0.1.10
+  archived: false
+status: triaged
+could_add:
+- document.extract.markdown
+notes: 'document-media-color: Lightweight any-format→Markdown for LLMs; less layout/table fidelity than
+  Docling.'

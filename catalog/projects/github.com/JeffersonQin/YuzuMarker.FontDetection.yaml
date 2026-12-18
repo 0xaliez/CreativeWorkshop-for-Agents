@@ -1,0 +1,21 @@
+source: github.com/JeffersonQin/YuzuMarker.FontDetection
+name: YuzuMarker.FontDetection
+discovered: '2026-12-18'
+via:
+- research:vector-design-font
+language: Python
+license: MIT
+forms:
+- library
+integration: library
+install: clone + model weights
+activity:
+  stars: 579
+  last_push: '2025-02-22'
+  latest_release: none
+  archived: false
+status: triaged
+could_add:
+- image.analyze.font-identify
+notes: 'vector-design-font: Research-grade font recognition (CJK-focused); not production-ready.'
+risks: Inactive since 2025-02; weights license not checked.

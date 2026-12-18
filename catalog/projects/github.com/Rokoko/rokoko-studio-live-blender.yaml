@@ -1,0 +1,22 @@
+source: github.com/Rokoko/rokoko-studio-live-blender
+name: Rokoko Studio Live for Blender
+discovered: '2026-12-18'
+via:
+- research:3d-animation
+language: Python
+license: LGPL-3.0
+forms:
+- plugin
+integration: plugin
+install: Blender add-on zip
+activity:
+  stars: 542
+  last_push: '2026-11-12'
+  latest_release: n/a
+  archived: false
+status: triaged
+could_add:
+- 3d.animate.retarget
+notes: '3d-animation: Has a retargeting panel; could fill retarget via blender -b, but headless use is
+  untested'
+risks: depends on Blender; UI-oriented

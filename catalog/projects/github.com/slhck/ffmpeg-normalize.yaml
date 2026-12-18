@@ -1,0 +1,20 @@
+source: github.com/slhck/ffmpeg-normalize
+name: ffmpeg-normalize
+discovered: '2026-12-18'
+via:
+- research:audio
+language: Python
+license: MIT
+forms:
+- library
+integration: library
+install: pip install ffmpeg-normalize
+activity:
+  stars: 1553
+  last_push: '2026-12-17'
+  latest_release: v1.46.6
+  archived: false
+status: triaged
+could_add:
+- audio.master.normalize
+notes: 'audio: Convenience wrapper for two-pass loudnorm; the provider can call FFmpeg directly.'

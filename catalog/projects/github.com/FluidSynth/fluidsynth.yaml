@@ -1,0 +1,22 @@
+source: github.com/FluidSynth/fluidsynth
+name: FluidSynth
+discovered: '2026-12-18'
+via:
+- research:audio
+language: C
+license: LGPL-2.1
+forms:
+- cli
+- library
+integration: cli
+install: brew install fluid-synth / apt install fluidsynth
+activity:
+  stars: 2591
+  last_push: '2026-12-15'
+  latest_release: v2.6.4
+  archived: false
+status: triaged
+selected_for:
+- audio.synthesize.midi
+notes: 'audio: Reference SoundFont synthesizer; renders MIDI to WAV headless.'
+risks: Needs a General MIDI SoundFont; check that file's licence separately.

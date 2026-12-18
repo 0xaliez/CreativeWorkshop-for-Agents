@@ -1,0 +1,22 @@
+source: github.com/smacke/ffsubsync
+name: ffsubsync
+discovered: '2026-12-18'
+via:
+- research:video
+language: Python
+license: MIT
+forms:
+- cli
+- library
+integration: cli
+install: pip install ffsubsync
+activity:
+  stars: 7996
+  last_push: '2026-07-24'
+  latest_release: 0.5.1
+  archived: false
+status: triaged
+selected_for:
+- video.subtitle.sync
+notes: 'video: Most used automatic subtitle re-timing tool; aligns against detected speech.'
+risks: Depends on FFmpeg at runtime.

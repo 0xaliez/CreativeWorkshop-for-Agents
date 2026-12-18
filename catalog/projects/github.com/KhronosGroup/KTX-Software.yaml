@@ -1,0 +1,23 @@
+source: github.com/KhronosGroup/KTX-Software
+name: KTX-Software
+discovered: '2026-12-18'
+via:
+- research:3d-animation
+language: C++
+license: Apache-2.0
+forms:
+- cli
+- library
+integration: cli
+install: release installers/binaries from GitHub; ktx CLI
+activity:
+  stars: 1433
+  last_push: '2026-12-17'
+  latest_release: v4.4.2
+  archived: false
+status: triaged
+selected_for:
+- material.texture.compress
+notes: '3d-animation: Khronos reference KTX2/Basis Universal encoder; also required by glTF-Transform
+  for KTX2'
+risks: some bundled third-party code under other permissive licenses

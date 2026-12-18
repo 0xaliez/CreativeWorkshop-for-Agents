@@ -1,0 +1,21 @@
+source: github.com/BLAKE3-team/BLAKE3
+name: BLAKE3 (b3sum)
+discovered: '2026-12-18'
+via:
+- research:document-media-color
+language: Rust
+license: Apache-2.0 OR CC0-1.0
+forms:
+- cli
+- library
+integration: cli
+install: cargo install b3sum
+activity:
+  stars: 6582
+  last_push: '2026-12-01'
+  latest_release: 1.8.9
+  archived: false
+status: triaged
+could_add:
+- media.hash.checksum
+notes: 'document-media-color: Fastest hash, but one algorithm only; RHash covers BLAKE3 plus the rest.'

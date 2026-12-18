@@ -1,0 +1,23 @@
+source: github.com/Stirling-Tools/Stirling-PDF
+name: Stirling-PDF
+discovered: '2026-12-18'
+via:
+- research:document-media-color
+language: TypeScript
+license: MIT (core) + proprietary directories
+forms:
+- service
+integration: service
+install: docker run stirlingtools/stirling-pdf
+activity:
+  stars: 99118
+  last_push: '2026-12-18'
+  latest_release: v3.6.2
+  archived: false
+status: triaged
+could_add:
+- document.pdf.compare
+- document.pdf.redact
+notes: 'document-media-color: A web app that wraps the same tools (qpdf, OCRmyPDF, LibreOffice); we wrap
+  the tools directly.'
+risks: 'Mixed licence: some directories proprietary.'

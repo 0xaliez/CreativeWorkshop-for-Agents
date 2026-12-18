@@ -1,0 +1,23 @@
+source: github.com/Tencent-Hunyuan/HunyuanVideo-1.5
+name: HunyuanVideo 1.5
+discovered: '2026-12-18'
+via:
+- research:video
+language: Python
+license: Tencent Hunyuan Community License
+weights_license: tencent-hunyuan-community
+forms:
+- cli
+integration: cli
+install: git clone + pip
+activity:
+  stars: 4636
+  last_push: '2026-04-10'
+  latest_release: none
+  archived: false
+status: triaged
+could_add:
+- video.generate.from-image
+- video.generate.from-text
+notes: 'video: Strong model, but license excludes the EU, UK and South Korea.'
+risks: Territorial license restriction

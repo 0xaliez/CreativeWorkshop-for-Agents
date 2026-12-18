@@ -1,0 +1,23 @@
+source: github.com/iscc/iscc-sdk
+name: iscc-sdk
+discovered: '2026-12-18'
+via:
+- research:document-media-color
+language: Python
+license: Apache-2.0
+forms:
+- library
+- cli
+integration: library
+install: pip install iscc-sdk
+activity:
+  stars: 24
+  last_push: '2026-10-26'
+  latest_release: v0.9.7
+  archived: false
+status: triaged
+could_add:
+- media.hash.fingerprint
+notes: 'document-media-color: ISCC (ISO 24138) content codes across media types; perceptual fingerprints
+  are type-specific and belong to image/audio/video, so not adopted now.'
+risks: Small community (24 stars); pre-1.0 API.
