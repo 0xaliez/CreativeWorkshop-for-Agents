@@ -2,6 +2,8 @@
 
     .venv/bin/python -m unittest discover -s tests -v
 """
+import contextlib
+import io
 import os
 import random
 import shutil
@@ -85,6 +87,39 @@ class Errors(unittest.TestCase):
 
     def test_setting_out_of_range(self):
         self.assertEqual(error_code(self.compile([{"geometry.scale": {"factor": 99}}])), "setting.invalid")
+
+    def test_cli_preserves_auto_named_files_across_runs(self):
+        with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()) as out:
+            cli = self.s["interface"]
+            source = os.path.join(folder, "photo.png")
+            shutil.copyfile(FIXTURE, source)
+            first = os.path.join(folder, "photo.invert.png")
+            with open(first, "wb") as f:
+                f.write(b"previous work")
+            for n in (2, 3):
+                self.assertEqual(cli.main(["run", "image.adjust.invert", source]), 0)
+                saved = os.path.join(folder, f"photo.invert.{n}.png")
+                self.assertTrue(os.path.isfile(saved))
+                self.assertIn(saved, out.getvalue())
+            with open(first, "rb") as f:
+                self.assertEqual(f.read(), b"previous work")
+
+    def test_cli_explicit_output_still_replaces_the_named_file(self):
+        with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()):
+            dest = os.path.join(folder, "custom.png")
+            with open(dest, "wb") as f:
+                f.write(b"old")
+            cli = self.s["interface"]
+            self.assertEqual(cli.main(["run", "image.adjust.invert", FIXTURE, "-o", dest]), 0)
+            with open(dest, "rb") as f:
+                self.assertEqual(f.read(4), b"\x89PNG")
+            self.assertEqual(os.listdir(folder), ["custom.png"])
+
+    def test_cli_batch_preserves_duplicate_names(self):
+        with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()):
+            cli = self.s["interface"]
+            self.assertEqual(cli.main(["run", "image.adjust.invert", FIXTURE, FIXTURE, "-o", folder]), 0)
+            self.assertEqual(len(os.listdir(folder)), 2)
 
     def test_recipe_output_must_match_its_promise(self):
         self.assertEqual(error_code(self.compile(["analyze.properties"], output="Image")), "recipe.output-mismatch")

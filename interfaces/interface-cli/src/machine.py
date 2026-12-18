@@ -2,6 +2,7 @@
 import difflib
 import json
 import os
+import shutil
 import sys
 import time
 
@@ -17,6 +18,7 @@ HELP = """{b}cw{r} · CreativeWorkshop
 
 {d}you never need to know which tool does the work. if you're curious:{r}
   --explain        show which tool did each step, its version and license
+  -o path          a named file is replaced. Generated names are numbered on conflicts.
   {b}add{r} <tool>       prepare a tool's environment ahead of time
 
 {d}examples{r}
@@ -151,7 +153,10 @@ class CLI:
                   f"{c['d']}{_settings(step['settings']):<24}{c['r']} {timing:>6}{tool}")
 
         results = self.pipeline.run(target, files, options.get("settings"), on_step, _constraints(options))
-        written = [self._write(r, target, options.get("output"), len(results)) for r in results]
+        try:
+            written = [self._write(r, target, options.get("output"), len(results)) for r in results]
+        except OSError as exc:
+            raise _error("output.write-failed", str(exc), "choose a writable output path with -o")
         for path in written:
             print(f"{c['g']}→{c['r']} {path}")
         print(f"{c['d']}done in {time.monotonic() - started:.2f}s · {_plural(counts['steps'], 'step')} · {counts['cached']} cached{c['r']}")
@@ -193,16 +198,29 @@ class CLI:
     def _write(self, result, target, output, count):
         ref, source = result["output"], result["input"]
         stem = os.path.splitext(os.path.basename(source))[0]
-        name = os.path.splitext(os.path.basename(target))[0] if target.endswith((".yaml", ".yml")) else target.rsplit(".", 1)[-1]
-        filename = f"{stem}.{name}.{'jpg' if ref['format'] == 'jpeg' else ref['format']}"
-        if output and (count > 1 or output.endswith((os.sep, "/")) or os.path.isdir(output)):
-            os.makedirs(output, exist_ok=True)
-            dest = os.path.join(output, filename)
-        else:
-            dest = output or os.path.join(os.path.dirname(source), filename)
-        with open(ref["path"], "rb") as src, open(dest, "wb") as dst:
-            dst.write(src.read())
-        return dest
+        if output and count == 1 and not output.endswith((os.sep, "/")) and not os.path.isdir(output):
+            return shutil.copyfile(ref["path"], output)
+        folder = output or os.path.dirname(source)
+        if output:
+            os.makedirs(folder, exist_ok=True)
+        target = os.path.basename(target)
+        name = os.path.splitext(target)[0] if target.endswith((".yaml", ".yml")) else target.rsplit(".", 1)[-1]
+        ext = "jpg" if ref["format"] == "jpeg" else ref["format"]
+        dest, n = os.path.join(folder, f"{stem}.{name}.{ext}"), 1
+        while True:
+            try:
+                dst = open(dest, "xb")
+            except FileExistsError:
+                n += 1
+                dest = os.path.join(folder, f"{stem}.{name}.{n}.{ext}")
+                continue
+            try:
+                with dst, open(ref["path"], "rb") as src:
+                    shutil.copyfileobj(src, dst)
+            except OSError:
+                os.remove(dest)
+                raise
+            return dest
 
     def _parent_line(self, step, last_parent):
         if step["depth"] > 0 and step["parent"] != last_parent:
