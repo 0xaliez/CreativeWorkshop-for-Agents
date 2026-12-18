@@ -9,6 +9,7 @@ on:
       - 'docs/**'
       - 'catalog/**'
       - 'examples/**'
+      - 'site/**'
       - '.github/ISSUE_TEMPLATE/**'
       - '.github/PULL_REQUEST_TEMPLATE.md'
   push:
@@ -18,6 +19,7 @@ on:
       - 'docs/**'
       - 'catalog/**'
       - 'examples/**'
+      - 'site/**'
       - '.github/ISSUE_TEMPLATE/**'
       - '.github/PULL_REQUEST_TEMPLATE.md'
   workflow_dispatch:
