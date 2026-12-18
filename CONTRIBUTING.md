@@ -71,6 +71,29 @@ It reads every `providers/*/machine.yaml` `upstream.repo`. For a project that is
 add `upstream.owner` (a name) and `upstream.avatar` (an image URL). Validation fails until the
 credit is there.
 
+## Sign your work
+
+Every commit carries a sign-off line — the [Developer Certificate of Origin](https://developercertificate.org):
+by signing off you certify that you wrote the change, or otherwise have the right to submit it
+under the project's license.
+
+```bash
+git commit -s -m "Add vector tracing"
+```
+
+That adds `Signed-off-by: Your Name <you@example.com>` using your git identity. Forgot? Fix the last
+commit with `git commit --amend -s`, or a whole branch with `git rebase --signoff main`.
+CI checks every commit in a pull request.
+
+## How a pull request goes
+
+1. Open an issue first for anything big ("Request a utility" or "Suggest a tool"), so nobody duplicates work.
+2. Make the change in the folders the map above names — nowhere else.
+3. Run the checks below, sign off, open the pull request, and fill in the template.
+4. CI runs every check on Linux and macOS. A maintainer reviews (see [GOVERNANCE.md](GOVERNANCE.md)).
+
+Contract changes (an existing utility, a media type, the engine) start with an [RFC](docs/rfcs/).
+
 ## Rules your contribution is checked against
 
 ```bash

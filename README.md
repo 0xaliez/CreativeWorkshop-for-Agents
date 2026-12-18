@@ -60,8 +60,12 @@ steps:
 ```
 
 ## Contribute
-[CONTRIBUTING.md](CONTRIBUTING.md) — what you're adding → exactly which folders you touch.
-Wrapping a new tool step by step: [docs/guides/adding-a-provider.md](docs/guides/adding-a-provider.md).
+CreativeWorkshop grows by people contributing utilities, tools and recipes.
+
+- [CONTRIBUTING.md](CONTRIBUTING.md) — what you're adding → exactly which folders you touch; sign your commits (`git commit -s`)
+- [Adding a tool, step by step](docs/guides/adding-a-provider.md)
+- Ideas: [request a utility](../../issues/new?template=utility-request.yml) · [suggest a tool](../../issues/new?template=tool-suggestion.yml)
+- [GOVERNANCE.md](GOVERNANCE.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [SECURITY.md](SECURITY.md) — report vulnerabilities privately
 
 <!-- pioneers:start -->
 ## Pioneers
@@ -76,4 +80,6 @@ Every utility here exists because these people and projects built it first. Than
 <!-- pioneers:end -->
 
 ## License
-CreativeWorkshop is an [Imagine Art](https://www.imagine.art) project. Apache-2.0 for this repository. Each tool behind a utility keeps its own license (`cw describe <block> --explain`).
+CreativeWorkshop is an [Imagine Art](https://www.imagine.art) project, licensed under
+[Apache-2.0](LICENSE) — see also [NOTICE](NOTICE). Each tool behind a utility keeps its own
+license (`cw describe <block> --explain`) and is credited in [PIONEERS.md](PIONEERS.md).

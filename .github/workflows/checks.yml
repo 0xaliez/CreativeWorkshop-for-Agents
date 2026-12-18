@@ -1,0 +1,71 @@
+name: checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: checks (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Prepare the engine
+        run: |
+          uv venv --python 3.12 .venv
+          uv pip install --python .venv/bin/python -r assembly/requirements.txt
+
+      - name: Prepare every tool, each in its own environment
+        run: for dir in providers/*/; do bin/cw add "$(basename "$dir")"; done
+
+      - name: Validate — rules, no coupling, no tool names, one implementation, credits
+        run: .venv/bin/python tools/validate.py
+
+      - name: Architecture tests
+        run: .venv/bin/python -m unittest discover -s tests -v
+
+      - name: Conformance — every utility honours its contract
+        run: .venv/bin/python conformance/run.py
+
+      - name: Tool tests — inside each tool's own environment
+        run: |
+          for dir in providers/*/; do
+            name=$(basename "$dir")
+            if [ -f "$dir/tests/test_adapter.py" ]; then
+              echo "::group::$name"
+              ".cw/envs/$name/bin/python" -I "$dir/tests/test_adapter.py"
+              echo "::endgroup::"
+            fi
+          done
+
+  sign-off:
+    name: DCO sign-off
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Every commit is signed off
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          missing=0
+          for commit in $(git rev-list --no-merges "$BASE..$HEAD"); do
+            if ! git show -s --format=%B "$commit" | grep -q '^Signed-off-by: '; then
+              echo "::error::$(git show -s --format='%h %s' "$commit") — no Signed-off-by line. Fix with: git commit --amend -s (or git rebase --signoff $BASE)"
+              missing=1
+            fi
+          done
+          exit $missing
