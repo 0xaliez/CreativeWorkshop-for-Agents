@@ -7,9 +7,10 @@
 
 <br />
 
-# Everything creative. One toolbox. Built for AI agents.
+# Everything creative. One toolbox.
 
-**Ask for what you want: crop it, trace it, master it, render it. CreativeWorkshop runs the best open-source tool for the job.**<br />
+**Built for people and AI agents. Ask for what you want: crop it, trace it, master it, render it.**<br />
+**CreativeWorkshop runs the best open-source tool for the job.**<br />
 **Snap utilities into recipes, nest recipes into bigger ones, and build anything from one small step to a full production.**
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-6A3FE0.svg?style=flat-square)](LICENSE)
