@@ -109,6 +109,53 @@ class FFmpegAdapterTests(unittest.TestCase):
         self.assertLess(pixels[0], 10)
         self.assertGreater(pixels[-1], 245)
 
+    def test_short_clip_still_produces_a_preview_frame(self):
+        res = self.invoke("video.frames.extract@1", "video", self.video, {"fps": 0.1})
+        self.assertEqual(res["result"]["outputs"]["archive"]["props"]["count"], 1)
+
+    def test_image_overlay_keeps_all_video_frames(self):
+        thumb = self.invoke("video.frames.thumbnail@1", "video", self.video, {"time": 0.5, "width": 80})
+        still = thumb["result"]["outputs"]["image"]["path"]
+        res = self.invoke("video.composite.overlay@1", "video", self.video, {"overlay_path": still})
+        video = res["result"]["outputs"]["video"]["path"]
+        pixels = subprocess.check_output([FFMPEG, "-v", "error", "-i", video, "-an", "-f", "rawvideo",
+                                          "-pix_fmt", "gray", "-"])
+        self.assertEqual(len(pixels), 160 * 120 * 30)
+
+    def test_concat_preserves_sound_after_a_silent_clip(self):
+        muted = self.invoke("video.audio.mute@1", "video", self.video)["result"]["outputs"]["video"]["path"]
+        res = self.invoke("video.timeline.concat@1", "video", muted, {"extra_videos": self.video})
+        video = res["result"]["outputs"]["video"]["path"]
+        samples = subprocess.check_output([FFMPEG, "-v", "error", "-i", video, "-vn", "-f", "u8",
+                                           "-ar", "8000", "-ac", "1", "-"])
+        self.assertEqual(max(samples[:8000]), 128)
+        self.assertGreater(max(samples[20000:]), 130)
+
+    def test_crossfade_cannot_exceed_a_clip(self):
+        bad = self.invoke("audio.edit.concat@1", "audio", self.audio, {"crossfade": 3})
+        self.assertIn("crossfade", bad["error"]["message"])
+        good = self.invoke("audio.edit.concat@1", "audio", self.audio, {"crossfade": 0.5})
+        self.assertAlmostEqual(good["result"]["outputs"]["audio"]["props"]["duration"], 3.5, delta=0.02)
+
+    def test_titles_and_late_subtitle_cues_render_literal_text(self):
+        blank = os.path.join(self.tmp, "black.mp4")
+        subprocess.run([FFMPEG, "-f", "lavfi", "-i", "color=black:s=160x120:d=2", blank],
+                       check=True, capture_output=True)
+        text = "It's: 100%"
+        subtitles = os.path.join(self.tmp, "late.srt")
+        with open(subtitles, "w", encoding="utf-8") as f:
+            for i in range(80):
+                f.write(f"{i+1}\n00:00:00,000 --> 00:00:00,050\nEarly\n\n")
+            f.write(f"81\n00:00:01,000 --> 00:00:01,950\n{text}\n")
+        for cap, settings in (("video.composite.text-overlay@1", {"text": text}),
+                              ("video.subtitle.burn-in@1", {"subtitles_path": subtitles})):
+            with self.subTest(cap=cap):
+                res = self.invoke(cap, "video", blank, settings)
+                video = res["result"]["outputs"]["video"]["path"]
+                pixels = subprocess.check_output([FFMPEG, "-v", "error", "-ss", "1.5", "-i", video,
+                                                  "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "gray", "-"])
+                self.assertGreater(max(pixels), 200)
+
     def test_audio_analysis_and_processing(self):
         loud = self.invoke("audio.analyze.loudness@1", "audio", self.audio)
         self.assertIn("integrated_lufs", loud["result"]["outputs"]["loudness"]["props"])
