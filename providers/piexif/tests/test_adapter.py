@@ -5,6 +5,7 @@ import tempfile
 import unittest
 import wave
 
+from mutagen.wave import RiffFile
 from PIL import Image, PngImagePlugin
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
@@ -53,11 +54,20 @@ class TestPiexifAdapter(unittest.TestCase):
         src = os.path.join(self.tmp.name, "clip.wav")
         with wave.open(src, "wb") as f:
             f.setparams((1, 2, 8000, 0, "NONE", ""))
-            f.writeframes(bytes(1600))
+            f.writeframes(bytes(range(256)))
+        with open(src, "r+b") as f:
+            riff = RiffFile(f)
+            riff.insert_chunk("LIST", b"adtl")
+            f.seek(0)
+            original = f.read()
+            riff.insert_chunk("LIST", b"INFO").insert_chunk("IART", b"Alice\0")
+            riff.insert_chunk("LIST", b"INFO").insert_chunk("INAM", b"Private\0")
         tagged, _, _ = adapter._write_metadata(src, self.tmp.name, {"title": "Music", "description": "Test"})
         self.assertCountEqual(adapter._read_metadata(tagged)["tags"].values(), ["Music", "Test"])
         stripped, _, _ = adapter._strip_metadata(tagged, self.tmp.name, True, True)
         self.assertEqual(adapter._read_metadata(stripped)["tags"], {})
+        with open(stripped, "rb") as f:
+            self.assertEqual(f.read(), original)
 
     def test_write_read_strip(self):
         out_dir = os.path.join(self.tmp.name, "out")

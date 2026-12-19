@@ -9,6 +9,7 @@ import mutagen
 import piexif
 from mutagen.easyid3 import EasyID3
 from mutagen.id3 import COMM, TCOP, TIT2, TPE1
+from mutagen.wave import RiffFile
 from PIL import ExifTags, Image, ImageOps, PngImagePlugin
 
 EasyID3.RegisterTXXXKey("description", "Description")
@@ -133,6 +134,11 @@ def _strip_metadata(src, out_dir, keep_icc, keep_orientation):
         if audio is None:
             raise ValueError("unrecognized audio file")
         audio.delete()
+        if ext == "wav":
+            with open(out, "r+b") as f:
+                for chunk in reversed(RiffFile(f).root.subchunks()):
+                    if chunk.id == "LIST" and chunk.name == "INFO":
+                        chunk.delete()
         return out, ext, {"bytes": os.path.getsize(out)}
 
     raise ValueError(f"cannot strip metadata from .{ext} files")
