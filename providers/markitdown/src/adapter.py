@@ -95,8 +95,7 @@ def invoke(params):
 
     if cap == "document.convert.office-format@1":
         to = str(s.get("to", "csv")).lower()
-        sheet = str(s.get("sheet", "")).strip()
-        sheet_name, rows = _load_tabular(src, sheet)
+        sheet_name, rows = _load_tabular(src, s.get("sheet", ""))
 
         if to == "csv":
             out = os.path.join(out_dir, "converted.csv")
@@ -119,7 +118,10 @@ def invoke(params):
                 rows = [[line] for line in text.splitlines() if line.strip()]
             for i, row in enumerate(rows, 1):
                 for j, value in enumerate(row, 1):
-                    cell = ws.cell(i, j, value)
+                    cell = ws.cell(i, j)
+                    if isinstance(value, str) and len(value) > 32767:
+                        raise ValueError(f"Cell {cell.coordinate} exceeds the XLSX limit of 32767 characters")
+                    cell.value = value
                     if isinstance(value, str):
                         cell.data_type = "s"
             wb.save(out)

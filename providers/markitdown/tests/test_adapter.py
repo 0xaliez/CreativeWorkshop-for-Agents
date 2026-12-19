@@ -22,6 +22,7 @@ class TestMarkitdownAdapter(unittest.TestCase):
         ws.append(["Banner", 25])
         ws.append(["Icon", 5])
         wb.create_sheet("Other").append(["Private"])
+        wb.create_sheet("Other ").append(["Public"])
         wb.save(self.xlsx)
 
         self.html = os.path.join(self.tmp.name, "page.html")
@@ -40,7 +41,8 @@ class TestMarkitdownAdapter(unittest.TestCase):
         })["outputs"]["document"]["path"]
 
     def test_exports_only_the_selected_sheet(self):
-        for sheet, included, excluded in [("", "Banner", "Private"), ("Other", "Private", "Banner")]:
+        for sheet, included, excluded in [("", "Banner", "Private"), ("Other", "Private", "Banner"),
+                                          ("Other ", "Public", "Private")]:
             with open(self.convert(self.xlsx, "md", sheet), encoding="utf-8") as f:
                 text = f.read()
             self.assertIn(included, text)
@@ -61,6 +63,18 @@ class TestMarkitdownAdapter(unittest.TestCase):
             f.write("a,b\n1,2,3\n")
         with self.assertRaisesRegex(ValueError, "column"):
             self.convert(path, "json")
+
+    def test_xlsx_rejects_oversized_cells_without_truncating_literals(self):
+        path = os.path.join(self.tmp.name, "long.csv")
+        literal = "=" + "x" * 32766
+        with open(path, "w", encoding="utf-8") as f:
+            f.write("id,text\n1," + literal + "x")
+        with self.assertRaisesRegex(ValueError, "B2"):
+            self.convert(path, "xlsx")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write("id,text\n1," + literal)
+        _, rows = adapter._load_tabular(self.convert(path, "xlsx"))
+        self.assertEqual(rows[1][1], literal)
 
     def test_extract_markdown_and_office_conversions(self):
         out_dir = os.path.join(self.tmp.name, "out")
