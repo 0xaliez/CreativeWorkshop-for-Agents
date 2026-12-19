@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import wave
 
 import imageio_ffmpeg
 
@@ -136,6 +137,27 @@ class FFmpegAdapterTests(unittest.TestCase):
         self.assertIn("crossfade", bad["error"]["message"])
         good = self.invoke("audio.edit.concat@1", "audio", self.audio, {"crossfade": 0.5})
         self.assertAlmostEqual(good["result"]["outputs"]["audio"]["props"]["duration"], 3.5, delta=0.02)
+
+    def test_crossfade_uses_decoded_samples(self):
+        clip = os.path.join(self.tmp, "short.wav")
+        with wave.open(clip, "wb") as f:
+            f.setparams((1, 2, 48000, 0, "NONE", ""))
+            f.writeframes(bytes(5952 * 2))
+        for seconds, overlap in ((0.122, 5856), (0.124, 5952), (0.0001, 5)):
+            with self.subTest(seconds=seconds):
+                result = self.invoke("audio.edit.concat@1", "audio", clip, {"crossfade": seconds})
+                self.assertIn("result", result)
+                with wave.open(result["result"]["outputs"]["audio"]["path"]) as f:
+                    self.assertEqual(f.getnframes(), 2 * 5952 - overlap)
+
+    def test_crossfade_rejects_a_shorter_second_clip(self):
+        clip = os.path.join(self.tmp, "second.wav")
+        with wave.open(clip, "wb") as f:
+            f.setparams((1, 2, 48000, 0, "NONE", ""))
+            f.writeframes(bytes(6192 * 2))
+        bad = self.invoke("audio.edit.concat@1", "audio", self.audio, {"crossfade": 0.13, "extra_audio": clip})
+        self.assertIn("error", bad)
+        self.assertIn("crossfade", bad["error"]["message"])
 
     def test_titles_and_late_subtitle_cues_render_literal_text(self):
         blank = os.path.join(self.tmp, "black.mp4")

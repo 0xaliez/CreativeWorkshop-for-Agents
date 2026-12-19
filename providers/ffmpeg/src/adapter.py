@@ -990,14 +990,19 @@ def audio_edit_concat(inp, s, out_dir):
     for c in clips:
         args += ["-i", c]
     if xfade > 0.0 and len(clips) >= 2:
-        if any(_probe(c)["duration"] < xfade for c in clips):
-            raise ValueError("crossfade must not exceed the duration of any clip")
+        rate = _probe(inp)["sample_rate"]
+        samples = max(1, round(xfade * rate))
+        last_sample = f"aresample={rate},atrim=start_sample={samples - 1}:end_sample={samples}"
+        for path in dict.fromkeys(clips):
+            if not subprocess.check_output([FFMPEG, "-v", "error", "-nostdin", "-i", path, "-map", "0:a:0",
+                                            "-af", last_sample, "-f", "u8", "-"], stderr=subprocess.PIPE):
+                raise ValueError("crossfade must not exceed the duration of any clip")
         filters = []
         cur = "[0:a]"
         for idx in range(1, len(clips)):
             nxt = f"[{idx}:a]"
             lbl = "[aout]" if idx == len(clips) - 1 else f"[m{idx}]"
-            filters.append(f"{cur}{nxt}acrossfade=d={xfade:.3f}:c1=tri:c2=tri{lbl}")
+            filters.append(f"{cur}{nxt}acrossfade=ns={samples}:c1=tri:c2=tri{lbl}")
             cur = lbl
         fc = ";".join(filters)
     else:
