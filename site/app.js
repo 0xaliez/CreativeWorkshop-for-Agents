@@ -22,7 +22,7 @@
     Text: "text.txt", Data: "data.json", Palette: "colors.palette",
   };
   const MODES = { first: "Mac / Linux", windows: "Windows", ai: "Give to AI", local: "Local repo" };
-  const STATUS = { working: "Works now", mapped: "Planned", gap: "Needs a tool" };
+  const STATUS = { working: "Works now", mapped: "Coming", gap: "No tool yet" };
   const $ = id => document.getElementById(id);
   const input = $("q"), results = $("results"), wrap = $("results-wrap");
   const windows = /^win/i.test(navigator.userAgentData?.platform || navigator.platform);
@@ -47,7 +47,7 @@
         code: 'Use CreativeWorkshop (' + REPO + ') to run ' + id + ' on my file. Check the settings with cw describe ' +
           id + ' and show me the plan before running it. Save the result as a new file.' +
           (password ? ' Stop before entering credentials. The default passwords are public.' : ''),
-        note: 'Paste this into your coding agent. <a href="' + REPO + '/blob/main/interfaces/interface-mcp/README.md">MCP setup</a>',
+        note: 'Paste this into Claude, Cursor, ChatGPT, or any AI assistant. <a href="' + REPO + '/blob/main/interfaces/interface-mcp/README.md">MCP setup</a>',
       };
     }
     if (mode === "local") return { code: (windows ? "bin\\cw.cmd " : "bin/cw ") + command, note };
@@ -198,7 +198,7 @@
       if (domObj) parts.push(domObj.domainLabel);
     }
     if (state.status === "working") parts.push("Works now");
-    if (state.status === "coming") parts.push("Roadmap");
+    if (state.status === "coming") parts.push("Coming");
 
     const scope = parts.length ? " in " + parts.join(" · ") : "";
     $("count").textContent = shown.length
@@ -342,6 +342,6 @@
     .then(response => response.json())
     .then(setup)
     .catch(() => {
-      $("stats").innerHTML = 'Search couldn’t load. <a href="./">Retry</a> or <a href="reference.html">browse the CLI reference</a>.';
+      $("stats").innerHTML = 'Search could not load. <a href="./">Retry</a> or <a href="reference.html">browse all tools</a>.';
     });
 })();

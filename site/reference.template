@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CreativeWorkshop CLI reference | Utilities and settings</title>
-  <meta name="description" content="Look up CreativeWorkshop commands, file types, flags and defaults for image, audio, video, PDF, font, vector and 3D workflows.">
+  <title>CreativeWorkshop · All tools and settings</title>
+  <meta name="description" content="Browse CreativeWorkshop tools, file types, settings and defaults for image, audio, video, PDF, font, vector and 3D work.">
   <link rel="canonical" href="https://imagine-art.github.io/CreativeWorkshop-for-Agents/reference.html">
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,7 +18,7 @@
     <a href="./">Search tools</a>
   </header>
   <main class="reference" id="reference">
-    <h1>CLI reference</h1>
+    <h1>All tools and settings</h1>
     <p>After <a href="https://github.com/imagine-art/CreativeWorkshop-for-Agents#quickstart">setup</a>, run
       <code>bin/cw run image.geometry.resize photo.png --width 640</code>.
       On Windows, use <code>bin\cw.cmd</code>. Select a utility below for its run command or use
