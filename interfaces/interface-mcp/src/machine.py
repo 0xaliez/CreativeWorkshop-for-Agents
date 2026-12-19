@@ -121,9 +121,11 @@ class MCP:
                 return None            # a response to us; we never send requests
             return _rpc_error(message.get("id") if isinstance(message, dict) else None, -32600,
                               "Invalid Request: expected a JSON-RPC 2.0 object with a method")
-        method, params, ident = message["method"], message.get("params") or {}, message.get("id")
+        method, params, ident = message["method"], message.get("params", {}), message.get("id")
         notification = "id" not in message
         try:
+            if not isinstance(params, dict):
+                raise _BadParams("params must be an object")
             if method == "initialize":
                 result = self._initialize(params)
             elif method == "ping":
@@ -150,8 +152,8 @@ class MCP:
                 "instructions": INSTRUCTIONS}
 
     def _call(self, params):
-        name, args = params.get("name"), params.get("arguments") or {}
-        if name not in self.handlers:
+        name, args = params.get("name"), params.get("arguments", {})
+        if not isinstance(name, str) or name not in self.handlers:
             raise _BadParams(f"Unknown tool: {name!r}. Available: {', '.join(self.handlers)}")
         if not isinstance(args, dict):
             raise _BadParams("arguments must be an object")
@@ -201,7 +203,7 @@ class MCP:
     def plan(self, target, files, settings=None, explain=False):
         target, files = self._target(target), self._files(files)
         plan = self.pipeline.plan(target, files, settings or None, {})
-        plan["steps"] = [_step(s, explain) for s in plan["steps"]]
+        plan["steps"] = [_step(s, explain, self.registry) for s in plan["steps"]]
         plan["will_run"] = sum(not s["cached"] for s in plan["steps"])
         return plan
 
@@ -217,7 +219,7 @@ class MCP:
             except OSError as exc:
                 raise ToolError("output.write-failed", str(exc), "choose a writable directory inside the workspace")
             item = {"input": result["input"], "output": path, "format": ref["format"],
-                    "steps": [_step(s, explain) for s in result["steps"]]}
+                    "steps": [_step(s, explain, self.registry) for s in result["steps"]]}
             if ref["format"] == "json" and os.path.getsize(ref["path"]) <= MAX_INLINE_BYTES:
                 with open(ref["path"], encoding="utf-8") as f:
                     item["data"] = json.load(f)
@@ -297,11 +299,14 @@ class _BadParams(Exception):
     pass
 
 
-def _step(step, explain):
+def _step(step, explain, registry):
     keep = ("index", "block_id", "version", "settings", "depth", "parent", "cached", "seconds")
     item = {k: step[k] for k in keep if k in step}
     if explain:
-        item["tool"] = {"name": step.get("provider"), "version": step.get("upstream_version")}
+        impls = registry.block(step["block_id"])["implementations"]
+        impl = next((i for i in impls if i.get("machine") == step.get("provider")), {})
+        item["tool"] = {"name": step.get("provider"), "version": step.get("upstream_version"),
+                        "license": impl.get("manifest", {}).get("upstream", {}).get("license")}
     return item
 
 

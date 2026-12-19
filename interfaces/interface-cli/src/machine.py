@@ -46,7 +46,7 @@ class CLI:
             return self._fail({"code": "cli.unknown-verb", "message": f"unknown command {verb!r}",
                                "fix": "use one of: search, describe, plan, run, inspect, add"})
         try:
-            return handler(*_parse(args)) or 0
+            return handler(*_parse(args, self.registry)) or 0
         except Exception as exc:
             if hasattr(exc, "error"):
                 return self._fail(exc.error)
@@ -244,21 +244,30 @@ class CLI:
         return 1
 
 
-def _parse(args):
+def _parse(args, registry):
     words, options, settings, i = [], {}, {}, 0
     while i < len(args):
         arg = args[i]
         if arg == "--explain":
             options["explain"], i = True, i + 1
+        elif (arg == "-o" or arg.startswith("--")) and i + 1 == len(args):
+            raise _error("cli.usage", f"{arg} needs a value", f"add a value after {arg}")
         elif arg in ("-o", "--output"):
             options["output"], i = args[i + 1], i + 2
         elif arg in ("--in", "--out"):
             options[arg[2:]], i = args[i + 1], i + 2
         elif arg.startswith("--"):
-            settings[arg[2:].replace("-", "_")], i = yaml.safe_load(args[i + 1]), i + 2
+            settings[arg[2:].replace("-", "_")], i = args[i + 1], i + 2
         else:
             words.append(arg)
             i += 1
+    block = registry.block(words[0]) if words and settings else None
+    for name, value in settings.items():
+        if block and block["settings"].get(name, {}).get("type") != "string":
+            try:
+                settings[name] = yaml.safe_load(value)
+            except yaml.YAMLError:
+                raise _error("setting.invalid", f"invalid value for {name}", "check the setting with cw describe")
     options["settings"] = settings
     return words, options
 
