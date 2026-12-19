@@ -53,7 +53,8 @@ Claude Code:
 
 - **Workspace.** Relative paths start in `CW_WORKSPACE` (default: the folder the server was
   started in). Results are written to `output_dir` (default `cw-out`), and a path that leaves the
-  workspace is refused with `output.outside-workspace`.
+  workspace is refused with `output.outside-workspace`. Existing files are preserved by
+  numbering new outputs when names collide. Inputs and recipe files can be read outside the workspace.
 - **Clean protocol.** Only protocol messages go to stdout. Everything else goes to stderr.
 - **Same sandbox as `cw`.** Every tool still runs in its own environment, pinned, with the network off.
 - **Tools stay invisible.** Results name utilities, not tools. Pass `explain: true` to also see

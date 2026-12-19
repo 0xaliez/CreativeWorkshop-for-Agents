@@ -42,6 +42,8 @@ class Protocol(unittest.TestCase):
         self.assertEqual([t["name"] for t in tools], ["search", "describe", "plan", "run", "inspect"])
         for tool in tools:
             self.assertEqual(tool["inputSchema"]["type"], "object")
+        run = next(tool for tool in tools if tool["name"] == "run")
+        self.assertFalse(run["annotations"]["idempotentHint"])
 
     def test_bad_json_and_unknown_method(self):
         self.assertEqual(self.mcp.handle_line("{nope")["error"]["code"], -32700)
@@ -123,6 +125,18 @@ class Tools(unittest.TestCase):
         data, error = self.call("run", target="image.adjust.invert", files=["photo.png"], output_dir="../elsewhere")
         self.assertTrue(error)
         self.assertEqual(data["code"], "output.outside-workspace")
+        data, error = self.call("run", target="image.adjust.invert", files=["photo.png"], output_dir="photo.png")
+        self.assertEqual((error, data["code"]), (True, "output.write-failed"))
+
+    def test_run_preserves_existing_files(self):
+        dest = os.path.join(self.work, "photo.invert.png")
+        with open(dest, "wb") as f:
+            f.write(b"original")
+        data, error = self.call("run", target="image.adjust.invert", files=["photo.png"], output_dir=".")
+        self.assertFalse(error, data)
+        with open(dest, "rb") as f:
+            self.assertEqual(f.read(), b"original")
+        self.assertTrue(os.path.isfile(data["results"][0]["output"]))
 
     def test_pipeline_errors_pass_through_as_error_1(self):
         data, error = self.call("run", target="image.filter.blur", files=["photo.png"], settings={"radius": 9999})
