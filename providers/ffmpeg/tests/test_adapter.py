@@ -74,18 +74,18 @@ class FFmpegAdapterTests(unittest.TestCase):
         self.assertIn("video.analyze.detect-scenes@1", res["bindings"])
 
     def test_scene_cuts_stay_relative_to_first_frame_across_resolution_changes(self):
-        clip = os.path.join(self.tmp, "four cuts.mp4")
-        for width in (64, 128):
+        clip = os.path.join(self.tmp, "changing resolution.mp4")
+        for width, background, flash in ((64, "black", "white"), (128, "black", "white"), (96, "white", "black")):
             subprocess.run([
                 FFMPEG, "-f", "lavfi", "-i",
-                f"color=black:s={width}x48:r=10:d=2,drawbox=color=white:t=fill:enable='between(n,5,14)'",
+                f"color={background}:s={width}x48:r=10:d=2,drawbox=color={flash}:t=fill:enable='between(n,5,14)'",
                 "-c:v", "libx264", "-bf", "0", "-muxdelay", "0", f"{width}.ts",
             ], cwd=self.tmp, check=True, capture_output=True)
         subprocess.run([
-            FFMPEG, "-f", "lavfi", "-i", "anullsrc=d=6", "-itsoffset", "2",
-            "-i", "concat:64.ts|128.ts", "-c:v", "copy", "-c:a", "aac", clip,
+            FFMPEG, "-f", "lavfi", "-i", "anullsrc=d=8", "-itsoffset", "2",
+            "-i", "concat:64.ts|128.ts|96.ts", "-c:v", "copy", "-c:a", "aac", clip,
         ], cwd=self.tmp, check=True, capture_output=True)
-        for settings, times in (({}, [0.5, 1.5, 2.5, 3.5]), ({"threshold": 100}, [])):
+        for settings, times in (({}, [0.5, 1.5, 2.5, 3.5, 4.0, 4.5, 5.5]), ({"threshold": 100}, [])):
             with self.subTest(settings=settings):
                 res = self.invoke("video.analyze.detect-scenes@1", "video", clip, settings)
                 self.assertIn("result", res)

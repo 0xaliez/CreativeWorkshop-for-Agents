@@ -407,11 +407,11 @@ def audio_synthesize_tone(spec_path, s, out_dir):
 
 def video_analyze_detect_scenes(inp, s, out_dir):
     threshold = float(s.get("threshold", 10))
-    filters = (f"settb=AVTB,scdet=threshold={threshold},"
+    filters = (f"scale=320:180,format=yuv420p,settb=AVTB,scdet=threshold={threshold},"
                "metadata=add:key=lavfi.scd.time:value=start:enable='not(n)',"
                r"metadata=print:key=lavfi.scd.time:file='pipe\:2'")
     stderr = _run(["-loglevel", "error", "-xerror", "-abort_on", "empty_output",
-                   "-i", inp, "-map", "0:V:0", "-vf", filters, "-f", "null", "-"])
+                   "-reinit_filter", "0", "-i", inp, "-map", "0:V:0", "-vf", filters, "-f", "null", "-"])
     frames = re.findall(r"pts:(-?\d+).*\nlavfi\.scd\.time=(\S+)", stderr)
     if not frames or frames[0][1] != "start":
         raise RuntimeError("Missing timestamp for the first video frame")
