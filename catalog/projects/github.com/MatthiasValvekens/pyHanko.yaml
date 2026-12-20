@@ -8,14 +8,14 @@ license: MIT
 forms:
 - cli
 - library
-integration: cli
+integration: library
 install: pip install pyhanko
 activity:
   stars: 825
   last_push: '2026-12-16'
   latest_release: 0.38.2 (PyPI)
   archived: false
-status: triaged
+status: integrated
 selected_for:
 - document.sign.apply
 - document.sign.verify
