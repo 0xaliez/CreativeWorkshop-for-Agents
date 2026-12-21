@@ -7,63 +7,79 @@
 
 <br />
 
-# Everything creative. One toolbox.
+# CreativeWorkshop: Everything Creative. One AI Toolbox.
 
-**One creative toolbox for designers and AI assistants. Hand it to Claude (or any AI agent) and equip it with 214 of the most powerful open-source creative tools from around the world.**<br />
-**Whether you need 3D mesh optimization, background removal, video reframing, or a quick image crop, your AI reaches for the right tool every time.**<br />
-**Turn one-off edits into repeatable workflows, from a quick touch-up to a complete brand kit or video deliverable.**
+**214 offline creative tools and 27 ready-to-run workflows built for designers, developers, Claude, Cursor, Codex, and MCP AI agents.**<br />
+**Hand one toolbox to your AI and arm it with the world's best open-source creative engines: AI background removal, 3D mesh optimization, video editing, audio mastering, PDF OCR and digital signing, vector tracing, fonts, and color grading.**<br />
+**100% free, local, and private. Zero cloud uploads. Zero subscriptions. Zero bloated installs.**
 
 [![Checks](https://github.com/imagine-art/CreativeWorkshop-for-Agents/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/imagine-art/CreativeWorkshop-for-Agents/actions/workflows/checks.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-6A3FE0.svg?style=flat-square)](LICENSE)
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB.svg?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
-[![Utilities](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fimagine-art.github.io%2FCreativeWorkshop-for-Agents%2Fdata%2Fstats.json&query=%24.badge&label=Utilities&color=8B6BFF&style=flat-square)](https://imagine-art.github.io/CreativeWorkshop-for-Agents/)
+[![MCP Ready](https://img.shields.io/badge/MCP-Claude%20%7C%20Cursor%20%7C%20Codex-10B981.svg?style=flat-square)](#connect-to-claude-cursor-and-mcp-agents)
+[![Utilities](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fimagine-art.github.io%2FCreativeWorkshop-for-Agents%2Fdata%2Fstats.json&query=%24.badge&label=Tools&color=8B6BFF&style=flat-square)](https://imagine-art.github.io/CreativeWorkshop-for-Agents/)
 
 <h3><a href="https://imagine-art.github.io/CreativeWorkshop-for-Agents/">Browse all 214 creative tools →</a></h3>
 
-[Quickstart](#quickstart) • [What it can do](#what-it-can-do) • [How it works](#how-it-works) • [Reusable workflows](#reusable-workflows) • [Connect to Claude & MCP](#connect-to-claude-and-other-ai-assistants) • [Contribute](#contribute) • [Pioneers](#pioneers)
+[Quickstart](#quickstart) • [All 214 Tools](#complete-creative-capabilities-214-working-tools) • [27 Workflows](#27-ready-to-use-workflows) • [MCP & Claude Setup](#connect-to-claude-cursor-and-mcp-agents) • [FAQ](#faq) • [Contribute](#contribute) • [Pioneers](#pioneers)
 
 <br />
 
-<img src="docs/assets/hero.png" alt="Examples created with CreativeWorkshop: a photo turned into a negative glow, a retro avatar, and a clean vector logo" width="100%" />
+<img src="docs/assets/hero.png" alt="CreativeWorkshop output examples: photo to negative glow, retro avatar, and clean SVG vector logo" width="100%" />
 
 <br />
 <br />
 
-<a href="https://imagine-art.github.io/CreativeWorkshop-for-Agents/"><img src="https://imagine-art.github.io/CreativeWorkshop-for-Agents/assets/stats.svg" alt="How many creative tools CreativeWorkshop maps, how many work today, across how many creative domains and open-source projects" width="100%" /></a>
+<a href="https://imagine-art.github.io/CreativeWorkshop-for-Agents/"><img src="https://imagine-art.github.io/CreativeWorkshop-for-Agents/assets/stats.svg" alt="CreativeWorkshop live stats across 9 creative domains and 35 open-source projects" width="100%" /></a>
 
 </div>
 
 ---
 
-## Why CreativeWorkshop exists
+## Replace 20 Creative Apps With One AI-Ready Toolbox
 
-Every creative tool you could want already exists in open source, scattered across hundreds of
-separate apps, command-line tools, and repositories. CreativeWorkshop brings the best of them into
-one clean toolbox you can hand straight to Claude, Cursor, Codex, or use yourself.
+Every world-class creative tool already exists in open source, scattered across dozens of separate apps and repositories. CreativeWorkshop unifies the single best open-source engine for every creative job behind one simple interface you can hand straight to **Claude, Cursor, Codex, or any MCP agent**.
 
-| What you get | What it means in practice |
+| What you need | What CreativeWorkshop delivers |
 | :--- | :--- |
-| **Just describe the result** | Ask for *"remove the background"*, *"trace this photo into an SVG logo"*, or *"crop this clip to 9:16"*. You never have to hunt for apps, plugins, or obscure flags. |
-| **One best tool per job** | No cluttered menus and no duplicate plugins. Every creative task is powered by the single best open-source project built for it. |
-| **Repeatable multi-step workflows** | Resize, color-grade, add a watermark, and export an entire folder the exact same way every time. |
-| **Private, offline, and safe** | Everything runs locally on your machine. Each tool lives in its own clean space so nothing conflicts or breaks your setup. |
-| **Zero giant downloads** | Tools install automatically on first use, pulling only what is needed for the exact task you ask for. |
-| **Original creators credited first** | Every open-source project we build on is thanked automatically on the [Pioneers](#pioneers) wall. |
+| **Zero software hunting** | Ask in plain English: *"remove the background"*, *"reframe this clip to 9:16"*, *"repair this 3D STL mesh"*, or *"sign and compress this PDF"*. |
+| **Extreme power, zero bloat** | 214 battle-tested tools across 9 domains, powered by 35 elite open-source projects. Only the exact tool you invoke is installed on first use. |
+| **100% offline and private** | Every image, video, audio track, 3D file, and PDF stays on your machine. No cloud uploads, no paywalls, no watermarks, no usage limits. |
+| **Built for AI agents and humans** | Works natively with Claude Desktop, Claude Code, Cursor, Codex, any Model Context Protocol (MCP) client, or directly from the command line. |
+| **Repeatable studio workflows** | Chain multi-step edits once and run them identically on one asset or an entire folder of 1,000 files. |
+| **Safe and cross-platform** | Isolated per-tool sandboxes pinned to exact versions across macOS, Linux, and Windows. |
 
 ---
 
 ## Quickstart
 
-### Fastest way (for designers using Claude, Cursor, or any AI assistant)
+### 1. For Designers (10-Second Start with Claude or Any AI)
 
-1. Share this repository link with **Claude** (or your preferred AI assistant) and describe what you want done to your image, video, audio, font, PDF, or 3D file.
-2. Or open the **[online tool catalog](https://imagine-art.github.io/CreativeWorkshop-for-Agents/)**, type what you need in plain words (like *"remove background"* or *"compress PDF"*), and click **Give to AI**.
+1. Paste this repository link into **Claude** (or Cursor, Codex, etc.) and describe what you want done to your file.
+2. Or search the **[online tool catalog](https://imagine-art.github.io/CreativeWorkshop-for-Agents/)** in plain words (for example: *"remove background"*, *"photo to SVG"*, *"burn subtitles"*) and click **Give to AI**.
 
-### Run it yourself from the terminal (macOS, Linux, or Windows)
+### 2. Connect Permanently via MCP (Claude Desktop, Claude Code, Cursor, Windsurf)
 
-You only need Git and [uv](https://github.com/astral-sh/uv).
+Add `bin/cw-mcp` (`bin\cw-mcp.cmd` on Windows) to your MCP config so your AI assistant permanently has all 214 creative tools inside your chosen workspace:
 
-macOS / Linux:
+```json
+{
+  "mcpServers": {
+    "creative-workshop": {
+      "command": "/path/to/CreativeWorkshop-for-Agents/bin/cw-mcp",
+      "env": { "CW_WORKSPACE": "/path/to/your/project" }
+    }
+  }
+}
+```
+
+On Windows, set `"command"` to `"C:\\path\\to\\CreativeWorkshop-for-Agents\\bin\\cw-mcp.cmd"`. See [interfaces/interface-mcp](interfaces/interface-mcp/README.md) for details.
+
+### 3. Run Directly in Your Terminal (macOS, Linux, or Windows)
+
+Requires Git and [uv](https://github.com/astral-sh/uv).
+
+**macOS / Linux:**
 
 ```bash
 git clone --depth 1 --filter=blob:none --sparse https://github.com/imagine-art/CreativeWorkshop-for-Agents
@@ -73,7 +89,7 @@ bin/cw search
 bin/cw run recipes/image/social/retro-avatar.yaml examples/landscape.png -o retro-avatar.webp
 ```
 
-Windows (PowerShell):
+**Windows (PowerShell):**
 
 ```powershell
 git clone --depth 1 --filter=blob:none --sparse https://github.com/imagine-art/CreativeWorkshop-for-Agents
@@ -83,35 +99,59 @@ bin\cw.cmd search
 bin\cw.cmd run recipes\image\social\retro-avatar.yaml examples\landscape.png -o retro-avatar.webp
 ```
 
-That last command creates `retro-avatar.webp` right in the folder. Only the files needed for that task are downloaded, and repeated steps finish almost instantly from cache.
+No git history or unused docs are downloaded. Repeated steps return instantly from local cache.
 
 ---
 
-## What it can do
+## Complete Creative Capabilities (214 Working Tools)
 
-**[Search all tools on the website →](https://imagine-art.github.io/CreativeWorkshop-for-Agents/)** Type what you want to do in plain words to see what goes in, what comes out, and grab a ready-made prompt for your AI.
+**[Search every tool interactively →](https://imagine-art.github.io/CreativeWorkshop-for-Agents/)** Every capability below runs locally today and passes automated conformance checks across macOS, Linux, and Windows.
 
-**Working today: 214 creative tools and 27 ready-to-use workflows across 9 creative domains:**
+| Domain | Ready-to-Run Offline Capabilities |
+| :--- | :--- |
+| **Images, AI Cutouts & Vision** | Offline AI background removal, subject segmentation & auto crop-to-subject, offline image OCR text extraction, photo-to-SVG vector tracing, lossless & lossy PNG/JPG/WebP compression, GIF assembly & optimization, sprite sheet packing, seamless tileable texture generation, 3D LUT color grading, denoise, edge detection, perspective warp, crop, resize, retouch, blend modes, alpha masks, overlays, watermarks, grid collages, image slicing, color palette extraction, perceptual hashing, SSIM/PSNR quality comparison. |
+| **Video Editing & Social Formats** | Automatic video scene-cut detection, 9:16 vertical video reframing (Reels, TikTok, YouTube Shorts), trim, split, cut out, concat/merge, subtitle burn-in, SRT/VTT subtitle conversion, text & image overlays, side-by-side stacking, 3D LUT color grading, video compression, frame-rate & speed changes, video stabilization (deshake), video-to-GIF/WebP conversion, frame extraction & assembly, thumbnails, contact sheets, audio mute & extraction. |
+| **Audio & Podcast Mastering** | Podcast cleanup, background noise removal (denoise), hum & click removal (dehum/declick), broadcast LUFS loudness normalization, EQ, dynamic compression, peak limiting, trim, split, crossfade merge, multi-track mixing, silence removal, fade in/out, pitch shift, tempo stretch, format & channel/sample-rate conversion (WAV, MP3, FLAC, OGG, AAC), BPM/tempo detection, beat tracking, pitch analysis, waveform & spectrogram rendering. |
+| **PDF, OCR & Document Automation** | Searchable OCR PDF creation, PDF compression, merge, split, extract/delete/rotate pages, permanent PDF redaction, PDF digital signing & cryptographic signature verification, PDF encrypt/decrypt, watermarks, page numbers, form reading, flatten & repair corrupt PDFs, render PDF pages to PNG, extract tables & embedded images, convert PDF to DOCX, PDF to Markdown, PDF to HTML, DOCX/PPTX/XLSX/HTML to Markdown, HTML to PDF, Markdown to PDF, Office/XLSX/CSV conversion, template-driven PDF typesetting. |
+| **3D Models & Mesh Optimization** | Convert 3D models across GLB, glTF, OBJ, STL, PLY, OFF, and 3MF; repair broken or non-manifold meshes for 3D printing; inspect topology, measure dimensions & volume; scale, rotate, and transform 3D geometry. |
+| **Vector Graphics, SVG & Brand** | SVG optimization & minification, SVG recolor, SVG crop-to-content, SVG path normalization, convert SVG text to vector outlines/paths, PDF to SVG, SVG to PNG, SVG to PDF, QR code generation, barcode generation, text-to-image typesetting. |
+| **Fonts & OpenType Typography** | Convert TTF, OTF, WOFF, and WOFF2 web fonts, generate static font files from variable fonts, subset characters for fast web performance, rename font families, export glyph SVGs, OpenType font QA validation, inspect font metadata & Unicode coverage, HarfBuzz text shaping & measurement. |
+| **Color Science & Accessibility** | Convert OKLCH, HSL, RGB, and HEX colors, WCAG accessibility contrast checks, color-vision deficiency (colorblind) simulation, color harmony & scale generation, ICC color profile inspection, 3D LUT creation & format conversion, 30,000+ named color matching. |
+| **Media Privacy, Metadata & Trust** | Read, edit, and strip EXIF/IPTC/XMP metadata for clean privacy-safe sharing, verify real file formats by magic bytes, generate cryptographic file checksums, sign and verify C2PA Content Credentials. |
 
-- **Images & AI Cutouts:** offline AI background removal, subject cutouts, crop, resize, retouch, overlays, blend modes, alpha masks, lossy/lossless compression, GIF creation and optimization, sprite sheets, seamless tileable textures, 3D LUT color grading, denoise, perspective correction, grid collages, palette extraction, and photo-to-SVG tracing.
-- **Video:** trim, merge, split, automatic scene-cut detection, 9:16 vertical reframing, text and image overlays, subtitle burn-in, side-by-side stacking, 3D LUT color grading, video compression, video-to-GIF/WebP, thumbnails, and frame extraction.
-- **Audio:** trim, merge, mix multiple tracks, split, fade, loudness normalization, background noise and hum removal, format conversion, and beat/tempo/pitch analysis.
-- **3D Models & Meshes:** convert between GLB, glTF, OBJ, STL, PLY, OFF, and 3MF; inspect, measure, repair broken meshes, and transform geometry.
-- **Vector & Brand Design:** SVG cleanup and optimization, SVG recoloring, crop-to-content, PDF-to-SVG, SVG-to-PNG/PDF, text-to-path outlining, QR codes, and barcodes.
-- **Fonts & Typography:** convert WOFF2/WOFF/TTF/OTF fonts, create static cuts from variable fonts, subset characters for faster web loads, rename fonts, export glyph SVGs, text shaping/measurement, and font quality checks.
-- **Color:** inspect ICC color profiles, convert between color spaces (OKLCH, HSL, RGB), check WCAG accessibility contrast, generate color harmonies, simulate color-vision deficiency, build/convert 3D LUTs, and match 30,000+ named colors.
-- **PDFs & Documents:** searchable OCR PDFs, compress, merge, split, rotate, reorder, watermark, add page numbers, permanent redaction, encrypt/decrypt, digital signing and signature verification, table/image extraction, repair, render pages to PNG, and convert between PDF, DOCX, XLSX, CSV, HTML, and Markdown.
-- **File & Authenticity Tools:** read, edit, or strip EXIF/file metadata, verify real file types, compute checksums, and sign or verify C2PA Content Credentials.
-
-**Coming next:** AI image upscaling, speech-to-text, audio stem separation, Blender 3D rendering, and generative image/audio workflows. See the [full coverage map](docs/research/coverage.md) or [suggest a missing tool](../../issues/new?template=tool-suggestion.yml).
+**On the roadmap:** AI image upscaling, offline speech-to-text, audio stem separation, Blender 3D rendering, and generative media workflows. See the [coverage map](docs/research/coverage.md) or [suggest a tool](../../issues/new?template=tool-suggestion.yml).
 
 ---
 
-## How it works
+## 27 Ready-to-Use Workflows
 
-**1. Ask in plain words.** Tell Claude (or the `cw` command) what you want done to your file.<br />
-**2. The toolbox picks the right engine.** CreativeWorkshop automatically selects the best open-source tool for that job and installs only what it needs on first run.<br />
-**3. Get clean results locally.** Every tool runs safely in isolation on your computer, and repeat steps are reused from cache.
+Combine multi-step creative jobs into one repeatable command or AI prompt. Run on one file or an entire folder:
+
+| Category | Built-In Workflows (`recipes/`) |
+| :--- | :--- |
+| **Brand, Vector & Product** | `clean-cutout` (AI background removal + tight crop), `from-photo` (photo to clean SVG logo), `clean-svg` (web-optimized SVG), `logo-to-pdf` (print-ready vector PDF), `icon-to-png-badge`, `from-photo-ramp` (brand color palette) |
+| **Social Media & Photo** | `vertical-reel` (9:16 social video), `clip-to-gif`, `keyframes-gif`, `keyframes-zip`, `retro-avatar`, `profile-picture`, `auto-polish`, `hero-compress`, `vintage-print`, `warm-vintage`, `negative-glow`, `seamless-web` (tileable texture), `clean-share` (privacy-safe photo) |
+| **Audio, Docs, Fonts & 3D** | `clean-and-loud` (broadcast-ready podcast audio), `web-ready` (compressed PDF), `scan-to-markdown` (OCR scan to Markdown), `markdown-to-pdf`, `pdf-to-html`, `to-preview-image`, `optimize-latin` (fast WOFF2 web font), `ready-mesh` (3D-print-ready repaired mesh) |
+
+Example workflow (`recipes/image/logo/from-photo.yaml`):
+
+```yaml
+recipe: image.logo.from-photo
+input: Image
+output: Vector
+steps:
+  - geometry.resize:  { width: 640 }        # resize the photo
+  - adjust.posterize: { bits: 2 }           # simplify the colors
+  - vectorize.trace:  { curves: smooth }    # trace into a clean SVG vector
+```
+
+---
+
+## How It Works
+
+**1. Describe the goal.** Tell Claude (or `cw`) what you want done to your file.<br />
+**2. Automatic tool selection.** CreativeWorkshop picks the best open-source engine and prepares only what it needs on first run.<br />
+**3. Fast local execution.** Runs offline in an isolated sandbox and caches repeated steps automatically.
 
 <details>
 <summary><strong>Under the hood: architecture and CLI commands (for developers)</strong></summary>
@@ -128,94 +168,71 @@ flowchart LR
     executor --> c["Tool C<br/>own sandbox"]
 ```
 
-Five commands do everything:
+Five core commands cover every workflow:
 
-| Command | Does |
+| Command | Purpose |
 | :--- | :--- |
-| `cw search` | find tools by words or file type (`--in Image --out Vector`) |
-| `cw describe` | show what a tool does, its inputs, and its settings |
-| `cw plan` | preview every step before running it |
-| `cw run` | run a single tool or saved workflow on one file or a whole folder |
-| `cw inspect` | inspect a file's properties |
+| `cw search` | find tools by keywords or file type (`--in Image --out Vector`) |
+| `cw describe` | inspect a tool's inputs, outputs, and settings |
+| `cw plan` | preview every step and cache status before running |
+| `cw run` | execute a tool or workflow on one file or an entire directory |
+| `cw inspect` | inspect a file's media properties |
 
-Read the full architecture in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Full engineering design: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 </details>
 
 ---
 
-## Reusable workflows
+## Connect to Claude, Cursor, and MCP Agents
 
-Instead of opening three different apps to finish one job, you can save a sequence of steps as a reusable workflow (called a **recipe** in this repo) and run it on one file or an entire folder.
+CreativeWorkshop is designed so AI agents never guess tool names or hallucinate broken CLI flags. Every error explains what failed and exactly how to fix it.
 
-For example, turning any photo into a clean vector logo takes just three steps:
-
-```yaml
-recipe: image.logo.from-photo
-input: Image
-output: Vector
-steps:
-  - geometry.resize:  { width: 640 }        # resize the photo
-  - adjust.posterize: { bits: 2 }           # simplify the colors
-  - vectorize.trace:  { curves: smooth }    # trace into a clean SVG vector
-```
-
-Start small and combine workflows into full creative deliverables:
-
-| Scale | What you are making | Example |
-| :--- | :--- | :--- |
-| **Single edit** | one quick action | remove background, crop video, compress PDF |
-| **Visual look** | a styled treatment | vintage print effect, negative glow |
-| **Ready-to-ship asset** | a finished creative asset | retro social avatar, photo-to-SVG logo, 9:16 reel |
-| **Full deliverable** | an entire production | brand kit, clean podcast episode, print-ready 3D mesh |
+- **Instant prompt mode:** share the repo URL or use **Give to AI** on [the web catalog](https://imagine-art.github.io/CreativeWorkshop-for-Agents/).
+- **Native MCP server:** expose `search`, `describe`, `plan`, `run`, and `inspect` directly to Claude Desktop, Claude Code, Cursor, or any MCP client via `bin/cw-mcp`, keeping all outputs safely inside your chosen `CW_WORKSPACE`.
 
 ---
 
-## Connect to Claude and other AI assistants
+## FAQ
 
-Your AI assistant never has to guess which tool to install or remember cryptic command flags. Every error tells the agent what went wrong and how to fix it.
-
-- **Zero setup:** paste this repository link into Claude, Cursor, or Codex and tell it what you need.
-- **Permanent MCP connection:** connect `bin/cw-mcp` (`bin\cw-mcp.cmd` on Windows) so Claude Desktop or any MCP client always has the entire 214-tool workshop ready inside a workspace folder you choose:
-
-```json
-{ "mcpServers": { "creative-workshop": {
-    "command": "/path/to/CreativeWorkshop-for-Agents/bin/cw-mcp",
-    "env": { "CW_WORKSPACE": "/path/to/your/project" } } } }
-```
-
-On Windows, set `"command"` to `"C:\\path\\to\\CreativeWorkshop-for-Agents\\bin\\cw-mcp.cmd"`. More details in [interfaces/interface-mcp](interfaces/interface-mcp/README.md).
+- **How do I give Claude creative tools like background removal, video editing, PDF OCR, or 3D mesh repair?**
+  Share this repository URL with Claude, or connect `bin/cw-mcp` in your MCP settings. Claude immediately gains all 214 local creative tools.
+- **Is CreativeWorkshop free and completely offline?**
+  Yes. It is Apache-2.0 open source and runs 100% locally on your machine with no API keys, cloud uploads, or subscription paywalls.
+- **Does it work on macOS, Windows, and Linux?**
+  Yes. Native launchers (`bin/cw`, `bin/cw-mcp`, `bin\cw.cmd`, `bin\cw-mcp.cmd`) and CI checks cover macOS, Linux, and Windows.
+- **Will it download gigabytes of unused tools?**
+  No. Sparse checkout keeps the repo tiny, and each tool installs into its own isolated environment only the first time you actually use it.
+- **Can I add a new open-source tool or creative workflow?**
+  Yes. Every tool lives in one self-contained folder without touching the core engine. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---
 
 ## Contribute
 
-This is a true open-source project: the toolbox grows with every tool and workflow people add.
+CreativeWorkshop grows with every tool and workflow the community adds.
 
-| What you are adding | Where it lives |
+| Contribution | Where it goes |
 | :--- | :--- |
-| A new creative tool | `catalog/` · `spec/capabilities/` · `providers/<tool>/` |
-| A reusable workflow (recipe) | one file in `recipes/` |
-| A new file category | `spec/media-types/` |
+| New creative tool | `catalog/` · `spec/capabilities/` · `providers/<tool>/` |
+| Reusable workflow (recipe) | one file in `recipes/` |
+| New media type | `spec/media-types/` |
 
-The core engine never needs to change for any of these. Start with [CONTRIBUTING.md](CONTRIBUTING.md),
-[request a tool](../../issues/new?template=utility-request.yml), or
-[suggest an open-source project](../../issues/new?template=tool-suggestion.yml). Sign your commits with
-`git commit -s`.
+Start with [CONTRIBUTING.md](CONTRIBUTING.md), [request a tool](../../issues/new?template=utility-request.yml), or [suggest an open-source project](../../issues/new?template=tool-suggestion.yml). Sign commits with `git commit -s`.
 
 <details>
 <summary><strong>Repository layout (for contributors)</strong></summary>
 
 | Folder | What |
 | :--- | :--- |
-| `spec/` | contracts: utilities, media types, machine contracts, provider protocol |
-| `providers/` | the open-source tools behind each capability, one folder each |
+| `spec/` | contracts: capabilities, media types, machine contracts, provider protocol |
+| `providers/` | open-source tool adapters, one isolated folder each |
 | `modules/` | store, registry, router, executor, pipeline (each replaceable) |
-| `runtimes/` | one isolated environment per tool (network blocked on macOS) |
-| `interfaces/` | the `cw` CLI and MCP server |
-| `assembly/` | the only place that wires concrete machines together |
+| `runtimes/` | isolated per-tool environments (network blocked on macOS) |
+| `interfaces/` | CLI (`cw`) and MCP server (`cw-mcp`) |
+| `assembly/` | composition wiring |
 | `recipes/` | saved multi-step workflows |
-| `conformance/`, `tests/`, `tools/` | automated checks that keep every promise true |
+| `conformance/`, `tests/`, `tools/` | automated validation and 214-utility conformance suite |
 
 </details>
 
