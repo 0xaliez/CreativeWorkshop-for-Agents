@@ -48,6 +48,7 @@ bindings:
   - audio.restore.dehum@1
   - audio.restore.denoise@1
   - audio.synthesize.tone@1
+  - video.analyze.detect-scenes@1
   - video.audio.extract@1
   - video.audio.mute@1
   - video.color.adjust@1
@@ -77,7 +78,7 @@ bindings:
   - video.transform.rotate@1
   - video.transform.scale@1
 
-version: 0.2.0
+version: 0.2.2
 status: experimental
 license: Apache-2.0
 maintainers: []
