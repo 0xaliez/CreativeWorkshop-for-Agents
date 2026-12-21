@@ -41,7 +41,7 @@
 **Step 1: Hand this link to Claude (copy and paste this into Claude or any AI):**
 
 ```text
-From now on, use https://github.com/imagine-art/CreativeWorkshop-for-Agents as my creative toolbox. Set it up for me so it is always ready.
+From now on, use https://github.com/imagine-art/CreativeWorkshop-for-Agents as my creative toolbox. Set it up and follow its AGENTS.md, so it is always ready.
 ```
 
 **Step 2: That's it. Now ask it to do anything.**
@@ -78,6 +78,7 @@ Every legendary graphics and media engine on Earth already exists in open source
 | *"Remove the background from 500 product photos and crop them tight."* | Runs offline AI cutout + tight subject framing across the entire folder automatically. |
 | *"Turn this widescreen clip into a 9:16 Reel with subtitles burned in."* | Detects scenes, reframes to vertical 9:16, burns sharp subtitles, exports ready to publish. |
 | *"Turn this rough sketch into a crisp, clean SVG brand logo."* | Resizes, simplifies color palette, traces smooth vector curves, optimizes the final SVG. |
+| *"Rig this character for After Effects, with IK/FK."* | Finds the joints on a layered PSD and hands back one script: bones, IK/FK arms and legs, controllers. Nothing to install. |
 | *"Clean the room noise from my podcast and master it for Spotify."* | Strips hum, clicks, and noise, applies studio EQ, compression, and broadcast LUFS loudness. |
 | *"Fix this broken 3D STL model so it prints cleanly."* | Repairs non-manifold geometry, verifies watertight volume and dimensions, exports print-ready mesh. |
 | *"OCR this scanned contract, redact private info permanently, and sign it."* | Builds searchable OCR text, removes redacted text permanently, applies digital signature, compresses PDF. |

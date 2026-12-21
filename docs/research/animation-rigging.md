@@ -42,6 +42,19 @@ turnaround: image ──► image.generate.turnaround ──► 8 views ──�
 
 Input formats: a flat PNG/JPG goes through step 1. A layered PSD from the artist skips step 1. An SVG is rasterized first (existing vector utilities), then step 1.
 
+## Phase 1 result
+
+Built: `animation.rig-2d.from-layers`, `animation.rig-2d.after-effects` and the recipe
+`animation.character.rig-after-effects`. Joints come from Stretchy Studio's estimate, and where a limb
+is drawn in pieces (upper arm, forearm, hand) each joint sits where two pieces meet.
+
+![PSD layers, bones on the joints, posed](../assets/rig-results.png)
+
+![The rig posed frame by frame](../assets/rig-wave.gif)
+
+The pictures are posed in Python through the rig's bones. The After Effects script itself still needs a
+first run inside After Effects.
+
 ## How the After Effects rig gets built
 
 We never install After Effects plugins for the user and we never ship Duik inside the repo. The utility fetches Duik's API files at a pinned tag and writes three files:

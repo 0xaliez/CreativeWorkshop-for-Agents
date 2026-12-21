@@ -2,6 +2,10 @@
 setlocal
 set "PYTHONUTF8=1"
 for %%I in ("%~dp0..") do set "ROOT=%%~fI"
+rem Everything CreativeWorkshop fetches stays in this folder: uv, its cache, Python, every tool.
+if not defined UV_CACHE_DIR set "UV_CACHE_DIR=%ROOT%\.cw\cache\uv"
+if not defined UV_PYTHON_INSTALL_DIR set "UV_PYTHON_INSTALL_DIR=%ROOT%\.cw\python"
+set "PATH=%ROOT%\.cw\bin;%PATH%"
 set "PY=%ROOT%\.venv\Scripts\python.exe"
 if exist "%PY%" (
   "%PY%" -I -c "import yaml" 2>nul
@@ -9,9 +13,16 @@ if exist "%PY%" (
 )
 where uv >nul 2>nul
 if errorlevel 1 (
-  echo CreativeWorkshop needs uv ^(https://docs.astral.sh/uv/^). Install it in PowerShell with: >&2
-  echo   powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex" >&2
-  exit /b 1
+  echo fetching uv into .cw\bin ^(one small program, kept in this folder^) ... >&2
+  if not exist "%ROOT%\.cw\bin" mkdir "%ROOT%\.cw\bin"
+  set "UV_UNMANAGED_INSTALL=%ROOT%\.cw\bin"
+  powershell -NoProfile -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex" >&2
+  set "UV_UNMANAGED_INSTALL="
+  where uv >nul 2>nul
+  if errorlevel 1 (
+    echo could not fetch uv. Get it from https://docs.astral.sh/uv/ and try again. >&2
+    exit /b 1
+  )
 )
 echo preparing .venv ... >&2
 if not exist "%PY%" (

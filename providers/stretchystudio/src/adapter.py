@@ -113,6 +113,71 @@ def _swap(tag):
     return tag[:-2] + ("-r" if tag.endswith("-l") else "-l") if tag and tag[-2:] in ("-l", "-r") else tag
 
 
+PIECES = {"arm": ["arm", "forearm", "hand", "hand_tip"], "leg": ["thigh", "calf", "foot", "foot_tip"]}
+PIECE_WORDS = {"upperarm": "arm", "arm": "arm", "bicep": "arm", "sleeve": "arm", "forearm": "forearm",
+               "lowerarm": "forearm", "hand": "hand", "fist": "hand", "palm": "hand", "glove": "hand",
+               "thigh": "thigh", "upperleg": "thigh", "shin": "calf", "calf": "calf", "lowerleg": "calf",
+               "foot": "foot", "shoe": "foot", "boot": "foot"}
+
+
+def _piece(part):
+    """('forearm', 'l') for a layer named like one piece of a limb, else None."""
+    low = [t.lower() for t in re.split(r"[\s_\-.()\[\]]+|(?<=[a-z])(?=[A-Z])", part["name"]) if t]
+    joined = [a + b for a, b in zip(low, low[1:])]           # 'upper arm' → 'upperarm'
+    word = next((PIECE_WORDS[w] for w in joined + low if w in PIECE_WORDS), None)
+    side = part["tag"][-1] if part["tag"] and part["tag"][-2:] in ("-l", "-r") else \
+        next(("l" if t in LEFT else "r" for t in low if t in LEFT | RIGHT), None)
+    return (word, side) if word and side else None
+
+
+def _ends(a, b):
+    """Where box a ends towards box b, and where b starts towards a."""
+    ca = (a["x"] + a["width"] / 2, a["y"] + a["height"] / 2)
+    cb = (b["x"] + b["width"] / 2, b["y"] + b["height"] / 2)
+    dx, dy = cb[0] - ca[0], cb[1] - ca[1]
+    n = (dx * dx + dy * dy) ** 0.5 or 1.0
+    ux, uy = dx / n, dy / n
+    reach = lambda box: abs(ux) * box["width"] / 2 + abs(uy) * box["height"] / 2
+    ra, rb = reach(a), reach(b)
+    return (ca[0] + ux * ra, ca[1] + uy * ra), (cb[0] - ux * rb, cb[1] - uy * rb), (ux, uy), ra
+
+
+def _joints_from_pieces(bones, parts):
+    """Separate limb layers ('upper arm L', 'forearm L', 'hand L'): each joint goes where two pieces meet,
+    the way an animator sets pivots. Stretchy Studio's estimate stays for limbs drawn in one piece."""
+    by = {b["name"]: b for b in bones}
+    pieces = {}
+    for p in parts:
+        key = _piece(p)
+        if key:
+            pieces.setdefault(key, []).append(p)
+    boxes = {k: _union(v) for k, v in pieces.items()}
+    moved = {}
+    for limb, chain in PIECES.items():
+        for s in ("l", "r"):
+            have = [(c, boxes[(c, s)]) for c in chain[:3] if (c, s) in boxes]
+            if len(have) < 2 or chain[0] != have[0][0] or f"{chain[0]}_{s}" not in by:
+                continue
+            for (c1, a), (c2, b) in zip(have, have[1:]):
+                end, start, (ux, uy), _ = _ends(a, b)
+                by[f"{c2}_{s}"].update(x=round((end[0] + start[0]) / 2, 2), y=round((end[1] + start[1]) / 2, 2))
+            # the chain's root: the far end of the first piece; its tip: the far end of the last piece
+            first, second = have[0][1], have[1][1]
+            end, _, (ux, uy), r = _ends(first, second)
+            by[f"{chain[0]}_{s}"].update(x=round(end[0] - 2 * r * ux, 2), y=round(end[1] - 2 * r * uy, 2))
+            last_name, last = have[-1]
+            prev = have[-2][1]
+            _, start, (ux, uy), _ = _ends(prev, last)
+            tip = chain[chain.index(last_name) + 1]
+            reach = abs(ux) * last["width"] + abs(uy) * last["height"]
+            if f"{tip}_{s}" in by:
+                by[f"{tip}_{s}"].update(x=round(start[0] + ux * reach, 2), y=round(start[1] + uy * reach, 2))
+            for c, _ in have:
+                for p in pieces[(c, s)]:
+                    moved[id(p)] = f"{c}_{s}"
+    return moved
+
+
 def _bones(kp, footprint, height):
     """Upstream keypoints → a bone chain per limb, the shape every 2D rigger uses."""
     def pt(p):
@@ -203,6 +268,7 @@ def rig_from_layers(inp, settings, out_dir):
     role = {d["id"]: d["boneRole"] for d in arm["defs"]}
     bones, more = _bones(kp, footprint, H)
     warnings += more
+    piece_bone = _joints_from_pieces(bones, parts)
     names = {b["name"] for b in bones}
 
     os.makedirs(out_dir, exist_ok=True)
@@ -217,6 +283,7 @@ def rig_from_layers(inp, settings, out_dir):
                 bone = ROLE_TO_BONE.get(role.get(a["parentGroupId"]))
                 if p["tag"].startswith("footwear-"):
                     bone = "foot_" + p["tag"][-1]
+            bone = piece_bone.get(id(p), bone)
             if bone not in names:                     # its limb was not built: leave it to the host
                 bone = None
             file = f"layers/{i:03d}-{re.sub(r'[^A-Za-z0-9]+', '-', p['name']).strip('-').lower() or 'layer'}.png"

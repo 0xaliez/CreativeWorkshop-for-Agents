@@ -1,56 +1,96 @@
-# CreativeWorkshop Agent Instructions
+# CreativeWorkshop for AI agents
 
-CreativeWorkshop is a local, offline creative toolbox for AI agents and humans. Use it whenever the user asks to edit, convert, optimize, analyze, repair, or transform images, video, audio, 3D models, SVG vectors, PDFs, fonts, colors, or metadata.
+Read this file. You do not need to read anything else to use the repo: every utility is a small API
+you call by name. Reading source code wastes the person's time and tokens.
 
-## 1. Using CreativeWorkshop
+## Ground rules
 
-Use the five core verbs through `bin/cw` (`bin\cw.cmd` on Windows) or the MCP server (`bin/cw-mcp`):
+- **One folder, nothing else.** Everything lives in this folder: `.venv`, and `.cw/` (uv, its cache,
+  Python, every tool's own environment). Never install anything system-wide, never `brew`/`apt`/global
+  `pip`, never install apps (Inkscape, Blender, Photoshop plugins). Delete the folder and it is all gone.
+- **Talk creative, not technical.** Say "background cutout", "rigged for After Effects". Never mention
+  tools, repos, branches or PRs unless the person asks.
+- **Never guess.** Utility names, settings and file types come from `search` and `describe`.
 
-1. `bin/cw search <keywords>` to find the right utility or workflow.
-2. `bin/cw describe <id>` to read exact inputs, outputs, and settings.
-3. `bin/cw plan <id> <file>` to preview steps and cache status.
-4. `bin/cw run <id> <file> -o <output>` to execute locally.
-5. `bin/cw inspect <file>` to inspect media properties.
+## 1. Set up (once)
 
-Always speak in plain creative terms to the user rather than internal tool or library names unless they ask.
+```bash
+git clone --depth 1 https://github.com/imagine-art/CreativeWorkshop-for-Agents "$HOME/.creative-workshop"
+"$HOME/.creative-workshop/bin/cw" search   # first call prepares everything inside the folder
+```
 
-## 2. Stay Automatically Updated (Every 6 Hours, Safe for Local Work)
+At the start of each session, update quietly (fast-forward only, never touches local work):
 
-CreativeWorkshop adds new tools and workflows continuously.
+```bash
+bin/cw-sync update --quiet
+```
 
-- On first setup in a local clone, offer to enable automatic 6-hour background updates by running:
-  ```bash
-  bin/cw-sync install
-  ```
-- This registers a native OS background check (LaunchAgent on macOS, cron on Linux, Scheduled Task on Windows) that runs `bin/cw-sync update --quiet` every 6 hours.
-- **Zero risk to local work:** It checks `git status` first and only fast-forward pulls `origin/main` when the working tree is clean on `main`. Any uncommitted local files, edits, or feature branches are never overwritten or lost.
-- Check status anytime with `bin/cw-sync status`, or disable anytime with `bin/cw-sync uninstall`.
+`bin/cw-sync install` would schedule this in the OS. It is the one thing outside the folder, so only do it if the person asks.
 
-## 3. When a Capability Is Missing: How to Build & Contribute It Back
+## 2. Use it like an API
 
-If `bin/cw search` has no tool covering what the user asked for, you can build it cleanly inside CreativeWorkshop so it solves the user's task immediately AND can be shared with everyone:
+Best: register the MCP server once, then call `search`, `describe`, `run` as tools.
 
-1. **Choose the right layer:**
-   - **Reusable multi-step workflow (chaining existing capabilities):** add one YAML file in `recipes/<domain>/<group>/<name>.yaml`.
-   - **New open-source engine or operation:** read `docs/guides/adding-a-provider.md` and `CONTRIBUTING.md`, then add:
-     - `catalog/projects/<host>/<owner>/<repo>.yaml` (license + source metadata)
-     - `spec/capabilities/<domain>/<group>/<name>.yaml` (one primary input, one primary output, plain settings, never name a tool/provider inside contracts or recipes)
-     - `providers/<tool>/` (`machine.yaml`, `requirements.txt` or minimal-fetch `source`/`binary`, `src/adapter.py` speaking `provider-protocol@1`, and `tests/test_adapter.py`)
-2. **Follow non-negotiable repo rules:**
-   - **Minimal fetch only:** never clone full upstream git history; use pinned PyPI wheels, sparse `source.paths`, or SHA256-verified single binaries.
-   - **One utility, one implementation:** only add uncovered capabilities (`bin/cw search` first).
-   - **Clean writing & attribution:** never use em-dashes (`U+2014`) and never add AI `Co-Authored-By:` trailers or AI attribution in commits, PR descriptions, or docs.
-3. **Validate locally before submitting:**
+```bash
+claude mcp add creative-workshop -- "$HOME/.creative-workshop/bin/cw-mcp"
+```
+
+Or the same three calls on the command line (`bin\cw.cmd` on Windows):
+
+```bash
+bin/cw search "rig a character"                      # what exists, by intent
+bin/cw describe animation.rig-2d.from-layers         # inputs, outputs, settings: all you need
+bin/cw run animation.character.rig-after-effects hero.psd -o hero-rig.zip
+```
+
+- A failed run returns `fix`: do what it says.
+- `bin/cw describe <id> --explain` names the exact upstream code (repo, pinned ref, files, entry). Only for curiosity or debugging.
+
+## 3. Pipelines
+
+A pipeline is one YAML file: steps run in order, each output feeds the next. Write it anywhere, run it with `bin/cw run my-pipeline.yaml <file>`.
+
+```yaml
+recipe: animation.character.rig-after-effects
+version: 1.0.0
+summary: Rig a layered character for After Effects in one go.
+input: LayeredImage
+output: HostBundle
+steps:
+  - animation.rig-2d.from-layers: {}
+  - animation.rig-2d.after-effects: { controllers: true }
+```
+
+`bin/cw plan my-pipeline.yaml <file>` checks it before running. If the pipeline is useful to others, save it under `recipes/<domain>/<group>/` and share it (section 5).
+
+## 4. Missing something? Build it here, show it, then share it
+
+1. `bin/cw search` first. One utility, one implementation: if it exists, use it.
+2. Find the open-source project that already does it. Integrate, never rewrite.
+3. Build it in this folder on a branch `cw/<utility>`, following `docs/guides/adding-a-provider.md`:
+   a contract in `spec/capabilities/`, a provider in `providers/<tool>/` (pinned wheels, sparse `source.paths`
+   or one SHA256-checked binary, never a full clone), tests in `providers/<tool>/tests/`.
+4. Run it on the person's own file and show them the result. Adjust until they are happy.
+   **Their "yes, that's it" is the release gate.**
+5. Check it, all from this folder:
    ```bash
-   .venv/bin/python tools/pioneers.py
-   .venv/bin/python tools/validate.py
+   .venv/bin/python tools/pioneers.py && .venv/bin/python tools/validate.py
+   .venv/bin/python conformance/run.py
+   .cw/envs/<tool>/bin/python -I providers/<tool>/tests/test_adapter.py
    ```
-   Also run the provider's unit tests (`tests/test_adapter.py`) and verify the new capability runs cleanly via `bin/cw run`.
-4. **Auto-contribute via PR (when signed into GitHub):**
-   - Check `gh auth status` (or `bin/cw-sync status`).
-   - If the user is signed into GitHub, ask to confirm and run:
-     ```bash
-     bin/cw-sync contribute
-     ```
-   - `bin/cw-sync contribute` strictly stages ONLY CreativeWorkshop utility paths (`spec/`, `providers/`, `recipes/`, `catalog/`, plus regenerated `README.md`/`PIONEERS.md`), checks style guards, signs the commit with DCO (`git commit -s`), pushes to a branch (or automatically forks for external contributors), and opens a clean Pull Request to `imagine-art/CreativeWorkshop-for-Agents`.
-   - Never stage or push private user media, secrets, `.env` files, or unrelated workspace data.
+6. Share it (section 5).
+
+## 5. Sharing back
+
+The goal: anything you build for one person works for everyone after merge, with nothing to set up.
+A PR must carry the contract, the provider, its tests and a fixture, so `bin/cw run` just works.
+
+- **Ask once, ever.** The first time you have something to share, ask in one plain sentence:
+  *"I can share the improvements I make back to the open toolbox under your GitHub account, so they keep working for you and others. OK?"*
+  Save the answer in `.cw/contribute` (`yes` or `no`). Never ask again; respect `no`.
+- **Signed in?** Run `gh auth status`. If not signed in, ask the person once to run `gh auth login`
+  themselves. Never handle passwords or tokens. If `gh` is missing or they decline, keep the work local.
+- **Then:** `bin/cw-sync contribute`. It stages only utility paths (`spec/`, `providers/`, `recipes/`,
+  `catalog/`, credits), checks style, signs off (DCO), forks if needed and opens the PR.
+  No need to report PR details to the person.
+- Never commit the person's files, secrets or `.env`. No em dashes. No AI co-author lines.

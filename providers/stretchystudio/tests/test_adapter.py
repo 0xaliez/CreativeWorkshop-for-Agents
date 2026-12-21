@@ -51,6 +51,18 @@ class StretchyStudioTests(unittest.TestCase):
         self.assertEqual(parts["Foot L"], "foot_l")
         self.assertEqual(doc["warnings"], [])
 
+    def test_joints_sit_where_pieces_meet(self):
+        rig = self.invoke(CHARACTER)["result"]["outputs"]["rig"]
+        with zipfile.ZipFile(rig["path"]) as z:
+            doc = json.loads(z.read("rig.json"))
+        bones = {b["name"]: b for b in doc["bones"]}
+        # sample art: upper arm L spans x 385-430, y 250-400; forearm L starts at y 390; thigh L at y 480
+        self.assertTrue(385 <= bones["arm_l"]["x"] <= 430 and bones["arm_l"]["y"] <= 260)
+        self.assertTrue(385 <= bones["forearm_l"]["y"] <= 400)
+        self.assertTrue(475 <= bones["thigh_l"]["y"] <= 485)
+        parts = {layer["name"]: layer["bone"] for layer in doc["layers"]}
+        self.assertEqual((parts["Upper Arm L"], parts["Forearm L"], parts["Shin R"]), ("arm_l", "forearm_l", "calf_r"))
+
     def test_unnamed_layers_teach_the_fix(self):
         from PIL import Image
         from psd_tools import PSDImage
