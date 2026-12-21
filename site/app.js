@@ -127,10 +127,9 @@
   function renderFilter(key, rows, labels, all) {
     const counts = new Map();
     for (const { item } of rows) counts.set(item[key], (counts.get(item[key]) || 0) + 1);
-    if (!counts.has(state[key])) state[key] = "all";
     const choices = [["all", all, rows.length]];
     for (const [id, label] of labels) {
-      if (counts.has(id)) choices.push([id, label, counts.get(id)]);
+      if (counts.has(id) || id === state[key]) choices.push([id, label, counts.get(id) ?? 0]);
     }
     const chips = $(key + "s"), select = $(key);
     const focused = chips.contains(document.activeElement);
@@ -210,10 +209,8 @@
     if (state.status === "coming") parts.push("Coming");
 
     const scope = parts.length ? " in " + parts.join(" · ") : "";
-    $("count").textContent = shown.length
-      ? shown.length + (shown.length === 1 ? " utility" : " utilities") +
-        (query ? " for \u201C" + query + "\u201D" : "") + scope
-      : "No results";
+    $("count").textContent = shown.length + (shown.length === 1 ? " utility" : " utilities") +
+      (query ? " for \u201C" + query + "\u201D" : "") + scope;
 
     results.replaceChildren();
     rendered = 0;
@@ -341,8 +338,8 @@
       if (event.key === "Escape") { resetAll(); input.focus(); }
     });
     input.value = (params.get("q") || input.value).slice(0, input.maxLength);
-    state.task = params.get("task") || "all";
-    state.domain = params.get("domain") || "all";
+    if (Object.hasOwn(TASK_LABEL, params.get("task"))) state.task = params.get("task");
+    if (state.labels.some(([id]) => id === params.get("domain"))) state.domain = params.get("domain");
     if (["working", "coming"].includes(params.get("status"))) state.status = params.get("status");
     run();
   }
