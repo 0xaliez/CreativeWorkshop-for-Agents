@@ -908,13 +908,6 @@ def _convert_to_srgb_losslessly(img):
         try:
             src_profile = ImageCms.ImageCmsProfile(io.BytesIO(icc_bytes))
             srgb_profile = ImageCms.createProfile("sRGB")
-            if img.mode == "RGBA":
-                alpha = img.getchannel("A")
-                rgb_converted = ImageCms.profileToProfile(
-                    img.convert("RGB"), src_profile, srgb_profile, outputMode="RGB"
-                )
-                rgb_converted.putalpha(alpha)
-                return rgb_converted
             return ImageCms.profileToProfile(img, src_profile, srgb_profile, outputMode="RGB")
         except Exception:
             pass
@@ -923,13 +916,23 @@ def _convert_to_srgb_losslessly(img):
 
 def _optimize_color_mode_losslessly(img):
     """Normalize color mode to sRGB RGB/RGBA and drop fully opaque redundant alpha channels."""
+    alpha = None
+    if img.mode == "I;16" and "transparency" in img.info:
+        opacity = [255] * 65536
+        opacity[img.info["transparency"]] = 0
+        alpha = img.convert("I").point(opacity, mode="L")
+        img = img.convert("L")
+        img.info.pop("transparency", None)
+    elif _has_alpha(img):
+        if img.mode not in ("LA", "RGBA"):
+            img = img.convert("LA" if img.mode in ("1", "L") else "RGBA")
+        alpha = img.getchannel("A")
+        img = img.getchannel("L") if img.mode == "LA" else img.convert("RGB")
     img = _convert_to_srgb_losslessly(img)
-    if img.mode in ("P", "LA", "PA"):
-        img = img.convert("RGBA")
-    elif img.mode not in ("RGB", "RGBA"):
+    if img.mode != "RGB":
         img = img.convert("RGB")
-    if img.mode == "RGBA" and img.getchannel("A").getextrema() == (255, 255):
-        return img.convert("RGB")
+    if alpha is not None and alpha.getextrema()[0] < 255:
+        img.putalpha(alpha)
     return img
 
 
@@ -946,46 +949,9 @@ def compress_web_budget(image_ref, s, output_dir):
     max_size_bytes = max_size_kb * 1024
     strict_lossless = bool(s.get("strict_lossless", False))
 
-    ext = os.path.splitext(file_path)[1].lower()
-    if ext in (".psd", ".psb"):
-        try:
-            from psd_tools import PSDImage
-            psd = PSDImage.open(file_path)
-            original_dimensions = (psd.width, psd.height)
-            img = None
-            for loader in (psd.composite, psd.topil):
-                try:
-                    img = loader()
-                    if img is not None:
-                        break
-                except Exception:
-                    pass
-            if img is None:
-                with Image.open(file_path) as raw_img:
-                    img = raw_img.copy()
-            if hasattr(psd, "icc_profile") and psd.icc_profile and "icc_profile" not in img.info:
-                try:
-                    img.info["icc_profile"] = psd.icc_profile.tobytes()
-                except Exception:
-                    pass
-            if img.size != original_dimensions:
-                img = img.crop((0, 0, original_dimensions[0], original_dimensions[1]))
-        except ImportError:
-            with Image.open(file_path) as raw_img:
-                img = ImageOps.exif_transpose(raw_img)
-                original_dimensions = img.size
-                img.load()
-                img = img.copy()
-    else:
-        with Image.open(file_path) as raw_img:
-            icc_bytes = raw_img.info.get("icc_profile")
-            img = ImageOps.exif_transpose(raw_img)
-            original_dimensions = img.size
-            img.load()
-            img = img.copy()
-            if icc_bytes and "icc_profile" not in img.info:
-                img.info["icc_profile"] = icc_bytes
-
+    with Image.open(file_path) as source:
+        img = ImageOps.exif_transpose(source)
+    original_dimensions = img.size
     img = _optimize_color_mode_losslessly(img)
 
     # Stage 1: Strict mathematical lossless WebP (exact RGB)
