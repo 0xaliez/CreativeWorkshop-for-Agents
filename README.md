@@ -15,6 +15,7 @@
 
 [![Checks](https://github.com/imagine-art/CreativeWorkshop-for-Agents/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/imagine-art/CreativeWorkshop-for-Agents/actions/workflows/checks.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-6A3FE0.svg?style=flat-square)](LICENSE)
+[![Discord Community](https://img.shields.io/badge/Discord-Join%20Community-5865F2.svg?style=flat-square&logo=discord&logoColor=white)](https://discord.gg/5baxpwGGR8)
 [![Open Source Graphics & Creative Tools](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fimagine-art.github.io%2FCreativeWorkshop-for-Agents%2Fdata%2Fstats.json&query=%24.badge&label=Live%20Tools&color=8B6BFF&style=flat-square)](https://imagine-art.github.io/CreativeWorkshop-for-Agents/)
 
 <h3><a href="https://imagine-art.github.io/CreativeWorkshop-for-Agents/">Explore the Complete Graphics & Creative Catalog →</a></h3>
@@ -255,7 +256,7 @@ CreativeWorkshop is built by and for the open-source creative and graphics commu
 | Add a reusable creative workflow | one file in `recipes/` |
 | Add a new media type | `spec/media-types/` |
 
-Start with [CONTRIBUTING.md](CONTRIBUTING.md), [request a capability](../../issues/new?template=utility-request.yml), or [suggest an open-source engine](../../issues/new?template=tool-suggestion.yml). Sign commits with `git commit -s`.
+Start with [CONTRIBUTING.md](CONTRIBUTING.md), join the [ImagineArt Open-Source Discord](https://discord.gg/5baxpwGGR8) for showcases, bounties, and fast PR reviews, [request a capability](../../issues/new?template=utility-request.yml), or [suggest an open-source engine](../../issues/new?template=tool-suggestion.yml). Sign commits with `git commit -s`.
 
 [GOVERNANCE.md](GOVERNANCE.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [SECURITY.md](SECURITY.md)
 
