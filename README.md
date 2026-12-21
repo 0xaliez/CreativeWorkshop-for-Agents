@@ -9,8 +9,8 @@
 
 # Everything creative. One toolbox.
 
-**Built for people and AI agents. Ask for what you want: crop it, trace it, master it, render it.**<br />
-**CreativeWorkshop runs the best open-source tool for the job.**<br />
+**A creative toolbox built for designers and AI agents. Hand it to Claude (or any AI agent) and equip it with the most powerful open-source creative tools from repositories around the world.**<br />
+**Whether it is 3D mesh optimization or a quick image crop, your agent reaches for the right tool every time.**<br />
 **Snap utilities into recipes, nest recipes into bigger ones, and build anything from one small step to a full production.**
 
 [![Checks](https://github.com/imagine-art/CreativeWorkshop-for-Agents/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/imagine-art/CreativeWorkshop-for-Agents/actions/workflows/checks.yml)
@@ -37,8 +37,11 @@
 
 ## Simple on the surface. A whole workshop underneath.
 
-Every creative tool you need already exists. It's just scattered across thousands of repositories,
-languages and licenses. CreativeWorkshop gathers them into one box with one way in.
+Every creative tool a designer or engineer needs already exists, scattered across thousands of
+open-source repositories, languages, and licenses. CreativeWorkshop gathers the best of them into
+one toolbox you can hand straight to Claude, Cursor, Codex, or run yourself, so every task from
+3D mesh optimization and video editing to PDF signing and image cropping runs with the right
+production tool.
 
 | Promise | What it means for you |
 | :--- | :--- |
