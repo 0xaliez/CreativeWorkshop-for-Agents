@@ -2,99 +2,112 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo-on-dark.svg">
-  <img src="docs/brand/logo-on-light.svg" alt="CreativeWorkshop" width="460">
+  <img src="docs/brand/logo-on-light.svg" alt="CreativeWorkshop: All-In-One Open-Source Graphics and Creative Toolbox for AI" width="460">
 </picture>
 
 <br />
 
-# CreativeWorkshop: Infinite Creative Power for Your AI.
+# CreativeWorkshop: Every Graphics & Creative Tool on Earth. One AI Toolbox.
 
-**Give Claude (or any AI) the world's strongest open-source creative engines in one unstoppable toolbox.**<br />
-**Images, Video, Audio, 3D, Vector, PDF, Fonts, Color, and Privacy. Combine any tool with any other for millions of creative workflows from a single prompt.**<br />
-**100% free. 100% private. Runs locally on your machine. No cloud uploads. No subscriptions. No limits.**
+**The ultimate all-in-one open-source graphics, design, and media repository for Claude, AI agents, and creators.**<br />
+**Uniting the world's strongest open-source engines for photo editing, AI background removal, video production, audio mastering, 3D modeling, vector graphics, PDF automation, typography, and color science. Chain any tool with any other to unlock millions of creative workflows from a single prompt.**<br />
+**100% free. 100% offline. 100% private. Zero cloud uploads. Zero subscriptions. Zero limits.**
 
 [![Checks](https://github.com/imagine-art/CreativeWorkshop-for-Agents/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/imagine-art/CreativeWorkshop-for-Agents/actions/workflows/checks.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-6A3FE0.svg?style=flat-square)](LICENSE)
-[![Open Source Creative Engines](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fimagine-art.github.io%2FCreativeWorkshop-for-Agents%2Fdata%2Fstats.json&query=%24.badge&label=Live%20Tools&color=8B6BFF&style=flat-square)](https://imagine-art.github.io/CreativeWorkshop-for-Agents/)
+[![Open Source Graphics & Creative Tools](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fimagine-art.github.io%2FCreativeWorkshop-for-Agents%2Fdata%2Fstats.json&query=%24.badge&label=Live%20Tools&color=8B6BFF&style=flat-square)](https://imagine-art.github.io/CreativeWorkshop-for-Agents/)
 
-<h3><a href="https://imagine-art.github.io/CreativeWorkshop-for-Agents/">Explore the Creative Toolbox →</a></h3>
+<h3><a href="https://imagine-art.github.io/CreativeWorkshop-for-Agents/">Explore the Complete Graphics & Creative Catalog →</a></h3>
 
-[Start in 10 Seconds](#start-in-10-seconds) • [What Your AI Can Do](#every-creative-discipline-one-toolbox) • [Instant Workflows](#millions-of-workflows-built-in-shortcuts) • [FAQ](#faq) • [Developers](#for-developers-and-power-users) • [Contribute](#contribute) • [Pioneers](#pioneers)
-
-<br />
-
-<img src="docs/assets/hero.png" alt="CreativeWorkshop visual output showcase" width="100%" />
+[Start in 10 Seconds](#start-in-10-seconds) • [Replace Paid Suites](#the-all-in-one-open-source-creative-suite-for-ai-and-creators) • [Every Graphics & Media Tool](#every-graphics-design-and-media-discipline-in-one-repository) • [Instant Workflows](#millions-of-workflows-instant-studio-shortcuts) • [FAQ](#frequently-asked-questions) • [Developers](#for-developers-and-ai-agent-power-users) • [Pioneers](#pioneers)
 
 <br />
+
+<img src="docs/assets/hero.png" alt="CreativeWorkshop all-in-one graphics and creative toolbox showcase" width="100%" />
+
+<br />
 <br />
 
-<a href="https://imagine-art.github.io/CreativeWorkshop-for-Agents/"><img src="https://imagine-art.github.io/CreativeWorkshop-for-Agents/assets/stats.svg" alt="CreativeWorkshop live growth across every creative discipline" width="100%" /></a>
+<a href="https://imagine-art.github.io/CreativeWorkshop-for-Agents/"><img src="https://imagine-art.github.io/CreativeWorkshop-for-Agents/assets/stats.svg" alt="CreativeWorkshop live growth across every graphics and creative discipline" width="100%" /></a>
 
 </div>
 
 ---
 
-## Stop Juggling 20 Creative Apps. Hand Your AI One Master Toolbox.
+## The All-In-One Open-Source Creative Suite for AI and Creators
 
-The world's greatest creative tools already exist across open source, built by legendary engineers and artists over decades. They were just trapped in dozens of separate apps and repositories.
+Every legendary graphics and media engine on Earth already exists in open source, built by world-class engineers over decades. Until now, they were scattered across dozens of separate apps, paid subscriptions, and clunky websites.
 
-**CreativeWorkshop brings them all together into one unified creative powerhouse.** Hand it to **Claude** (or any AI assistant) and turn plain English into studio-grade creative production.
+**CreativeWorkshop puts the entire open-source graphics and creative universe into one unstoppable GitHub repository.** Hand it to **Claude** (or any AI) and turn plain English into full-scale graphic design, photo editing, video production, podcast mastering, 3D engineering, and document publishing.
 
-### Just Ask. Watch It Happen.
+### Replace Paid Creative Subscriptions & 50 Scattered Web Tools
 
-| What you tell your AI | What CreativeWorkshop executes locally |
+| Instead of paying for or hunting across... | Hand one prompt to CreativeWorkshop (100% free & offline) |
 | :--- | :--- |
-| *"Remove the background from 500 product photos and crop them tight."* | Runs offline AI cutout + tight subject framing across the entire folder. |
-| *"Turn this widescreen clip into a 9:16 Reel with subtitles burned in."* | Detects scenes, reframes to vertical 9:16, burns clean subtitles, exports ready to post. |
-| *"Turn this rough photo into a crisp, clean SVG brand logo."* | Resizes, simplifies palette, traces smooth vector paths, optimizes the final SVG. |
-| *"Clean the background noise from my podcast and master it for Spotify."* | Strips hum, clicks, and room noise, applies EQ, compression, and broadcast LUFS loudness. |
-| *"Fix this broken 3D STL file so it prints cleanly."* | Repairs non-manifold geometry, verifies volume and dimensions, exports print-ready mesh. |
-| *"OCR this scanned contract, redact private info permanently, and sign it."* | Builds searchable OCR text, burns redactions out permanently, applies a cryptographic signature, compresses PDF. |
+| **Photo editors & AI cutout sites**<br/>*(Photoshop batch workflows, Remove.bg, TinyPNG, online LUT tools)* | Offline AI background removal, auto subject cutouts, 3D LUT color grading, retouching, denoising, sprite sheets, seamless textures, lossless compression, batch processing on 1,000+ photos. |
+| **Video editors & social clip makers**<br/>*(Premiere Pro workflows, CapCut, HandBrake, subtitle burners)* | Automatic video scene-cut detection, 9:16 vertical Reels/TikTok/Shorts reframing, subtitle burn-in, LUT video grading, stabilization, speed control, video-to-GIF, fast compression. |
+| **Vector graphics & brand tools**<br/>*(Illustrator image trace, SVG optimizers, QR & barcode generators)* | Photo-to-SVG logo vectorization, SVG palette recolor, SVG minification, font-to-outline conversion, PDF-to-SVG, crisp SVG rendering, QR codes, retail barcodes. |
+| **Audio & podcast studios**<br/>*(Audition chains, Audacity filters, online vocal cleaners)* | Background noise, hum, and click removal, broadcast LUFS loudness mastering for Spotify, YouTube, and Apple Podcasts, EQ, compression, multi-track mixing, BPM/pitch analysis, waveforms. |
+| **PDF, OCR & document suites**<br/>*(Acrobat Pro, Smallpdf, Adobe Sign, paid OCR converters)* | Searchable OCR PDFs from scans, permanent unrecoverable redaction, cryptographic PDF digital signing and verification, heavy compression, PDF to Word (DOCX), Markdown, HTML, table extraction. |
+| **3D, font & color utilities**<br/>*(MeshLab, online 3D converters, FontSquirrel, contrast checkers)* | GLB/glTF/OBJ/STL/PLY/3MF conversion, watertight 3D-print mesh repair, TTF/OTF/WOFF2 font conversion and subsetting, WCAG contrast checks, colorblind simulation, EXIF stripping, C2PA trust. |
 
-### Why Creators and Teams Switch Immediately
+---
 
-- **Infinite combinations, zero ceilings:** Every tool chains directly into every other tool. Combine photo cutouts, color grading, video reframing, audio mastering, 3D mesh optimization, vector tracing, and PDF publishing into **millions of possible workflows**.
-- **Best-in-class open-source engines:** Powered by the world's most trusted creative engines (FFmpeg, Pillow, rembg, Trimesh, PyMuPDF, RapidOCR, FontTools, HarfBuzz, resvg, vtracer, Librosa, C2PA, and growing every week).
-- **100% private and offline:** Your client files, raw footage, brand assets, and contracts never leave your computer. Zero cloud uploads. Zero watermarks. Zero paywalls.
-- **Zero bloat:** Nothing giant downloads up front. Each engine activates automatically the exact moment you need it.
-- **Built for one file or ten thousand:** Run a single quick edit or batch-process an entire production folder with identical studio quality every time.
+## Just Ask. Watch It Execute.
+
+| What you tell Claude (or any AI) | What CreativeWorkshop executes locally in seconds |
+| :--- | :--- |
+| *"Remove the background from 500 product photos and crop them tight."* | Runs offline AI cutout + tight subject framing across the entire folder automatically. |
+| *"Turn this widescreen clip into a 9:16 Reel with subtitles burned in."* | Detects scenes, reframes to vertical 9:16, burns sharp subtitles, exports ready to publish. |
+| *"Turn this rough sketch into a crisp, clean SVG brand logo."* | Resizes, simplifies color palette, traces smooth vector curves, optimizes the final SVG. |
+| *"Clean the room noise from my podcast and master it for Spotify."* | Strips hum, clicks, and noise, applies studio EQ, compression, and broadcast LUFS loudness. |
+| *"Fix this broken 3D STL model so it prints cleanly."* | Repairs non-manifold geometry, verifies watertight volume and dimensions, exports print-ready mesh. |
+| *"OCR this scanned contract, redact private info permanently, and sign it."* | Builds searchable OCR text, removes redacted text permanently, applies digital signature, compresses PDF. |
+
+### Built to Be the Only Creative Toolbox You Ever Need
+
+- **Infinite power through chaining:** Every single tool connects seamlessly into every other tool. Combine cutouts, color grading, video reframing, audio mastering, 3D mesh repair, vector tracing, and PDF publishing into **millions of possible workflows**.
+- **World-leading open-source engines inside:** Powered directly by FFmpeg, Pillow, rembg, Trimesh, PyMuPDF, RapidOCR, FontTools, HarfBuzz, resvg, vtracer, Librosa, C2PA, pdfcpu, pyHanko, and dozens more expanding every week.
+- **100% private, 100% offline:** Client artwork, raw video, unreleased products, and legal contracts never touch a cloud server. Zero uploads. Zero watermarks. Zero paywalls.
+- **Instant & lightweight:** No bloated 10 GB installer. Each graphics or media engine activates automatically the exact moment you need it.
+- **One file or ten thousand:** Run a quick single edit or automate an entire studio folder with identical production quality every time.
 
 ---
 
 ## Start in 10 Seconds
 
-No complex setup. No software hunting.
-
-1. **Paste this repo link into Claude** (or any AI assistant) and describe what you want done to your files.
-2. **Or browse the [Interactive Creative Catalog](https://imagine-art.github.io/CreativeWorkshop-for-Agents/)**, search in plain words (like *"remove background"*, *"photo to SVG"*, *"vertical video"*, or *"repair 3D mesh"*), and click **Give to AI**.
+1. **Paste this repository link into Claude** (or any AI assistant) and describe what you want to design, edit, convert, or optimize.
+2. **Or open the [Interactive Graphics & Creative Catalog](https://imagine-art.github.io/CreativeWorkshop-for-Agents/)**, type what you need in plain words (like *"remove background"*, *"photo to SVG"*, *"vertical video"*, or *"repair 3D mesh"*), and click **Give to AI**.
 
 ---
 
-## Every Creative Discipline. One Toolbox.
+## Every Graphics, Design, and Media Discipline in One Repository
 
-**[Browse and search every live tool →](https://imagine-art.github.io/CreativeWorkshop-for-Agents/)** Every capability below runs 100% locally on **macOS, Windows, and Linux**, tested automatically on every update.
+**[Search every live graphics & creative tool interactively →](https://imagine-art.github.io/CreativeWorkshop-for-Agents/)** Every capability runs 100% locally on **macOS, Windows, and Linux**, verified continuously by automated quality checks.
 
-| Discipline | Studio-Grade Capabilities Ready Today |
+| Creative & Graphics Discipline | Complete Offline Capabilities Ready Right Now |
 | :--- | :--- |
-| **Photo, AI Cutouts & Visual Effects** | Offline AI background removal, automatic subject cutout and tight cropping, offline image OCR text extraction, photo-to-SVG vector tracing, lossless and lossy PNG/JPG/WebP image compression, animated GIF creation and optimization, sprite sheet packing, seamless tileable textures, 3D LUT cinematic color grading, denoising, sharpening, edge detection, perspective warp, smart crop, resize, retouch, blend modes, alpha masks, overlays, watermarks, photo collages, image slicing, color palette extraction, perceptual duplicate detection, visual quality scoring (SSIM/PSNR). |
-| **Video Production & Social Formats** | Automatic video scene-cut detection, 9:16 vertical video reframing for Reels, TikTok, and YouTube Shorts, precision trim, split, cut, merge, subtitle burn-in, SRT and VTT subtitle conversion, text and logo overlays, split-screen stacking, 3D LUT video color grading, video compression, speed ramping and frame-rate conversion, video stabilization (deshake), video-to-GIF and animated WebP, frame extraction and timelapse assembly, auto thumbnails, video contact sheets, audio extraction and mute. |
-| **Audio & Podcast Studio** | Complete podcast cleanup, background noise removal (denoise), hum and click removal (dehum/declick), broadcast LUFS loudness mastering for Spotify, Apple Podcasts, and YouTube, parametric EQ, dynamic compression, peak limiting, trim, split, crossfade merge, multi-track audio mixing, automatic silence trimming, fade in/out, pitch shift, tempo time-stretch, WAV/MP3/FLAC/OGG/AAC conversion, BPM and tempo detection, beat tracking, pitch analysis, studio waveform and spectrogram rendering. |
-| **PDF, OCR & Document Automation** | Searchable OCR PDF creation from scans, heavy PDF compression, merge, split, extract, reorder, rotate, and delete pages, permanent unrecoverable PDF redaction, cryptographic PDF digital signing and signature verification, PDF encryption and password removal, watermarks, page numbering, form extraction, flatten and repair corrupted PDFs, high-DPI PDF page rendering to PNG, table and image extraction, PDF to Word (DOCX), PDF to Markdown, PDF to HTML, Word/PowerPoint/Excel/HTML to Markdown, HTML to PDF, Markdown to PDF, spreadsheet conversion, publication-grade PDF typesetting. |
-| **3D Models & Mesh Optimization** | Universal 3D format conversion across GLB, glTF, OBJ, STL, PLY, OFF, and 3MF; automatic 3D mesh repair and watertight fixing for 3D printing; geometry inspection, topology checks, exact dimensions and volume measurement; precision scaling, rotation, and 3D transforms. |
-| **Vector Graphics, SVG & Branding** | SVG minification and web optimization, instant SVG palette recoloring, SVG crop-to-artwork bounds, path normalization, convert SVG fonts to vector outlines, PDF to editable SVG, crisp SVG to PNG and SVG to PDF rendering, high-resolution QR code generation, retail barcode generation, crisp text-to-image rendering. |
-| **Fonts & Typography Engineering** | Instant font conversion across TTF, OTF, WOFF, and WOFF2 web fonts, generate static font files from variable fonts, font subsetting for lightning-fast website loading, font family renaming, glyph-to-SVG extraction, OpenType quality assurance checks, Unicode coverage inspection, HarfBuzz text shaping and layout measurement. |
-| **Color Science & Accessibility** | Precision conversion across OKLCH, HSL, RGB, and HEX color spaces, WCAG accessibility contrast verification, colorblind vision simulation, algorithmic color harmony and tint/shade ramp generation, ICC color profile inspection, custom 3D LUT creation and conversion, 30,000+ named color matching. |
-| **Privacy, Metadata & Authenticity** | Inspect, edit, and completely strip EXIF, IPTC, and XMP camera/GPS metadata for privacy-safe publishing, verify true file formats by binary signatures, generate cryptographic checksums, sign and verify C2PA Content Credentials for media authenticity. |
+| **Graphic Design, Photo Editing & AI Cutouts** | Offline AI background removal, automatic subject cutout and auto-crop, offline image OCR text extraction, photo-to-SVG vector tracing, lossless and lossy PNG/JPG/WebP image optimization, animated GIF creation and compression, game sprite sheet packing, seamless tileable texture generation, 3D LUT cinematic color grading, denoising, sharpening, edge detection, perspective correction and warp, smart crop, resize, retouch, blend modes, alpha masking, watermarks, overlays, photo collages, image slicing, brand color palette extraction, perceptual duplicate detection, visual quality scoring (SSIM/PSNR). |
+| **Video Production, Motion & Social Formats** | Automatic video scene-cut detection, 9:16 vertical video reframing for Instagram Reels, TikTok, and YouTube Shorts, precision trim, split, cut, concat/merge, subtitle burn-in, SRT and VTT subtitle conversion, text and logo overlays, split-screen side-by-side stacking, 3D LUT video color grading, video compression, speed ramping and frame-rate conversion, video stabilization (deshake), video-to-GIF and animated WebP, frame extraction and timelapse assembly, auto thumbnails, video contact sheets, audio mute and extraction. |
+| **Audio Engineering & Podcast Mastering** | One-click podcast cleanup, background noise removal (denoise), hum and click removal (dehum/declick), broadcast LUFS loudness mastering for Spotify, Apple Podcasts, and YouTube, parametric EQ, dynamic compression, peak limiting, precision trim, split, crossfade merge, multi-track audio mixing, automatic silence removal, fade in/out, pitch shift, tempo time-stretch, WAV/MP3/FLAC/OGG/AAC conversion, BPM and tempo detection, beat tracking, pitch analysis, studio waveform and spectrogram rendering. |
+| **PDF, OCR & Document Automation** | Searchable OCR PDF creation from scans, heavy PDF compression, merge, split, extract, reorder, rotate, and delete pages, permanent unrecoverable PDF redaction, cryptographic PDF digital signing and signature verification, PDF encryption and password removal, watermarks, page numbering, form field extraction, flatten and repair corrupted PDFs, high-DPI PDF page rendering to PNG, table and embedded image extraction, PDF to Word (DOCX), PDF to Markdown, PDF to HTML, Word/PowerPoint/Excel/HTML to Markdown, HTML to PDF, Markdown to PDF, spreadsheet conversion, publication-grade PDF typesetting. |
+| **3D Graphics, Models & Mesh Optimization** | Universal 3D model conversion across GLB, glTF, OBJ, STL, PLY, OFF, and 3MF; automatic 3D mesh repair and watertight fixing for 3D printing; geometry inspection, topology checks, exact dimensions and volume measurement; precision 3D scaling, rotation, and transforms. |
+| **Vector Graphics, SVG & Brand Assets** | SVG minification and web optimization, instant SVG color palette swapping, SVG crop-to-artwork bounds, path normalization, convert SVG text to vector outlines, PDF to editable SVG, crisp SVG to PNG and SVG to PDF rendering, high-resolution QR code generation, retail barcode generation, crisp typography-to-image rendering. |
+| **Typography & OpenType Font Engineering** | Instant font conversion across TTF, OTF, WOFF, and WOFF2 web fonts, generate static font files from variable fonts, font subsetting for lightning-fast website performance, font family renaming, glyph-to-SVG extraction, OpenType quality assurance checks, Unicode coverage inspection, HarfBuzz text shaping and measurement. |
+| **Color Science, Grading & Accessibility** | Precision conversion across OKLCH, HSL, RGB, and HEX color spaces, WCAG accessibility contrast verification, colorblind vision simulation, algorithmic color harmony and tint/shade ramp generation, ICC color profile inspection, custom 3D LUT creation and format conversion, 30,000+ named color matching. |
+| **Media Privacy, Metadata & Content Trust** | Inspect, edit, and completely strip EXIF, IPTC, and XMP camera/GPS metadata for privacy-safe sharing, verify true file formats by binary signatures, generate cryptographic checksums, sign and verify C2PA Content Credentials for verified media authenticity. |
 
-**Expanding nonstop:** AI image upscaling, offline speech-to-text transcription, AI audio stem separation, Blender 3D rendering, and generative media pipelines are next on the [roadmap](docs/research/coverage.md). Missing a creative tool you love? [Request it here](../../issues/new?template=tool-suggestion.yml).
+**Supported formats in one box:** `PNG` · `JPG` · `JPEG` · `WebP` · `GIF` · `TIFF` · `SVG` · `MP4` · `MOV` · `WebM` · `MKV` · `SRT` · `VTT` · `WAV` · `MP3` · `FLAC` · `OGG` · `AAC` · `PDF` · `DOCX` · `PPTX` · `XLSX` · `HTML` · `Markdown` · `GLB` · `glTF` · `OBJ` · `STL` · `PLY` · `OFF` · `3MF` · `TTF` · `OTF` · `WOFF` · `WOFF2` · `CUBE LUT` · `ICC` · `EXIF` · `C2PA`
+
+**Expanding toward every creative tool on Earth:** AI image upscaling, offline speech-to-text transcription, AI audio stem separation, Blender 3D rendering, and generative media pipelines are next on the [open roadmap](docs/research/coverage.md). Want another open-source graphics engine added? [Request it here](../../issues/new?template=tool-suggestion.yml).
 
 ---
 
-## Millions of Workflows. Built-In Shortcuts.
+## Millions of Workflows. Instant Studio Shortcuts.
 
-Because every tool speaks the same visual language, your AI can chain any sequence of steps together on the fly, unlocking **millions of unique creative pipelines**.
+Because every graphics and media tool connects directly into every other tool, your AI can chain any combination together on demand, unlocking **millions of unique creative pipelines** without writing code.
 
-CreativeWorkshop also ships with ready-to-run **Studio Shortcuts** you can trigger instantly on one file or thousands:
+CreativeWorkshop also ships with ready-to-run **Studio Shortcuts** you can trigger on one asset or an entire folder:
 
 | Category | One-Command Studio Workflows |
 | :--- | :--- |
@@ -104,24 +117,26 @@ CreativeWorkshop also ships with ready-to-run **Studio Shortcuts** you can trigg
 
 ---
 
-## FAQ
+## Frequently Asked Questions
 
-- **How do I give Claude or another AI these creative superpowers?**
-  Simply share this GitHub repository URL with your AI assistant, or open the [Creative Catalog](https://imagine-art.github.io/CreativeWorkshop-for-Agents/), search for what you need, and click **Give to AI**.
-- **Is CreativeWorkshop really free, open source, and offline?**
-  Yes. It is Apache-2.0 open source and executes 100% locally on your own hardware. No subscriptions, no per-file credits, no API keys required, and no files ever uploaded to external servers.
-- **Does it work on macOS, Windows, and Linux?**
-  Yes. Every tool and workflow is built and tested continuously across macOS, Windows, and Linux.
-- **Will it eat gigabytes of disk space?**
-  No. Only the exact engine needed for the task you ask for is fetched on first use, isolated cleanly so it never clutters your computer.
-- **Can I add my favorite open-source creative tool?**
-  Yes. Every open-source engine drops into one self-contained folder without touching the core system. See [CONTRIBUTING.md](CONTRIBUTING.md).
+- **Is there a single GitHub repository that has every graphics and creative tool in one place?**
+  Yes. CreativeWorkshop is built to be the one unified open-source GitHub repository bringing together the world's best graphics, photo editing, video production, audio mastering, 3D mesh, vector SVG, font, color science, and PDF tools in a single AI-ready toolbox.
+- **How do I give Claude or another AI agent full graphic design and media capabilities?**
+  Share this GitHub repository URL with Claude (or any AI assistant), or browse the [Interactive Catalog](https://imagine-art.github.io/CreativeWorkshop-for-Agents/), search for any creative task, and click **Give to AI**.
+- **Can CreativeWorkshop replace paid creative subscriptions and scattered online file converters?**
+  For everyday production tasks like AI background removal, batch image optimization, vertical social video editing, subtitle burn-in, podcast mastering, SVG vectorization, PDF OCR/redaction/signing, 3D mesh repair, and web font conversion, yes, completely free and offline.
+- **Is CreativeWorkshop 100% free, open source, private, and offline?**
+  Yes. It is Apache-2.0 open source and runs entirely on your own machine with zero subscriptions, zero API fees, zero watermarks, and zero cloud file uploads.
+- **Does it work on macOS, Windows, and Linux without huge downloads?**
+  Yes. Every engine installs lazily into its own clean isolated sandbox only the first time you ask for it, tested continuously on macOS, Windows, and Linux.
+- **Can I add another open-source graphics or creative tool to the repository?**
+  Yes. Every open-source engine drops into one self-contained folder without modifying the core system. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---
 
-## For Developers and Power Users
+## For Developers and AI Agent Power Users
 
-Everything under the hood is clean, modular, deterministic, and built for AI coding agents, terminal automation, and permanent workspace integration.
+Under the hood, CreativeWorkshop is modular, deterministic, cached, and ready for terminal pipelines and permanent AI workspace integration.
 
 <details>
 <summary><strong>Permanent AI agent setup (Claude Desktop, Claude Code, Cursor, Codex, Windsurf, MCP)</strong></summary>
@@ -230,11 +245,11 @@ Full engineering design: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Contribute
 
-CreativeWorkshop is built by and for the open-source creative community. Every new engine or workflow multiplies what every AI and creator can build.
+CreativeWorkshop is built by and for the open-source creative and graphics community. Every new engine or workflow multiplies what every AI and creator can build.
 
 | Contribution | Where it goes |
 | :--- | :--- |
-| Add an open-source creative engine | `catalog/` · `spec/capabilities/` · `providers/<tool>/` |
+| Add an open-source graphics or media engine | `catalog/` · `spec/capabilities/` · `providers/<tool>/` |
 | Add a reusable creative workflow | one file in `recipes/` |
 | Add a new media type | `spec/media-types/` |
 
