@@ -21,6 +21,7 @@
     Document: "file.pdf", Font: "font.ttf", Mesh: "model.glb", Subtitle: "captions.srt",
     Text: "text.txt", Data: "data.json", Palette: "colors.palette", LUT: "look.cube",
     ColorProfile: "profile.icc", Archive: "files.zip", Any: "file.png",
+    LayeredImage: "character.psd", Rig: "character.rig",
   };
   const EXAMPLE_FILES = {
     "document.convert.markup": "article.md",
@@ -29,6 +30,7 @@
     "document.convert.office-format": "sheet.xlsx",
     "image.animated.optimize": "animation.gif",
     "image.animated.extract-frames": "animation.gif",
+    "image.layers.to-psd": "character.ai",
   };
   const MODES = { first: "Mac / Linux", windows: "Windows", ai: "Give to AI", local: "Local repo" };
   const STATUS = { working: "Works now", mapped: "Coming", gap: "No tool yet" };
@@ -45,15 +47,21 @@
 
   function runSpec(item) {
     const id = item.id;
-    const file = EXAMPLE_FILES[id] || FILES[item.input];
+    const conversion = id === "image.format.convert" &&
+      input.value.trim().toLowerCase().match(/^(?:convert\s+)?(png|jpe?g|webp|tiff?)\s+(?:in)?to\s+(png|jpe?g|webp|tiff?)$/);
+    const file = conversion ? "photo." + conversion[1] : EXAMPLE_FILES[id] || FILES[item.input];
+    const format = conversion && ({ jpg: "jpeg", tif: "tiff" }[conversion[2]] || conversion[2]);
+    const settings = format ? " --format " + format : "";
     const password = id === "document.pdf.encrypt" || id === "document.pdf.decrypt";
-    const command = password ? "describe " + id : "run " + id + " " + file;
+    const command = password || !file ? "describe " + id : "run " + id + " " + file + settings;
     const note = password
       ? "Review the settings, then use <code>run</code> with your PDF and your own passwords. The defaults are public."
+      : !file ? "Check the input type and settings before running this utility."
       : 'Replace <code>' + esc(file) + '</code> with your file. <a href="reference.html#' + esc(id) + '">View settings</a>';
     if (mode === "ai") {
       return {
-        code: 'Use CreativeWorkshop (' + REPO + ') to run ' + id + ' on my file. Check the settings with cw describe ' +
+        code: 'Use CreativeWorkshop (' + REPO + ') to run ' + id + ' on my file' +
+          (settings ? ' with' + settings : '') + '. Check the settings with cw describe ' +
           id + ' and show me the plan before running it. Save the result as a new file.' +
           (password ? ' Stop before entering credentials. The default passwords are public.' : ''),
         note: 'Paste this into Claude, Cursor, ChatGPT, or any AI assistant. <a href="' + REPO + '/blob/main/interfaces/interface-mcp/README.md">MCP setup</a>',

@@ -65,19 +65,30 @@ class Registry:
         return None, unique or fitting[:8]
 
     def search(self, text="", input_type=None, output_type=None):
-        words = [w for w in text.lower().replace(".", " ").split() if w]
+        aliases = {"jpg": "jpeg", "tif": "tiff"}
+        terms = text.lower().replace(".", " ").split()
+        if len(terms) == 4 and terms[0] == "convert" and terms[2] in ("to", "into"):
+            terms = terms[1:]
+        words = [aliases.get(w, w) for w in terms if w not in ("a", "an", "the", "to", "into", "from")]
+        source = terms[0] if len(terms) == 3 and terms[1] in ("to", "into") else None
         found = []
         for b in self.blocks():
-            if input_type and _primary(b["inputs"])[1] not in (input_type, "Any"):
+            incoming = _primary(b["inputs"])[1]
+            if input_type and incoming not in (input_type, "Any"):
                 continue
             result = _primary(b["outputs"])[1]
             if output_type and result != output_type and not (result == "Any" and input_type == output_type):
                 continue
             haystack = f"{b['id']} {b['summary']}".lower()
-            score = sum(w in haystack for w in words)
-            if score or not words:
-                found.append((-score, b["id"], b))
-        return [b for _, _, b in sorted(found)]
+            formats = {aliases.get(f, f) for f in b["settings"].get("format", {}).get("enum", [])}
+            score = sum(w in haystack or w in formats for w in words)
+            if score or not terms:
+                accepts = source in self.types.get(incoming, {}).get("extensions", [])
+                target = bool(words) and words[-1] in formats
+                converts = target and "convert" in b["id"].split(".")
+                found.append((-score, not accepts, not converts, not (accepts and target),
+                              b["level"] if accepts else 0, b["id"], b))
+        return [b for *_, b in sorted(found)]
 
     # ------------------------------------------------------------ loading
 
