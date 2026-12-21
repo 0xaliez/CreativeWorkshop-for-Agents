@@ -901,6 +901,155 @@ def inspect_color_profile(icc_path, output_dir):
             "props": {"color_space": data["color_space"], "description": data["description"]}}
 
 
+def _convert_to_srgb_losslessly(img):
+    """Convert embedded CMYK or wide-gamut ICC profiles to sRGB so colors stay true after stripping ICC."""
+    icc_bytes = img.info.get("icc_profile")
+    if icc_bytes:
+        try:
+            src_profile = ImageCms.ImageCmsProfile(io.BytesIO(icc_bytes))
+            srgb_profile = ImageCms.createProfile("sRGB")
+            if img.mode == "RGBA":
+                alpha = img.getchannel("A")
+                rgb_converted = ImageCms.profileToProfile(
+                    img.convert("RGB"), src_profile, srgb_profile, outputMode="RGB"
+                )
+                rgb_converted.putalpha(alpha)
+                return rgb_converted
+            return ImageCms.profileToProfile(img, src_profile, srgb_profile, outputMode="RGB")
+        except Exception:
+            pass
+    return img
+
+
+def _optimize_color_mode_losslessly(img):
+    """Normalize color mode to sRGB RGB/RGBA and drop fully opaque redundant alpha channels."""
+    img = _convert_to_srgb_losslessly(img)
+    if img.mode in ("P", "LA", "PA"):
+        img = img.convert("RGBA")
+    elif img.mode not in ("RGB", "RGBA"):
+        img = img.convert("RGB")
+    if img.mode == "RGBA" and img.getchannel("A").getextrema() == (255, 255):
+        return img.convert("RGB")
+    return img
+
+
+def _encode_webp_bytes(img, **webp_kwargs):
+    buf = io.BytesIO()
+    img.save(buf, format="WEBP", **webp_kwargs)
+    return buf.getvalue()
+
+
+def compress_web_budget(image_ref, s, output_dir):
+    """3-stage hybrid WebP optimizer: exact lossless -> alpha-cleaned lossless -> binary-search KB cap."""
+    file_path = image_ref["path"]
+    max_size_kb = max(1, int(s.get("max_size_kb", 150)))
+    max_size_bytes = max_size_kb * 1024
+    strict_lossless = bool(s.get("strict_lossless", False))
+
+    ext = os.path.splitext(file_path)[1].lower()
+    if ext in (".psd", ".psb"):
+        try:
+            from psd_tools import PSDImage
+            psd = PSDImage.open(file_path)
+            original_dimensions = (psd.width, psd.height)
+            img = None
+            for loader in (psd.composite, psd.topil):
+                try:
+                    img = loader()
+                    if img is not None:
+                        break
+                except Exception:
+                    pass
+            if img is None:
+                with Image.open(file_path) as raw_img:
+                    img = raw_img.copy()
+            if hasattr(psd, "icc_profile") and psd.icc_profile and "icc_profile" not in img.info:
+                try:
+                    img.info["icc_profile"] = psd.icc_profile.tobytes()
+                except Exception:
+                    pass
+            if img.size != original_dimensions:
+                img = img.crop((0, 0, original_dimensions[0], original_dimensions[1]))
+        except ImportError:
+            with Image.open(file_path) as raw_img:
+                img = ImageOps.exif_transpose(raw_img)
+                original_dimensions = img.size
+                img.load()
+                img = img.copy()
+    else:
+        with Image.open(file_path) as raw_img:
+            icc_bytes = raw_img.info.get("icc_profile")
+            img = ImageOps.exif_transpose(raw_img)
+            original_dimensions = img.size
+            img.load()
+            img = img.copy()
+            if icc_bytes and "icc_profile" not in img.info:
+                img.info["icc_profile"] = icc_bytes
+
+    img = _optimize_color_mode_losslessly(img)
+
+    # Stage 1: Strict mathematical lossless WebP (exact RGB)
+    webp_bytes = _encode_webp_bytes(img, lossless=True, quality=100, method=6, exact=True)
+    mode_used = "Stage 1: Lossless (Exact)"
+    stage_num = 1
+    best_q = 100
+
+    # Stage 2: Mathematical lossless WebP with invisible alpha RGB cleaned
+    if len(webp_bytes) > max_size_bytes and img.mode == "RGBA":
+        candidate = _encode_webp_bytes(img, lossless=True, quality=100, method=6, exact=False)
+        if len(candidate) < len(webp_bytes):
+            webp_bytes = candidate
+            mode_used = "Stage 2: Lossless (Alpha-Cleaned)"
+            stage_num = 2
+
+    # Stage 3: Binary search highest visually-lossless WebP quality <= target cap
+    if len(webp_bytes) > max_size_bytes and not strict_lossless:
+        low, high = 1, 100
+        best_bytes = None
+        best_q = 1
+        while low <= high:
+            mid_q = (low + high) // 2
+            candidate = _encode_webp_bytes(
+                img, lossless=False, quality=mid_q, method=6, alpha_quality=100
+            )
+            if len(candidate) <= max_size_bytes:
+                best_bytes = candidate
+                best_q = mid_q
+                low = mid_q + 1
+            else:
+                high = mid_q - 1
+        if best_bytes is None:
+            best_bytes = _encode_webp_bytes(
+                img, lossless=False, quality=1, method=6, alpha_quality=100
+            )
+            best_q = 1
+        webp_bytes = best_bytes
+        mode_used = f"Stage 3: BinarySearch (Q={best_q})"
+        stage_num = 3
+
+    out_path = os.path.join(output_dir, "compressed.webp")
+    with open(out_path, "wb") as f:
+        f.write(webp_bytes)
+
+    with Image.open(out_path) as verify_img:
+        if verify_img.size != original_dimensions:
+            raise RuntimeError(f"Dimension mismatch! {original_dimensions} -> {verify_img.size}")
+
+    bytes_before = os.path.getsize(file_path)
+    bytes_after = len(webp_bytes)
+    props = _props(img, "webp")
+    props.update({
+        "bytes_before": bytes_before,
+        "bytes_after": bytes_after,
+        "saved_percent": round((1.0 - bytes_after / max(1, bytes_before)) * 100.0, 2),
+        "stage": stage_num,
+        "quality": best_q,
+        "mode_used": mode_used,
+        "under_budget": bytes_after <= max_size_bytes,
+    })
+    return {"path": out_path, "format": "webp", "props": props}
+
+
 IMAGE_TO_IMAGE = {
     "image.geometry.scale": scale,
     "image.geometry.resize": resize,
@@ -936,6 +1085,7 @@ IMAGE_TO_IMAGE = {
 }
 
 SPECIAL = (
+    "image.compress.web-budget",
     "image.format.convert",
     "image.geometry.slice",
     "image.animated.extract-frames",
@@ -968,6 +1118,9 @@ def invoke(params):
 
     if capability == "color.profile.inspect":
         return {"outputs": {"info": inspect_color_profile(params["inputs"]["profile"]["path"], output_dir)}}
+
+    if capability == "image.compress.web-budget":
+        return {"outputs": {"image": compress_web_budget(params["inputs"]["image"], settings, output_dir)}}
 
     if capability not in IMAGE_TO_IMAGE and capability not in SPECIAL:
         raise LookupError(capability)

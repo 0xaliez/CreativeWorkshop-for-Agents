@@ -33,6 +33,7 @@ claims:
   - image.composite.border
   - image.composite.text
   - image.composite.watermark
+  - image.compress.web-budget
   - image.format.convert
   - image.analyze.properties
   - image.analyze.histogram

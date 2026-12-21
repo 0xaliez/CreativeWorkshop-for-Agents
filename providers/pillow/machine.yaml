@@ -56,13 +56,14 @@ bindings:
   - image.composite.overlay@1
   - image.composite.text@1
   - image.composite.watermark@1
+  - image.compress.web-budget@1
   - image.format.convert@1
   - image.analyze.properties@1
   - image.analyze.histogram@1
   - image.analyze.palette@1
   - design.typeset.text-image@1
 
-version: 0.2.1
+version: 0.2.2
 status: experimental
 license: Apache-2.0           # this adapter; Pillow itself is MIT-CMU
 maintainers: []

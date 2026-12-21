@@ -288,6 +288,37 @@ class Adapter(unittest.TestCase):
         self.assertGreater(im.width, 32)
         self.assertGreater(im.height, 32)
 
+    def test_compress_web_budget_stages_and_cap(self):
+        import random
+
+        # Stage 1: small solid image fits losslessly under budget and strips opaque alpha
+        opaque_rgba = self.png("opaque.png", Image.new("RGBA", (64, 32), (25, 120, 210, 255)))
+        s1 = self.invoke("image.compress.web-budget@1", {"max_size_kb": 150, "strict_lossless": False}, opaque_rgba)
+        out1 = s1["result"]["outputs"]["image"]
+        self.assertEqual(out1["format"], "webp")
+        self.assertEqual(out1["props"]["stage"], 1)
+        self.assertFalse(out1["props"]["has_alpha"])
+        self.assertEqual(_open_copy(out1["path"]).size, (64, 32))
+
+        # Stage 3: noisy image exceeds tight KB cap and binary-searches under budget preserving dimensions
+        rng = random.Random(42)
+        noisy = Image.frombytes("RGB", (320, 240), bytes(rng.getrandbits(8) for _ in range(320 * 240 * 3)))
+        noisy_path = self.png("noisy.png", noisy)
+        s3 = self.invoke("image.compress.web-budget@1", {"max_size_kb": 12, "strict_lossless": False}, noisy_path)
+        out3 = s3["result"]["outputs"]["image"]
+        self.assertEqual(out3["props"]["stage"], 3)
+        self.assertTrue(out3["props"]["under_budget"])
+        self.assertLessEqual(os.path.getsize(out3["path"]), 12 * 1024)
+        self.assertEqual(_open_copy(out3["path"]).size, (320, 240))
+
+        # strict_lossless skips Stage 3 even when over cap
+        strict = self.invoke("image.compress.web-budget@1", {"max_size_kb": 1, "strict_lossless": True}, noisy_path)
+        self.assertEqual(strict["result"]["outputs"]["image"]["props"]["stage"], 1)
+
+        # Real transparency is preserved
+        alpha_out = self.invoke("image.compress.web-budget@1", {"max_size_kb": 150, "strict_lossless": False})
+        self.assertTrue(alpha_out["result"]["outputs"]["image"]["props"]["has_alpha"])
+
 
 if __name__ == "__main__":
     unittest.main()
