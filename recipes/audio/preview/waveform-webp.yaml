@@ -1,0 +1,8 @@
+recipe: audio.preview.waveform-webp
+version: 1.0.0
+summary: Render a 1200x300 waveform preview of an audio clip and save it as WebP.
+input: Audio
+output: Image
+steps:
+  - audio.analyze.waveform: { width: 1200, height: 300 }
+  - image.format.convert:   { format: webp, quality: 90 }
