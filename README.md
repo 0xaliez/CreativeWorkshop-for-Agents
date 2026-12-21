@@ -172,7 +172,7 @@ Requires Git and [uv](https://github.com/astral-sh/uv).
 ```bash
 git clone --depth 1 --filter=blob:none --sparse https://github.com/imagine-art/CreativeWorkshop-for-Agents
 cd CreativeWorkshop-for-Agents
-git sparse-checkout set bin assembly spec modules runtimes interfaces providers recipes examples
+git sparse-checkout set bin assembly spec modules runtimes interfaces providers recipes examples tools
 bin/cw search
 bin/cw run recipes/image/social/retro-avatar.yaml examples/landscape.png -o retro-avatar.webp
 ```
@@ -182,7 +182,7 @@ bin/cw run recipes/image/social/retro-avatar.yaml examples/landscape.png -o retr
 ```powershell
 git clone --depth 1 --filter=blob:none --sparse https://github.com/imagine-art/CreativeWorkshop-for-Agents
 cd CreativeWorkshop-for-Agents
-git sparse-checkout set bin assembly spec modules runtimes interfaces providers recipes examples
+git sparse-checkout set bin assembly spec modules runtimes interfaces providers recipes examples tools
 bin\cw.cmd search
 bin\cw.cmd run recipes\image\social\retro-avatar.yaml examples\landscape.png -o retro-avatar.webp
 ```
@@ -196,6 +196,8 @@ Core CLI commands:
 | `cw plan` | preview every step and local cache state before running |
 | `cw run` | execute any tool or chained workflow on one file or a folder |
 | `cw inspect` | inspect a file's media metadata and properties |
+| `cw-sync install` | check for new tools in the background every 6 hours (`cw-sync uninstall` to stop) |
+| `cw-sync contribute` | validate, sign off, and open a PR for any new tool or workflow you add (when logged into `gh`) |
 
 </details>
 

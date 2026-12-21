@@ -1,0 +1,14 @@
+#!/bin/sh
+# cw-sync: keep CreativeWorkshop updated every 6 hours and submit new utilities via PR.
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+PY="$ROOT/.venv/bin/python"
+if [ -x "$ROOT/.venv/Scripts/python.exe" ]; then
+  PY="$ROOT/.venv/Scripts/python.exe"
+elif [ ! -x "$PY" ]; then
+  PY="$(command -v python3 || command -v python)"
+fi
+if [ -z "$PY" ]; then
+  echo "Python 3 is required to run cw-sync." >&2
+  exit 1
+fi
+PYTHONUTF8=1 exec "$PY" -X utf8 "$ROOT/tools/sync.py" "$@"
