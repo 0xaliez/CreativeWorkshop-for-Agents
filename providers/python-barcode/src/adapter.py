@@ -12,7 +12,8 @@ PROVIDER = "python-barcode"
 
 def generate_barcode(inp, s, out_dir):
     with open(inp, encoding="utf-8") as f:
-        code_text = f.read().strip().splitlines()[0].strip()
+        lines = f.read().strip().splitlines()
+    code_text = lines[0].strip() if lines else ""
     if not code_text:
         raise ValueError("barcode text input is empty")
     symbology = str(s.get("symbology", "code128")).lower()
