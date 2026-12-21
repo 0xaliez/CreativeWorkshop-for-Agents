@@ -6,3 +6,7 @@ This product is licensed under the Apache License, Version 2.0 (see LICENSE).
 CreativeWorkshop calls third-party open-source tools through adapters in providers/.
 Each tool keeps its own license; none is linked into this project. The tools, their
 authors and their licenses are listed in PIONEERS.md.
+
+One file is the exception: providers/duik/src/rig.jsx is a template for a script that runs
+Duik inside After Effects, so it is licensed GPL-3.0-or-later like Duik. Duik's own files are
+fetched at a pinned tag when needed and are never stored in this repository.

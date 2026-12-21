@@ -1,0 +1,31 @@
+machine: duik
+kind: provider
+implements: provider-protocol@1
+summary: Builds an After Effects script that rigs a character with Duik Angela (bones, IK/FK, controllers). Nothing to install; Duik's API files ride along.
+
+upstream:
+  repo: https://github.com/RxLaboratory/Duik
+  version: "17.1.21"
+  license: GPL-3.0
+  forms: [library]
+integration: library
+
+runtime:
+  type: venv
+  python: "3.12"
+  network: none
+  source:
+    repo: https://github.com/RxLaboratory/Duik
+    ref: v17.1.21
+    paths: [dist/Duik_api.jsxinc, dist/libs, LICENSE.md, "src/Scripts/ScriptUI Panels/inc/oco/human_simple.oco"]
+    entry: "dist/Duik_api.jsxinc: OCODoc.fromFile, Duik.Bone.autoParent, Duik.Rig.auto"
+entry: src/adapter.py
+fusable: false
+
+bindings:
+  - animation.rig-2d.after-effects@1
+
+version: 0.1.0
+status: experimental
+license: Apache-2.0
+maintainers: []

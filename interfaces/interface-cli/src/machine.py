@@ -105,6 +105,12 @@ class CLI:
                 up = impl["manifest"].get("upstream", {})
                 print(f"    {c['g']}●{c['r']} {impl['machine']} {impl['version']}  {c['d']}{up.get('repo', '')} "
                       f"· {up.get('version', '')} · {up.get('license', '')} · {impl['status']}{c['r']}")
+                src = (impl["manifest"].get("runtime") or {}).get("source")
+                if src:   # point at the exact code, so nobody has to read the upstream repo
+                    print(f"      {c['d']}code   {src.get('repo', '')} @ {src.get('ref', '')}{c['r']}")
+                    print(f"      {c['d']}paths  {', '.join(src.get('paths', []))}{c['r']}")
+                    if src.get("entry"):
+                        print(f"      {c['d']}entry  {src['entry']}{c['r']}")
             else:
                 print(f"    {c['g']}●{c['r']} recipe {os.path.relpath(impl['path'])}")
                 for item in impl["steps"]:

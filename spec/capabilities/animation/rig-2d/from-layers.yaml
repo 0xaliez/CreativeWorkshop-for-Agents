@@ -1,0 +1,10 @@
+capability: animation.rig-2d.from-layers
+version: 1.0.0
+summary: Rig a layered 2D character. Finds the joints from layer names and places a skeleton of bones over the art.
+inputs:
+  character: { type: LayeredImage, primary: true }
+outputs:
+  rig: { type: Rig, primary: true }
+settings:
+  name: { type: string, default: "", description: "character name, used for the comp and files (empty: Character)" }
+deterministic: true
