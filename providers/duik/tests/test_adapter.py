@@ -42,12 +42,14 @@ class DuikTests(unittest.TestCase):
             for needed in ("duik/Duik_api.jsxinc", "duik/libs/DuAEF.jsxinc", "duik/libs/api3.jsxinc",
                            "duik/LICENSE.md", "README.txt"):
                 self.assertIn(f"{folder}/{needed}", names)
-            layers = json.loads(script.split("var CHARACTER = ", 1)[1].split(";\n", 1)[0])["layers"]
+            data = script.split("var CHARACTER = ", 1)[1]
+            layers = json.JSONDecoder().raw_decode(data)[0]["layers"]
             self.assertTrue(all(f"{folder}/{layer['file']}" in names for layer in layers))
         self.assertIn('#include "duik/Duik_api.jsxinc"', script)
         self.assertIn("Duik.Rig.auto(", script)
         self.assertIn('"fps": 25.0', script)
         self.assertNotIn("/*CHARACTER*/", script)
+        self.assertNotIn("\r\n", script)
         self.assertEqual(oco["resolution"], [600, 900])
 
     def test_armature_lands_on_the_rig_joints(self):
