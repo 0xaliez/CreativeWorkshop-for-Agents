@@ -49,6 +49,28 @@ async function check() {
       const code = await page.textContent(`details[data-id="${id}"][open] pre`);
       assert.ok(code.endsWith(`run ${id} ${file}`), code);
     }
+
+    let failOnce = true;
+    await page.route("**/data/utilities.json", route => {
+      if (failOnce) {
+        failOnce = false;
+        return route.abort();
+      }
+      return route.continue();
+    });
+    const retryTarget = "http://127.0.0.1:8765/?q=image.geometry.resize&status=working";
+    await page.goto(retryTarget);
+    await page.waitForSelector("#retry");
+    assert.equal(await page.getAttribute("#retry", "href"), "/?q=image.geometry.resize&status=working");
+    assert.equal(await page.getAttribute('#stats a[href="reference.html"]', "href"), "reference.html");
+    await page.click("#retry");
+    await page.waitForSelector('details[data-id="image.geometry.resize"][open] pre');
+    assert.equal(page.url(), retryTarget);
+    assert.equal(await page.inputValue("#q"), "image.geometry.resize");
+    assert.equal(await page.getAttribute('[data-status="working"]', "aria-pressed"), "true");
+    assert.equal(await page.locator("details").count(), 1);
+    await page.unroute("**/data/utilities.json");
+
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

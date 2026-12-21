@@ -348,9 +348,14 @@
   }
 
   fetch("data/utilities.json")
-    .then(response => response.json())
+    .then(response => {
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      return response.json();
+    })
     .then(setup)
     .catch(() => {
-      $("stats").innerHTML = 'Search could not load. <a href="./">Retry</a> or <a href="reference.html">browse all tools</a>.';
+      const retryUrl = esc(location.pathname + location.search + location.hash);
+      $("stats").innerHTML = 'Search could not load. <a id="retry" href="' + retryUrl + '">Retry</a> or <a href="reference.html">browse all tools</a>.';
+      $("retry").onclick = event => { event.preventDefault(); location.reload(); };
     });
 })();
