@@ -205,7 +205,7 @@ class CLI:
         ref, source = result["output"], result["input"]
         stem = os.path.splitext(os.path.basename(source))[0]
         if output and count == 1 and not output.endswith((os.sep, "/")) and not os.path.isdir(output):
-            os.makedirs(os.path.dirname(os.path.abspath(output)), exist_ok=True)
+            os.makedirs(os.path.dirname(output) or ".", exist_ok=True)
             return shutil.copyfile(ref["path"], output)
         folder = output or os.path.dirname(source)
         if output:
