@@ -1,15 +1,20 @@
-"""HarfBuzz provider: speaks provider-protocol@1 for text shaping and layout measurement."""
+"""HarfBuzz provider: speaks provider-protocol@1 for font previews, shaping and measurement."""
 import importlib.metadata
 import json
+import math
 import os
+import re
+import struct
 import sys
+import unicodedata
+import zlib
 
 import uharfbuzz as hb
 
 PROVIDER = "harfbuzz"
 
 
-def _shape(inp, text, font_size, direction):
+def _layout(inp, text, direction):
     with open(inp, "rb") as f:
         data = f.read()
     blob = hb.Blob(data)
@@ -17,14 +22,19 @@ def _shape(inp, text, font_size, direction):
     if not face.glyph_count:
         raise ValueError("font contains no readable glyphs")
     font = hb.Font(face)
-    upm = face.upem or 1000
-    scale = float(font_size) / float(upm)
     buf = hb.Buffer()
     buf.add_str(text)
     buf.guess_segment_properties()
     if direction in ("ltr", "rtl"):
         buf.direction = direction
     hb.shape(font, buf)
+    return font, buf
+
+
+def _shape(inp, text, font_size, direction):
+    font, buf = _layout(inp, text, direction)
+    upm = font.face.upem or 1000
+    scale = float(font_size) / float(upm)
     infos = buf.glyph_infos
     positions = buf.glyph_positions or ()
     extents = font.get_font_extents(buf.direction)
@@ -92,7 +102,99 @@ def shape_text(inp, s, out_dir):
                                  "direction": shaped["direction"]}}}
 
 
+def _rasterize(font, buf, size, padding):
+    scale = size / (font.face.upem or 1000)
+    raster = hb.RasterDraw()
+    xs, ys = [], []
+    pen = 0
+    for info, pos in zip(buf.glyph_infos, buf.glyph_positions):
+        if not info.codepoint:
+            raise ValueError("the font is missing characters from the sample text")
+        x, y = pen + pos.x_offset, pos.y_offset
+        pen += pos.x_advance
+        box = font.get_glyph_extents(info.codepoint)
+        if not box or not box.width or not box.height:
+            continue
+        left, top = x + box.x_bearing, y + box.y_bearing
+        xs.extend((left, left + box.width))
+        ys.extend((top, top + box.height))
+        raster.transform = (scale, 0, 0, -scale, x * scale, -y * scale)
+        if not raster.draw_glyph_or_fail(font, info.codepoint):
+            raise ValueError("the font has no drawable outline for a character")
+    if not xs:
+        raise ValueError("sample text has no visible outlines")
+    left = math.floor(min(xs) * scale) - padding
+    top = math.floor(-max(ys) * scale) - padding
+    width = math.ceil(max(xs) * scale) + padding - left
+    height = math.ceil(-min(ys) * scale) + padding - top
+    if max(width, height) > 16384 or width * height > 8_388_608:
+        raise ValueError("preview too large, reduce the text length, font size or padding")
+    raster.extents = hb.RasterExtents(left, top, width, height, 0)
+    image = raster.render()
+    if image is None:
+        raise ValueError("could not render the font preview")
+    return image
+
+
+def _rgb(value, name):
+    if not re.fullmatch(r"#[0-9a-fA-F]{6}", value):
+        raise ValueError(f"{name} needs a six-digit hex code such as #224488")
+    return bytes.fromhex(value[1:])
+
+
+def _save_png(path, image, ink, paper):
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+
+    if paper is None:
+        paper, ink = ink + b"\x00", ink + b"\xff"
+    colors = [bytes((a * fg + (255 - a) * bg + 127) // 255 for fg, bg in zip(ink, paper))
+              for a in range(256)]
+    pixels = image.buffer
+    size = image.extents
+    header = struct.pack(">IIBBBBB", size.width, size.height, 8, 6 if len(ink) == 4 else 2, 0, 0, 0)
+    raw = bytearray()
+    for start in range(0, size.height * size.stride, size.stride):
+        raw.append(0)
+        raw.extend(b"".join(colors[a] for a in pixels[start:start + size.width]))
+    with open(path, "wb") as f:
+        f.write(b"\x89PNG\r\n\x1a\n")
+        f.write(chunk(b"IHDR", header))
+        f.write(chunk(b"IDAT", zlib.compress(raw)))
+        f.write(chunk(b"IEND", b""))
+
+
+def _script(char):
+    buf = hb.Buffer()
+    buf.add_str(char)
+    buf.guess_segment_properties()
+    return buf.script
+
+
+def render_text(inp, s, out_dir):
+    text = s.get("text", "ABC")
+    if len(text) > 256 or not text.strip() or text.splitlines() != [text]:
+        raise ValueError("provide one line of visible text up to 256 characters")
+    directions = {unicodedata.bidirectional(char) for char in text}
+    if directions & {"R", "AL"} and directions & {"L", "EN", "AN"}:
+        raise ValueError("mixed-direction text is unsupported, preview each writing direction separately")
+    scripts = {_script(char) for char in set(text)}
+    if len(scripts - {None}) > 1:
+        raise ValueError("mixed-script text is unsupported, preview each script separately")
+    ink = _rgb(s.get("color", "#111111"), "color")
+    background = s.get("background", "#ffffff")
+    paper = None if background == "transparent" else _rgb(background, "background")
+    font, buf = _layout(inp, text, s.get("direction", "auto"))
+    image = _rasterize(font, buf, s.get("font_size", 96), s.get("padding", 24))
+    path = os.path.join(out_dir, "preview.png")
+    _save_png(path, image, ink, paper)
+    props = {"width": image.extents.width, "height": image.extents.height, "has_alpha": paper is None,
+             "glyph_count": len(buf.glyph_infos), "direction": str(buf.direction)}
+    return {"image": {"path": path, "format": "png", "props": props}}
+
+
 HANDLERS = {
+    "font.render.text": render_text,
     "font.shape.measure": shape_measure,
     "font.shape.text": shape_text,
 }

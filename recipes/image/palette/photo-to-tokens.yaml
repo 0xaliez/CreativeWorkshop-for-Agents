@@ -1,0 +1,9 @@
+recipe: image.palette.photo-to-tokens
+version: 1.0.0
+title: Turn a photo into design tokens
+summary: Export up to six dominant colours from a photo as DTCG JSON tokens in palette order, starting at brand-1.
+input: Image
+output: Data
+steps:
+  - image.analyze.palette:       { colors: 6 }
+  - color.palette.export-tokens: { prefix: brand }

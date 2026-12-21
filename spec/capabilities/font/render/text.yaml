@@ -1,0 +1,16 @@
+capability: font.render.text
+version: 1.0.0
+title: Preview text in a font
+summary: Preview a line of text in one script using a TTF or OTF font. Save a PNG with a solid or transparent background.
+inputs:
+  font: { type: Font, primary: true }
+outputs:
+  image: { type: Image, primary: true }
+settings:
+  text:       { type: string, default: ABC, description: "one line of up to 256 characters in one script (such as Latin or Arabic) and one writing direction. Omit digits in right-to-left text." }
+  font_size:  { type: integer, minimum: 8, maximum: 512, default: 96, description: "font size in pixels" }
+  direction:  { type: string, enum: [auto, ltr, rtl], default: auto, description: "detect text direction or use left-to-right or right-to-left" }
+  color:      { type: string, default: "#111111", description: "text colour as #RRGGBB" }
+  background: { type: string, default: "#ffffff", description: "background colour as #RRGGBB or transparent" }
+  padding:    { type: integer, minimum: 0, maximum: 512, default: 24, description: "space around the letters in pixels" }
+deterministic: true

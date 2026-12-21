@@ -29,6 +29,7 @@ bindings:
   - image.geometry.auto-orient@1
   - image.geometry.pad@1
   - image.geometry.slice@1
+  - image.web.icon-set@1
   - image.animated.extract-frames@1
   - image.animated.assemble@1
   - animation.sprite.pack@1
@@ -63,7 +64,7 @@ bindings:
   - image.analyze.palette@1
   - design.typeset.text-image@1
 
-version: 0.2.2
+version: 0.2.3
 status: experimental
 license: Apache-2.0           # this adapter; Pillow itself is MIT-CMU
 maintainers: []

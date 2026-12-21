@@ -1,0 +1,14 @@
+capability: color.palette.export-tokens
+version: 1.0.0
+title: Export colour design tokens
+summary: Save a palette as DTCG design tokens in JSON with sRGB values, opacity and hex codes. Swatch names become descriptions.
+inputs:
+  palette: { type: Palette, primary: true }
+outputs:
+  tokens: { type: Data, primary: true }
+settings:
+  prefix:
+    type: string
+    default: color
+    description: "prefix for numbered tokens like color-1 (no leading $, dots or braces)"
+deterministic: true

@@ -702,6 +702,47 @@ def geometry_slice(image, s, output_dir):
                       "bytes": os.path.getsize(out)}}
 
 
+def web_icon_set(image, s, output_dir):
+    ImageOps.exif_transpose(image, in_place=True)
+    if image.mode.startswith("I;16"):
+        samples = image.convert("I")
+        transparent = samples.info.pop("transparency", None)
+        image = samples.point(lambda value: (value + 128) / 257).convert("L")
+        if transparent is not None:
+            alpha = [255] * 65536
+            alpha[transparent] = 0
+            image.putalpha(samples.point(alpha, "L"))
+    if _has_alpha(image) and image.mode not in ("LA", "RGBA"):
+        image = image.convert("LA" if image.mode in ("1", "L") else "RGBA")
+    logo = _optimize_color_mode_losslessly(image).convert("RGBA")
+    background = _parse_color(s.get("background", "transparent"))
+    padding = s.get("padding", 0)
+    pngs = {16: "favicon-16x16.png", 32: "favicon-32x32.png", 180: "apple-touch-icon.png",
+            192: "android-chrome-192x192.png", 512: "android-chrome-512x512.png"}
+    icons = {}
+    for size in (*pngs, 48):
+        side = size - 2 * round(size * padding / 100)
+        dimensions = tuple(max(1, round(d * side / max(logo.size))) for d in logo.size)
+        fitted = logo.resize(dimensions, Image.Resampling.LANCZOS)
+        canvas = Image.new("RGBA", (size, size), background)
+        canvas.alpha_composite(fitted, ((size - fitted.width) // 2, (size - fitted.height) // 2))
+        icons[size] = canvas
+
+    out = os.path.join(output_dir, "icons.zip")
+    with zipfile.ZipFile(out, "w") as archive:
+        def write(name, icon, fmt, **options):
+            buf = io.BytesIO()
+            icon.save(buf, fmt, **options)
+            archive.writestr(zipfile.ZipInfo(name, date_time=(2020, 1, 1, 0, 0, 0)), buf.getvalue())
+
+        for size, name in pngs.items():
+            write(name, icons[size], "PNG")
+        write("favicon.ico", icons[48], "ICO", sizes=[(16, 16), (32, 32), (48, 48)],
+              append_images=[icons[16], icons[32]])
+    return {"path": out, "format": "zip",
+            "props": {"format": "zip", "count": len(pngs) + 1, "bytes": os.path.getsize(out)}}
+
+
 def animated_extract_frames(inp_path, s, output_dir):
     fmt = str(s.get("format", "png")).lower()
     max_frames = int(s.get("max_frames", 0))
@@ -1088,6 +1129,7 @@ SPECIAL = (
     "image.compress.web-budget",
     "image.format.convert",
     "image.geometry.slice",
+    "image.web.icon-set",
     "image.animated.extract-frames",
     "image.animated.assemble",
     "animation.sprite.pack",
@@ -1136,6 +1178,9 @@ def invoke(params):
 
     if capability == "image.geometry.slice":
         return {"outputs": {"archive": geometry_slice(image, settings, output_dir)}}
+
+    if capability == "image.web.icon-set":
+        return {"outputs": {"archive": web_icon_set(image, settings, output_dir)}}
 
     if capability == "image.analyze.properties":
         props = _props(image, (image.format or "").lower())

@@ -2,10 +2,12 @@
 import json
 import os
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
 import unittest
+import zlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 ADAPTER = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src", "adapter.py")
@@ -53,6 +55,77 @@ class HarfBuzzTests(unittest.TestCase):
         self.assertEqual(props["width"], 0)
         self.assertEqual(props["glyph_count"], 0)
         self.assertIn("no readable glyphs", invalid["error"]["message"])
+
+    def render_request(self, font=FONT, **settings):
+        return {"method": "invoke", "params": {
+            "capability": "font.render.text@1", "settings": settings,
+            "inputs": {"font": {"path": font}}, "output_dir": self.tmp,
+        }}
+
+    def render(self, **settings):
+        output = self.call(self.render_request(**settings))[0]["result"]["outputs"]["image"]
+        self.assertEqual(output["format"], "png")
+        with open(output["path"], "rb") as f:
+            self.assertEqual(f.read(8), b"\x89PNG\r\n\x1a\n")
+            chunks = {}
+            while b"IEND" not in chunks:
+                size, kind = struct.unpack(">I4s", f.read(8))
+                data = f.read(size)
+                self.assertEqual(struct.unpack(">I", f.read(4))[0], zlib.crc32(kind + data))
+                chunks[kind] = chunks.get(kind, b"") + data
+        width, height, depth, mode, *_ = struct.unpack(">IIBBBBB", chunks[b"IHDR"])
+        props = output["props"]
+        self.assertEqual((width, height, depth), (props["width"], props["height"], 8))
+        channels = {2: 3, 6: 4}[mode]
+        stride = width * channels + 1
+        raw = zlib.decompress(chunks[b"IDAT"])
+        self.assertEqual(len(raw), height * stride)
+        self.assertEqual(raw[::stride], bytes(height))
+        rows = [raw[i + 1:i + stride] for i in range(0, len(raw), stride)]
+        return props, rows
+
+    def test_render_default_and_transparent_preview(self):
+        props, rows = self.render()
+        self.assertEqual(props["glyph_count"], 3)
+        self.assertEqual(rows[0], b"\xff\xff\xff" * props["width"])
+        self.assertIn(b"\x11\x11\x11", rows[len(rows) // 2])
+        props, rows = self.render(text="A", font_size=33, padding=0, color="#2468ac", background="transparent")
+        self.assertTrue(props["has_alpha"])
+        self.assertIn(b"\x24\x68\xac\xff", rows[1])
+        self.assertTrue(any(0 < alpha < 255 for alpha in rows[0][3::4]))
+
+    def test_render_positions_follow_direction_and_baseline(self):
+        ink, paper = bytes.fromhex("39405a"), bytes.fromhex("faf7ef")
+        settings = dict(text="Hi", font_size=100, padding=3, color="#39405a", background="#faf7ef")
+        props, rows = self.render(**settings)
+        self.assertEqual((props["width"], props["height"], props["direction"]), (83, 76, "ltr"))
+        self.assertEqual(rows[:3], [paper * 83] * 3)
+        self.assertEqual(rows[3], paper * 3 + ink * 47 + paper * 33)
+        self.assertEqual(rows[72], paper * 3 + ink * 47 + paper * 18 + ink * 12 + paper * 3)
+        self.assertEqual(rows[-3:], [paper * 83] * 3)
+        props, rows = self.render(**settings, direction="rtl")
+        self.assertEqual(props["direction"], "rtl")
+        self.assertEqual(rows[72], paper * 3 + ink * 12 + paper * 15 + ink * 47 + paper * 3)
+
+    def test_render_accepts_spaces_within_one_script(self):
+        props, _ = self.render(text="A B")
+        self.assertEqual(props["glyph_count"], 3)
+
+    def test_render_rejects_invalid_samples(self):
+        cases = [({"font": __file__}, "no readable glyphs"), ({"text": "   "}, "text"),
+                 ({"text": "A\nB"}, "line"), ({"text": "X"}, "missing"),
+                 ({"text": "Aक्ष"}, "mixed-script"),
+                 ({"text": "שלום مرحبا", "direction": "rtl"}, "mixed-script"),
+                 ({"text": "Hi שלום"}, "mixed-direction"),
+                 ({"text": "مرحبا 2026", "direction": "rtl"}, "mixed-direction"),
+                 ({"text": "مرحبا ٢٠٢٦", "direction": "ltr"}, "mixed-direction"),
+                 ({"text": "A" * 257}, "256"), ({"text": "A" * 100, "font_size": 512}, "large"),
+                 ({"color": "wrong"}, "color"), ({"background": "#zzzzzz"}, "background")]
+        responses = self.call(*(self.render_request(**settings) for settings, _ in cases))
+        self.assertEqual(len(responses), len(cases))
+        for response, (settings, message) in zip(responses, cases):
+            with self.subTest(settings=settings):
+                self.assertIn(message, response["error"]["message"])
 
 
 if __name__ == "__main__":

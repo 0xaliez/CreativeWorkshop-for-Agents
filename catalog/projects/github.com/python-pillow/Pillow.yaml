@@ -38,5 +38,6 @@ claims:
   - image.analyze.properties
   - image.analyze.histogram
   - image.analyze.palette
+  - image.web.icon-set
   - design.typeset.text-image
 status: integrated
