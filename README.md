@@ -178,7 +178,7 @@ Requires Git and [uv](https://github.com/astral-sh/uv).
 ```bash
 git clone --depth 1 --filter=blob:none --sparse https://github.com/imagine-art/CreativeWorkshop-for-Agents
 cd CreativeWorkshop-for-Agents
-git sparse-checkout set bin assembly spec modules runtimes interfaces providers recipes examples tools
+git sparse-checkout set bin assembly spec modules runtimes interfaces providers recipes examples tools catalog docs/guides
 bin/cw search
 bin/cw run recipes/image/social/retro-avatar.yaml examples/landscape.png -o retro-avatar.webp
 ```
@@ -188,7 +188,7 @@ bin/cw run recipes/image/social/retro-avatar.yaml examples/landscape.png -o retr
 ```powershell
 git clone --depth 1 --filter=blob:none --sparse https://github.com/imagine-art/CreativeWorkshop-for-Agents
 cd CreativeWorkshop-for-Agents
-git sparse-checkout set bin assembly spec modules runtimes interfaces providers recipes examples tools
+git sparse-checkout set bin assembly spec modules runtimes interfaces providers recipes examples tools catalog docs/guides
 bin\cw.cmd search
 bin\cw.cmd run recipes\image\social\retro-avatar.yaml examples\landscape.png -o retro-avatar.webp
 ```

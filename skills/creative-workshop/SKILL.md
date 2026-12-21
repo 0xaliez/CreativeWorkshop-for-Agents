@@ -16,7 +16,7 @@ If not present, run a lightweight sparse checkout (requires Git and `uv`):
 ```bash
 git clone --depth 1 --filter=blob:none --sparse https://github.com/imagine-art/CreativeWorkshop-for-Agents "$HOME/.creative-workshop"
 cd "$HOME/.creative-workshop"
-git sparse-checkout set bin assembly spec modules runtimes interfaces providers recipes examples tools
+git sparse-checkout set bin assembly spec modules runtimes interfaces providers recipes examples tools catalog docs/guides
 ```
 
 Windows (PowerShell):
@@ -24,12 +24,22 @@ Windows (PowerShell):
 ```powershell
 git clone --depth 1 --filter=blob:none --sparse https://github.com/imagine-art/CreativeWorkshop-for-Agents "$HOME\.creative-workshop"
 cd "$HOME\.creative-workshop"
-git sparse-checkout set bin assembly spec modules runtimes interfaces providers recipes examples tools
+git sparse-checkout set bin assembly spec modules runtimes interfaces providers recipes examples tools catalog docs/guides
 ```
 
 Each underlying creative engine installs lazily into its own isolated sandbox only on first use.
 
-## 2. Standard Execution Flow (5 Core Verbs)
+## 2. Keep Updated Automatically (Every 6 Hours, Safe for Local Work)
+
+On first setup, ask the user if they want automatic 6-hour updates enabled, then run:
+
+```bash
+bin/cw-sync install
+```
+
+This schedules a lightweight background check every 6 hours that fast-forward pulls `origin/main` ONLY when the working tree is clean on `main`. It never touches or overwrites local files, edits, or feature branches. Users can check status via `bin/cw-sync status` or stop anytime via `bin/cw-sync uninstall`.
+
+## 3. Standard Execution Flow (5 Core Verbs)
 
 Never guess capability names or flags. Always discover, inspect, plan, and run:
 
@@ -46,7 +56,7 @@ Never guess capability names or flags. Always discover, inspect, plan, and run:
    ```bash
    bin/cw plan recipes/image/logo/from-photo.yaml photo.png
    ```
-4. **Run** on one file or in a loop across a folder:
+4. **Run** on one file or across a folder:
    ```bash
    bin/cw run image.compress.web-budget banner.jpg --max-size-kb 150 -o banner.webp
    bin/cw run recipes/video/social/vertical-reel.yaml clip.mp4 -o reel.mp4
@@ -56,7 +66,7 @@ Never guess capability names or flags. Always discover, inspect, plan, and run:
    bin/cw inspect photo.png
    ```
 
-## 3. High-Demand Built-In Workflows
+## 4. High-Demand Built-In Workflows
 
 | Task | Utility or Recipe |
 | :--- | :--- |
@@ -72,9 +82,23 @@ Never guess capability names or flags. Always discover, inspect, plan, and run:
 | WOFF2 web font subsetting | `recipes/font/web/optimize-latin.yaml` |
 | Privacy-safe EXIF metadata stripping | `recipes/image/privacy/clean-share.yaml` |
 
-## 4. Guidelines
+## 5. Missing a Capability? Build & Contribute It Back
 
-- Speak to the user in plain creative language (for example "background cutout" or "9:16 Reel") instead of internal provider or library names unless they ask.
+If `bin/cw search` has no tool covering the user's request, you can add it cleanly so the user gets their result now and the community benefits too:
+
+1. **Multi-step workflow:** compose existing capabilities into one file under `recipes/<domain>/<group>/<name>.yaml`.
+2. **New open-source tool or capability:** follow `docs/guides/adding-a-provider.md` and `CONTRIBUTING.md`:
+   - Add catalog metadata in `catalog/projects/<host>/<owner>/<repo>.yaml`
+   - Add the contract in `spec/capabilities/<domain>/<group>/<name>.yaml` (one primary input, one primary output, never name a tool/provider)
+   - Add the isolated adapter in `providers/<tool>/` using minimal fetch (pinned PyPI wheel, sparse `source.paths`, or SHA256 binary)
+3. **Validate locally:** run `.venv/bin/python tools/pioneers.py`, `.venv/bin/python tools/validate.py`, and the provider's tests. Never include em-dashes (`U+2014`) or AI co-author attribution in commits, PRs, or docs.
+4. **Submit via PR (with user confirmation):** if the user is logged into GitHub (`gh auth status`), ask to confirm and run:
+   ```bash
+   bin/cw-sync contribute
+   ```
+   This stages ONLY CreativeWorkshop utility paths (`spec/`, `providers/`, `recipes/`, `catalog/`, plus regenerated `README.md`/`PIONEERS.md`), signs off with DCO (`git commit -s`), auto-forks if needed, and opens a clean Pull Request to `imagine-art/CreativeWorkshop-for-Agents`. Never stage or push user media files, secrets, or `.env` files.
+
+## 6. Communication
+
+- Speak to the user in plain creative language (for example "background cutout" or "9:16 Reel") instead of internal library names unless they ask.
 - Read structured errors carefully: every `cw` error returns a concrete `fix` field you can apply immediately.
-- If the user wants automatic 6-hour updates in their clone, ask for confirmation before running `bin/cw-sync install` (removable anytime via `bin/cw-sync uninstall`).
-- If the user creates a new utility, provider, or recipe and is logged into GitHub (`gh auth status`), ask for confirmation before running `bin/cw-sync contribute` to validate, DCO-sign, and open a Pull Request to `imagine-art/CreativeWorkshop-for-Agents`.
