@@ -6,7 +6,7 @@ import unittest
 import wave
 
 from mutagen.wave import RiffFile
-from PIL import Image, PngImagePlugin
+from PIL import ExifTags, Image, ImageCms, PngImagePlugin
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 import adapter  # noqa: E402
@@ -20,6 +20,35 @@ class TestPiexifAdapter(unittest.TestCase):
 
     def tearDown(self):
         self.tmp.cleanup()
+
+    def test_title_edits_preserve_jpeg_and_webp_pixels_and_profile(self):
+        image = Image.frombytes("RGB", (16, 16), bytes(range(256)) * 3)
+        profile = ImageCms.ImageCmsProfile(ImageCms.createProfile("sRGB")).tobytes()
+        exif = Image.Exif()
+        exif[ExifTags.Base.DocumentName] = "Original"
+        for ext in ("jpg", "webp"):
+            with self.subTest(ext=ext):
+                src = os.path.join(self.tmp.name, f"source.{ext}")
+                image.save(src, quality=95, exif=exif, icc_profile=profile, dpi=(300, 240))
+                tagged, _, _ = adapter._write_metadata(src, self.tmp.name, {"title": "Revised"})
+                with Image.open(src) as original, Image.open(tagged) as result:
+                    self.assertEqual(result.getexif()[ExifTags.Base.DocumentName], "Revised")
+                    self.assertEqual(result.tobytes(), original.tobytes())
+                    self.assertEqual(result.info.get("icc_profile"), profile)
+                    if ext == "jpg":
+                        self.assertEqual(result.info["dpi"], (300, 240))
+
+    def test_cmyk_jpeg_replaces_existing_exif(self):
+        src = os.path.join(self.tmp.name, "print.jpeg")
+        exif = Image.Exif()
+        exif[ExifTags.Base.DocumentName] = "Original"
+        Image.new("CMYK", (16, 16)).save(src, exif=exif)
+        tagged, _, props = adapter._write_metadata(src, self.tmp.name, {"title": "Revised"})
+        with Image.open(tagged) as result:
+            self.assertEqual(result.mode, "CMYK")
+            self.assertEqual(props["mode"], result.mode)
+            self.assertEqual(sum(data.startswith(b"Exif\0\0") for _, data in result.applist), 1)
+            self.assertEqual(result.getexif()[ExifTags.Base.DocumentName], "Revised")
 
     def test_png_edits_keep_palette_transparency_and_unrelated_text(self):
         src = os.path.join(self.tmp.name, "indexed.png")

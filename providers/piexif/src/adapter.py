@@ -1,4 +1,5 @@
 """piexif provider: read, strip, and write metadata on images, audio files, and PDFs."""
+import io
 import json
 import os
 import shutil
@@ -144,6 +145,18 @@ def _strip_metadata(src, out_dir, keep_icc, keep_orientation):
     raise ValueError(f"cannot strip metadata from .{ext} files")
 
 
+def _write_jpeg_exif(src, out, exif):
+    clean = io.BytesIO()
+    piexif.remove(os.fspath(src), clean)
+    data = clean.getbuffer()
+    offset = 2
+    if data[2:4] == b"\xff\xe0":
+        offset = 4 + int.from_bytes(data[4:6], "big")
+    app1 = b"\xff\xe1" + (len(exif) + 2).to_bytes(2, "big") + exif
+    with open(out, "wb") as f:
+        f.writelines((data[:offset], app1, data[offset:]))
+
+
 def _write_metadata(src, out_dir, s):
     ext = os.path.splitext(src)[1].lower().lstrip(".") or "bin"
     out = os.path.join(out_dir, f"tagged.{ext}")
@@ -174,7 +187,6 @@ def _write_metadata(src, out_dir, s):
     if ext in ("jpg", "jpeg", "webp", "tif", "tiff"):
         with Image.open(src) as im:
             _require_single_frame(im)
-            im.load()
             try:
                 exif_dict = piexif.load(im.info.get("exif", b"")) if im.info.get("exif") else {"0th": {}, "Exif": {}, "GPS": {}, "1st": {}}
             except Exception:
@@ -188,10 +200,13 @@ def _write_metadata(src, out_dir, s):
             if title:
                 exif_dict["0th"][piexif.ImageIFD.DocumentName] = title.encode("utf-8")
             exif_bytes = piexif.dump(exif_dict)
-            fmt = "JPEG" if ext in ("jpg", "jpeg") else (im.format or "WEBP")
-            work = im.convert("RGB") if fmt == "JPEG" and im.mode not in ("RGB", "L") else im
-            work.save(out, format=fmt, exif=exif_bytes)
-            return out, ext, {"width": work.width, "height": work.height, "mode": work.mode}
+            if ext in ("jpg", "jpeg"):
+                _write_jpeg_exif(src, out, exif_bytes)
+            elif ext == "webp":
+                piexif.insert(exif_bytes, os.fspath(src), out)
+            else:
+                im.save(out, format="TIFF", exif=exif_bytes)
+            return out, ext, {"width": im.width, "height": im.height, "mode": im.mode}
 
     if ext == "png":
         with Image.open(src) as im:
