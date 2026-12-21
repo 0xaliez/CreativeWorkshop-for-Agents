@@ -19,7 +19,7 @@
   </header>
   <main class="reference" id="reference">
     <h1>All tools and settings</h1>
-    <p>After <a href="https://github.com/imagine-art/CreativeWorkshop-for-Agents#quickstart">setup</a>, run
+    <p>After <a href="https://github.com/imagine-art/CreativeWorkshop-for-Agents#for-developers-and-ai-agent-power-users">setup</a>, run
       <code>bin/cw run image.geometry.resize photo.png --width 640</code>.
       On Windows, use <code>bin\cw.cmd</code>. Select a utility below for its run command or use
       <code>bin/cw describe &lt;id&gt;</code> for details.</p>
