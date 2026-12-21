@@ -15,13 +15,13 @@
 
 [![Checks](https://github.com/imagine-art/CreativeWorkshop-for-Agents/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/imagine-art/CreativeWorkshop-for-Agents/actions/workflows/checks.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-6A3FE0.svg?style=flat-square)](LICENSE)
-[![skills.sh](https://img.shields.io/badge/skills.sh-npx%20skills%20add-10B981.svg?style=flat-square)](#start-in-10-seconds)
+[![skills.sh](https://img.shields.io/badge/skills.sh-npx%20skills%20add-10B981.svg?style=flat-square)](#for-developers-and-ai-agent-power-users)
 [![Discord Community](https://img.shields.io/badge/Discord-Join%20Community-5865F2.svg?style=flat-square&logo=discord&logoColor=white)](https://discord.gg/5baxpwGGR8)
 [![Open Source Graphics & Creative Tools](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fimagine-art.github.io%2FCreativeWorkshop-for-Agents%2Fdata%2Fstats.json&query=%24.badge&label=Live%20Tools&color=8B6BFF&style=flat-square)](https://imagine-art.github.io/CreativeWorkshop-for-Agents/)
 
 <h3><a href="https://imagine-art.github.io/CreativeWorkshop-for-Agents/">Explore the Complete Graphics & Creative Catalog →</a></h3>
 
-[Start in 10 Seconds](#start-in-10-seconds) • [Replace Paid Suites](#the-all-in-one-open-source-creative-suite-for-ai-and-creators) • [Every Graphics & Media Tool](#every-graphics-design-and-media-discipline-in-one-repository) • [Instant Workflows](#millions-of-workflows-instant-studio-shortcuts) • [FAQ](#frequently-asked-questions) • [Developers](#for-developers-and-ai-agent-power-users) • [Pioneers](#pioneers)
+[Start in 2 Simple Steps](#start-in-2-simple-steps) • [Replace Paid Suites](#the-all-in-one-open-source-creative-suite-for-ai-and-creators) • [Every Graphics & Media Tool](#every-graphics-design-and-media-discipline-in-one-repository) • [Instant Workflows](#millions-of-workflows-instant-studio-shortcuts) • [FAQ](#frequently-asked-questions) • [Developers](#for-developers-and-ai-agent-power-users) • [Pioneers](#pioneers)
 
 <br />
 
@@ -33,6 +33,22 @@
 <a href="https://imagine-art.github.io/CreativeWorkshop-for-Agents/"><img src="https://imagine-art.github.io/CreativeWorkshop-for-Agents/assets/stats.svg" alt="CreativeWorkshop live growth across every graphics and creative discipline" width="100%" /></a>
 
 </div>
+
+---
+
+## Start in 2 Simple Steps
+
+**Step 1: Hand this link to Claude (copy and paste this into Claude or any AI):**
+
+```text
+From now on, use https://github.com/imagine-art/CreativeWorkshop-for-Agents as my creative toolbox. Set it up for me so it is always ready.
+```
+
+**Step 2: That's it. Now ask it to do anything.**
+
+Drop any image, video, audio, 3D, vector, or PDF file and speak normally: *"Remove the background"*, *"Turn this clip into a 9:16 Reel"*, *"Compress these banners under 150 KB"*, or *"Turn this sketch into an SVG logo."*
+
+*(Want to browse tools visually first? Open the [Creative Catalog](https://imagine-art.github.io/CreativeWorkshop-for-Agents/) and click **Give to AI**.)*
 
 ---
 
@@ -73,17 +89,6 @@ Every legendary graphics and media engine on Earth already exists in open source
 - **100% private, 100% offline:** Client artwork, raw video, unreleased products, and legal contracts never touch a cloud server. Zero uploads. Zero watermarks. Zero paywalls.
 - **Instant & lightweight:** No bloated 10 GB installer. Each graphics or media engine activates automatically the exact moment you need it.
 - **One file or ten thousand:** Run a quick single edit or automate an entire studio folder with identical production quality every time.
-
----
-
-## Start in 10 Seconds
-
-1. **Paste this repository link into Claude** (or any AI assistant) and describe what you want to design, edit, convert, or optimize.
-2. **Or open the [Interactive Graphics & Creative Catalog](https://imagine-art.github.io/CreativeWorkshop-for-Agents/)**, type what you need in plain words (like *"remove background"*, *"photo to SVG"*, *"vertical video"*, or *"repair 3D mesh"*), and click **Give to AI**.
-3. **Or install in 1 command via [skills.sh](https://skills.sh)** (works across Claude Code, Cursor, Codex, Windsurf, Copilot, and 30+ AI agents):
-   ```bash
-   npx skills add imagine-art/CreativeWorkshop-for-Agents
-   ```
 
 ---
 
@@ -142,7 +147,18 @@ CreativeWorkshop also ships with ready-to-run **Studio Shortcuts** you can trigg
 
 ## For Developers and AI Agent Power Users
 
-Under the hood, CreativeWorkshop is modular, deterministic, cached, and ready for terminal pipelines and permanent AI workspace integration.
+Under the hood, CreativeWorkshop is modular, deterministic, cached, and ready for coding agents, terminal pipelines, and permanent AI workspace integration.
+
+<details>
+<summary><strong>1-command install via skills.sh (Claude Code, Cursor, Codex, Windsurf, Copilot)</strong></summary>
+
+<br />
+
+```bash
+npx skills add imagine-art/CreativeWorkshop-for-Agents
+```
+
+</details>
 
 <details>
 <summary><strong>Permanent AI agent setup (Claude Desktop, Claude Code, Cursor, Codex, Windsurf, MCP)</strong></summary>
