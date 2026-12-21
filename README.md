@@ -15,6 +15,7 @@
 
 [![Checks](https://github.com/imagine-art/CreativeWorkshop-for-Agents/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/imagine-art/CreativeWorkshop-for-Agents/actions/workflows/checks.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-6A3FE0.svg?style=flat-square)](LICENSE)
+[![skills.sh](https://img.shields.io/badge/skills.sh-npx%20skills%20add-10B981.svg?style=flat-square)](#start-in-10-seconds)
 [![Discord Community](https://img.shields.io/badge/Discord-Join%20Community-5865F2.svg?style=flat-square&logo=discord&logoColor=white)](https://discord.gg/5baxpwGGR8)
 [![Open Source Graphics & Creative Tools](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fimagine-art.github.io%2FCreativeWorkshop-for-Agents%2Fdata%2Fstats.json&query=%24.badge&label=Live%20Tools&color=8B6BFF&style=flat-square)](https://imagine-art.github.io/CreativeWorkshop-for-Agents/)
 
@@ -24,7 +25,7 @@
 
 <br />
 
-<img src="docs/assets/hero.png" alt="CreativeWorkshop all-in-one graphics and creative toolbox showcase" width="100%" />
+<img src="docs/assets/demo.gif" alt="CreativeWorkshop animated demo: plain-English prompt to Claude executing photo, vector SVG, video, audio, 3D, and PDF tools offline" width="100%" />
 
 <br />
 <br />
@@ -79,6 +80,10 @@ Every legendary graphics and media engine on Earth already exists in open source
 
 1. **Paste this repository link into Claude** (or any AI assistant) and describe what you want to design, edit, convert, or optimize.
 2. **Or open the [Interactive Graphics & Creative Catalog](https://imagine-art.github.io/CreativeWorkshop-for-Agents/)**, type what you need in plain words (like *"remove background"*, *"photo to SVG"*, *"vertical video"*, or *"repair 3D mesh"*), and click **Give to AI**.
+3. **Or install in 1 command via [skills.sh](https://skills.sh)** (works across Claude Code, Cursor, Codex, Windsurf, Copilot, and 30+ AI agents):
+   ```bash
+   npx skills add imagine-art/CreativeWorkshop-for-Agents
+   ```
 
 ---
 
