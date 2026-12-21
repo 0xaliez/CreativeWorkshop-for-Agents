@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
@@ -15,6 +16,10 @@ from cryptography.x509.oid import NameOID
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 import adapter  # noqa: E402
+from pyhanko.pdf_utils import generic
+from pyhanko.pdf_utils.incremental_writer import IncrementalPdfFileWriter
+from pyhanko.sign import fields, signers
+from pyhanko.sign.timestamps import DummyTimeStamper, HTTPTimeStamper
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 ADAPTER = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src", "adapter.py")
@@ -251,9 +256,60 @@ class PyhankoTests(unittest.TestCase):
         bad_sig = report["signatures"][0]
         self.assertEqual(bad_sig["field_name"], "Approval")
         self.assertFalse(bad_sig["intact"])
+        self.assertFalse(bad_sig["valid"])
         self.assertFalse(bad_sig["trusted"])
         self.assertEqual(bad_sig["status"], "invalid")
         self.assertEqual(bad_sig["summary"], "INVALID")
+
+    def test_trusted_signer_does_not_approve_a_later_page_layout_change(self):
+        pki = _make_pki(self.tmp)
+        settings = {"cert_path": pki["leaf"], "key_path": pki["key"]}
+        signed = self.invoke("document.sign.apply@1", settings)["outputs"]["document"]["path"]
+        revised = os.path.join(self.tmp, "revised.pdf")
+        with open(signed, "rb") as src, open(revised, "wb") as out:
+            writer = IncrementalPdfFileWriter(src)
+            writer.root["/PageLayout"] = generic.pdf_name("/TwoPageRight")
+            writer.update_root()
+            writer.write(out)
+
+        output, report = self.verify(revised, {"trust_path": pki["ca"]})
+        sig = report["signatures"][0]
+        self.assertTrue(sig["intact"])
+        self.assertFalse(sig["docmdp_ok"])
+        for result in (sig, report, output["props"]):
+            self.assertEqual(result["status"], "invalid")
+            self.assertFalse(result["valid"])
+            self.assertFalse(result["trusted"])
+        self.assertTrue(sig["certificate_trusted"])
+
+    def test_document_timestamp_is_not_a_second_signer(self):
+        pki = _make_pki(self.tmp)
+        settings = {"cert_path": pki["leaf"], "key_path": pki["key"]}
+        signed = self.invoke("document.sign.apply@1", settings)["outputs"]["document"]["path"]
+        signer = signers.SimpleSigner.load(key_file=pki["key"], cert_file=pki["leaf"])
+        tsa = DummyTimeStamper(signer.signing_cert, signer.signing_key)
+        stamped = os.path.join(self.tmp, "stamped.pdf")
+        with open(signed, "rb") as src, open(stamped, "wb") as out:
+            signers.PdfTimeStamper(tsa).timestamp_pdf(IncrementalPdfFileWriter(src), "sha256", output=out)
+
+        output, report = self.verify(stamped, {"trust_path": pki["ca"]})
+        self.assertEqual(report["signature_count"], 1)
+        self.assertEqual(report["document_timestamp_count"], 1)
+        self.assertEqual([s["field_name"] for s in report["signatures"]], ["Signature"])
+        self.assertEqual(output["props"]["status"], "trusted")
+
+    def test_offline_signing_rejects_a_required_remote_timestamp(self):
+        form = os.path.join(self.tmp, "form.pdf")
+        with open(SAMPLE, "rb") as src, open(form, "wb") as out:
+            writer = IncrementalPdfFileWriter(src)
+            seed = fields.SigSeedValueSpec(timestamp_server_url="https://tsa.invalid/", timestamp_required=True)
+            fields.append_signature_field(writer, fields.SigFieldSpec("Signature", seed_value_dict=seed))
+            writer.write(out)
+
+        with patch.object(HTTPTimeStamper, "async_request_tsa_response", side_effect=AssertionError) as request:
+            self.assert_error("document.sign.apply@1", {}, form, "sign.failed", "offline")
+            self.invoke("document.sign.apply@1", {"field_name": "Other"}, form)
+            request.assert_not_called()
 
     def test_certificate_bundle_and_encrypted_key(self):
         pki = _make_pki(self.tmp)
@@ -349,6 +405,7 @@ class PyhankoTests(unittest.TestCase):
         out_dir = tempfile.mkdtemp(dir=self.tmp)
         requests = [
             "not json",
+            json.dumps({"jsonrpc": "2.0", "id": 0, "method": []}),
             json.dumps({"jsonrpc": "2.0", "id": 1, "method": "nope"}),
             json.dumps({"jsonrpc": "2.0", "id": 2, "method": "invoke", "params": {
                 "capability": "document.sign.nope@1", "inputs": {"document": {"path": SAMPLE}},
@@ -366,15 +423,14 @@ class PyhankoTests(unittest.TestCase):
         proc = subprocess.run([sys.executable, "-I", "-X", "utf8", ADAPTER], input="\n".join(requests) + "\n",
                               capture_output=True, text=True, encoding="utf-8", env=env, timeout=180)
         responses = [json.loads(line) for line in proc.stdout.splitlines()]
-        self.assertEqual(len(responses), 6)
-        self.assertEqual(responses[0]["error"]["data"]["code"], "protocol.invalid-json")
-        self.assertEqual(responses[1]["error"]["data"]["code"], "protocol.unknown-method")
-        self.assertEqual(responses[2]["error"]["data"]["code"], "provider.unsupported")
-        self.assertEqual(responses[3]["error"]["data"]["code"], "input.missing")
-        self.assertEqual(responses[4]["error"]["data"]["code"], "settings.invalid")
-        for response in responses[:5]:
+        self.assertEqual([r["id"] for r in responses], [None, 0, 1, 2, 3, 4, 5])
+        self.assertEqual([r["error"]["data"]["code"] for r in responses[:-1]], [
+            "protocol.invalid-json", "protocol.unknown-method", "protocol.unknown-method",
+            "provider.unsupported", "input.missing", "settings.invalid",
+        ])
+        for response in responses[:-1]:
             self.assertTrue(response["error"]["data"]["fix"])
-        report_path = responses[5]["result"]["outputs"]["report"]["path"]
+        report_path = responses[-1]["result"]["outputs"]["report"]["path"]
         with open(report_path, encoding="utf-8") as f:
             self.assertEqual(json.load(f)["status"], "unsigned")
         self.assertEqual(proc.stderr.strip(), "")
