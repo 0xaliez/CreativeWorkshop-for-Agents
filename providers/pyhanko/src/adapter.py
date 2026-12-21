@@ -19,7 +19,7 @@ from pyhanko.keys.pemder import load_certs_from_pemder
 from pyhanko.pdf_utils.incremental_writer import IncrementalPdfFileWriter
 from pyhanko.pdf_utils.misc import PdfReadError
 from pyhanko.pdf_utils.reader import PdfFileReader
-from pyhanko.sign import signers
+from pyhanko.sign import fields, signers
 from pyhanko.sign.general import SigningError
 from pyhanko.sign.signers.pdf_signer import PdfSignatureMetadata
 from pyhanko.sign.validation import ValidationContext, validate_pdf_signature
@@ -237,6 +237,10 @@ def _sign_document(src, s, out_dir):
         try:
             with open(src, "rb") as inf, open(out, "wb") as outf:
                 writer = IncrementalPdfFileWriter(inf)
+                for _, _, ref in fields.enumerate_sig_fields(writer, filled_status=False, with_name=field_name):
+                    seed = ref.get_object().get("/SV")
+                    if seed is not None and fields.SigSeedValueSpec.from_pdf_object(seed).timestamp_required:
+                        raise SigningError("this field requires a timestamp, which is unavailable offline")
                 signers.sign_pdf(writer, metadata, signer, output=outf)
         except SigningError as exc:
             _discard(out)
@@ -316,10 +320,10 @@ def _describe_signer(sig):
     return info
 
 
-def _signature_status(intact, valid, trusted, revoked):
+def _signature_status(valid, trusted, revoked):
     if revoked:
         return "revoked"
-    if not (intact and valid):
+    if not valid:
         return "invalid"
     return "trusted" if trusted else "untrusted"
 
@@ -335,7 +339,7 @@ def _inspect_signature(sig, context):
         "serial_number": "", "certificate_sha256": "",
         "signing_time": "", "digest_algorithm": "", "signature_mechanism": "",
         "reason": _signature_field(sig, "/Reason"), "location": _signature_field(sig, "/Location"),
-        "intact": False, "valid": False, "trusted": False, "revoked": False,
+        "intact": False, "valid": False, "trusted": False, "certificate_trusted": False, "revoked": False,
         "coverage": "", "modification_level": "", "docmdp_ok": False,
         "trust_problem": "", "trust_chain": [], "summary": "INVALID", "status": "invalid",
     }
@@ -350,9 +354,13 @@ def _inspect_signature(sig, context):
         entry["error"] = f"{type(exc).__name__}: {exc}"
         return entry
 
-    intact, valid, trusted, revoked = bool(status.intact), bool(status.valid), bool(status.trusted), bool(status.revoked)
+    intact = bool(status.intact)
+    valid = bool(intact and status.valid and status.docmdp_ok and status.seed_value_ok)
+    trusted = bool(valid and status.bottom_line)
+    revoked = bool(status.revoked)
     entry.update({
         "intact": intact, "valid": valid, "trusted": trusted, "revoked": revoked,
+        "certificate_trusted": bool(status.trusted),
         "docmdp_ok": bool(status.docmdp_ok),
         "digest_algorithm": status.md_algorithm or entry["digest_algorithm"],
         "signature_mechanism": status.pkcs7_signature_mechanism or "",
@@ -360,7 +368,7 @@ def _inspect_signature(sig, context):
         "modification_level": _enum_name(status.modification_level),
         "trust_problem": _enum_name(status.trust_problem_indic),
         "summary": status.summary(),
-        "status": _signature_status(intact, valid, trusted, revoked),
+        "status": _signature_status(valid, trusted, revoked),
     })
     if status.signer_reported_dt is not None:
         entry["signing_time"] = status.signer_reported_dt.isoformat()
@@ -378,7 +386,8 @@ def _verify_document(src, s, out_dir):
     try:
         with open(src, "rb") as f:
             reader = PdfFileReader(f)
-            signatures = [_inspect_signature(sig, context) for sig in reader.embedded_signatures]
+            signatures = [_inspect_signature(sig, context) for sig in reader.embedded_regular_signatures]
+            timestamp_count = len(reader.embedded_timestamp_signatures)
     except ProviderError:
         raise
     except Exception as exc:
@@ -387,23 +396,19 @@ def _verify_document(src, s, out_dir):
 
     count = len(signatures)
     intact = count > 0 and all(entry["intact"] for entry in signatures)
-    valid = count > 0 and all(entry["intact"] and entry["valid"] for entry in signatures)
+    valid = count > 0 and all(entry["valid"] for entry in signatures)
     trusted = count > 0 and all(entry["trusted"] for entry in signatures)
     revoked = any(entry["revoked"] for entry in signatures)
     if count == 0:
         status, summary = "unsigned", "unsigned"
-    elif revoked:
-        status, summary = "revoked", "signed, revoked"
-    elif not valid:
-        status, summary = "invalid", "signed, invalid"
-    elif trusted:
-        status, summary = "trusted", "signed, intact, trusted"
     else:
-        status, summary = "untrusted", "signed, intact, untrusted"
+        status = _signature_status(valid, trusted, revoked)
+        summary = f"signed, intact, {status}" if status in ("trusted", "untrusted") else f"signed, {status}"
 
     report = {
         "signed": count > 0,
         "signature_count": count,
+        "document_timestamp_count": timestamp_count,
         "valid": valid,
         "intact": intact,
         "trusted": trusted,
@@ -475,10 +480,11 @@ def main():
             sys.stdout.flush()
             continue
         rid = req.get("id")
-        method = METHODS.get(req.get("method"))
+        name = req.get("method")
+        method = METHODS.get(name) if isinstance(name, str) else None
         try:
             if method is None:
-                resp = _error(rid, "protocol.unknown-method", f"unknown method {req.get('method')!r}",
+                resp = _error(rid, "protocol.unknown-method", f"unknown method {name!r}",
                               "use describe or invoke")
             else:
                 resp = {"jsonrpc": "2.0", "id": rid, "result": method(req.get("params") or {})}

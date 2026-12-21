@@ -325,6 +325,24 @@ class Cache(unittest.TestCase):
                 s["pipeline"].plan("media.provenance.sign", [FIXTURE], {"key_path": path, "cert_path": path})
                 put.assert_called_once_with(FIXTURE, "Image")
 
+    def test_pdf_signature_verification_rechecks_trust_on_every_run(self):
+        pdf = os.path.join(ROOT, "conformance", "fixtures", "document", "sample.pdf")
+
+        def verify(method, params):
+            path = os.path.join(params["output_dir"], "report.json")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write("{}")
+            return {"outputs": {"report": {"path": path, "format": "json"}}}
+
+        with tempfile.TemporaryDirectory() as folder:
+            s = system_with(state_dir=folder)
+            with mock.patch.object(s["runtime"], "session") as session:
+                session.return_value.call.side_effect = verify
+                for _ in range(2):
+                    result = s["pipeline"].run("document.sign.verify", [pdf])[0]
+                    self.assertFalse(result["steps"][0]["cached"])
+                self.assertEqual(session.return_value.call.call_count, 2)
+
     def test_upgrading_a_provider_changes_the_cache_key(self):
         s = system_with()
         step = s["pipeline"].compile(s["pipeline"].load("image.adjust.invert"))[0]
