@@ -1,0 +1,32 @@
+machine: stretchystudio
+kind: provider
+implements: provider-protocol@1
+summary: Rigs a layered 2D character with Stretchy Studio's skeleton code, run in an embedded JavaScript engine (one sparse-fetched file, no Node).
+
+upstream:
+  repo: https://github.com/MangoLion/stretchystudio
+  version: "24a83a2"
+  license: MIT
+  forms: [library]
+integration: library
+
+runtime:
+  type: venv
+  python: "3.12"
+  requirements: requirements.txt
+  network: none
+  source:
+    repo: https://github.com/MangoLion/stretchystudio
+    ref: 24a83a27ba43e43e9d2e3de5e33994594e6199c2
+    paths: [src/io/armatureOrganizer.js, LICENSE]
+    entry: "src/io/armatureOrganizer.js: estimateSkeletonFromBounds, analyzeGroups, buildArmatureNodes"
+entry: src/adapter.py
+fusable: false
+
+bindings:
+  - animation.rig-2d.from-layers@1
+
+version: 0.1.0
+status: experimental
+license: Apache-2.0
+maintainers: []

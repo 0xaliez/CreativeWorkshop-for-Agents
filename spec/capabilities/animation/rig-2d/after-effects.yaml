@@ -1,0 +1,12 @@
+capability: animation.rig-2d.after-effects
+version: 1.0.0
+summary: Turn a 2D character rig into an After Effects rig with IK/FK controllers. Returns one script to run in After Effects, nothing to install.
+inputs:
+  rig: { type: Rig, primary: true }
+outputs:
+  bundle: { type: HostBundle, primary: true }
+settings:
+  controllers: { type: boolean, default: true, description: "add IK/FK controllers (off gives bones only)" }
+  fps:         { type: number, minimum: 1.0, maximum: 120.0, default: 24.0, description: "composition frame rate" }
+  duration:    { type: number, minimum: 1.0, maximum: 3600.0, default: 10.0, description: "composition length in seconds" }
+deterministic: true

@@ -8,6 +8,10 @@ types:
     home: image
     interchange: [png, tiff]
     extensions: [png, jpg, jpeg, webp, tif, tiff, bmp, gif, ico, avif]
+  LayeredImage:
+    home: image           # a picture kept as named layers, such as a character split into parts
+    interchange: [psd]
+    extensions: [psd]
   Vector:
     home: vector
     interchange: [svg]
@@ -60,6 +64,14 @@ types:
     home: null
     interchange: [zip]
     extensions: [zip]
+  Rig:
+    home: animation       # a 2D character rig: rig.json (bones, joints, layer to bone) plus one PNG per layer, zipped
+    interchange: [rig]
+    extensions: [rig]
+  HostBundle:
+    home: null            # a ready-to-run script plus assets for an app the person already has; props.host names it
+    interchange: [zip]
+    extensions: []
   Any:
     home: media
     interchange: []

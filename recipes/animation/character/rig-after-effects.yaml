@@ -1,0 +1,8 @@
+recipe: animation.character.rig-after-effects
+version: 1.0.0
+summary: Rig a layered character for After Effects in one go. A PSD with one layer per body part becomes a ready-to-run rig with bones and IK/FK controllers.
+input: LayeredImage
+output: HostBundle
+steps:
+  - animation.rig-2d.from-layers: {}
+  - animation.rig-2d.after-effects: { controllers: true }

@@ -340,17 +340,20 @@ signature (`Image → Vector`), so placement never hides anything.
 | Media type | Home domain | Interchange formats (what every provider must read/write) |
 |---|---|---|
 | `Image` | image | PNG, TIFF, EXR, with color space and bit depth |
+| `LayeredImage` | image | PSD (named layers, such as a character split into parts) |
 | `Video`, `ImageSequence`, `Subtitle` | video | lossless/mezzanine codec (FFV1, ProRes); numbered frames; SRT/VTT |
 | `Audio` | audio | WAV, FLAC |
 | `Vector` | vector | SVG |
 | `Mesh`, `Scene`, `PointCloud` | 3d | glTF, USD, PLY |
 | `Animation` | animation | Lottie JSON |
+| `Rig` | animation | `.rig`: a zip of `rig.json` (bones, joints, layer to bone) plus one PNG per layer |
 | `Material` | material | MaterialX |
 | `Document` | document | PDF |
 | `Font` | font | OTF/TTF |
 | `ColorProfile`, `Palette`, `LUT` | color | ICC, JSON, CUBE |
 | `Text`, `Data` | none (not media; generation rule applies) | UTF-8, JSON |
 | `[T]` (a list of any type) | none | used for batches (§7) |
+| `HostBundle` | none | zip: a ready-to-run script plus assets for an app the person already has (`props.host`, ADR 0001) |
 
 Probed properties (dimensions, duration, frame rate, sample rate, color space, page count …)
 travel in every `media-ref`, so tools and agents can reason about files without opening them.

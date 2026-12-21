@@ -1,0 +1,2 @@
+psd-tools==1.28.0
+mini-racer==0.14.1
