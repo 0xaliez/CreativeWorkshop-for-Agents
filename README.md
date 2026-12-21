@@ -9,9 +9,9 @@
 
 # CreativeWorkshop: Every Graphics & Creative Tool on Earth. One AI Toolbox.
 
-**The ultimate all-in-one open-source graphics, design, and media repository for Claude, AI agents, and creators.**<br />
-**Uniting the world's strongest open-source engines for photo editing, AI background removal, video production, audio mastering, 3D modeling, vector graphics, PDF automation, typography, and color science. Chain any tool with any other to unlock millions of creative workflows from a single prompt.**<br />
-**100% free. 100% offline. 100% private. Zero cloud uploads. Zero subscriptions. Zero limits.**
+**A creative toolbox you simply hand over to Claude (or any AI).**<br />
+**The moment you do, your AI gets the world's most powerful open-source graphics and media tools in one place: photo editing, AI background removal, video, audio, 3D mesh optimization, SVG vectors, PDFs, fonts, and color. Whether it is a simple image crop or a complex 3D repair, your AI always has the right tool ready.**<br />
+**100% free. 100% offline. 100% private. Zero cloud uploads. Zero subscriptions.**
 
 [![Checks](https://github.com/imagine-art/CreativeWorkshop-for-Agents/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/imagine-art/CreativeWorkshop-for-Agents/actions/workflows/checks.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-6A3FE0.svg?style=flat-square)](LICENSE)
