@@ -17,7 +17,7 @@ runtime:
   source:
     repo: https://github.com/RxLaboratory/Duik
     ref: v17.1.21
-    paths: [dist/Duik_api.jsxinc, dist/libs, LICENSE.md, "src/Scripts/ScriptUI Panels/inc/oco/human_simple.oco"]
+    paths: [dist/Duik_api.jsxinc, dist/libs, LICENSE.md, "src/Scripts/ScriptUI Panels/inc/oco/human_advanced.oco"]
     entry: "dist/Duik_api.jsxinc: OCODoc.fromFile, Duik.Bone.autoParent, Duik.Rig.auto"
 entry: src/adapter.py
 fusable: false
@@ -25,7 +25,7 @@ fusable: false
 bindings:
   - animation.rig-2d.after-effects@1
 
-version: 0.1.0
+version: 0.2.0
 status: experimental
 license: Apache-2.0
 maintainers: []

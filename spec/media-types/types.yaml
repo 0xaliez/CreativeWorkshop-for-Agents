@@ -11,7 +11,7 @@ types:
   LayeredImage:
     home: image           # a picture kept as named layers, such as a character split into parts
     interchange: [psd]
-    extensions: [psd]
+    extensions: [psd, ai]
   Vector:
     home: vector
     interchange: [svg]

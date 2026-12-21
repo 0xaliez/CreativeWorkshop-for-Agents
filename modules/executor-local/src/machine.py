@@ -6,6 +6,24 @@ import time
 from pathlib import Path
 
 
+_CODE_HASHES = {}
+
+
+def _code_hash(folder):
+    """Fingerprint of a provider's own files (manifest, adapter, templates), so an edit is never served stale."""
+    if not folder:
+        return None
+    if folder not in _CODE_HASHES:
+        h = hashlib.sha256()
+        root = Path(folder)
+        for f in sorted(root.rglob("*")):
+            rel = f.relative_to(root).as_posix()
+            if f.is_file() and not rel.startswith("tests/") and "__pycache__" not in rel:
+                h.update(rel.encode() + b"\0" + f.read_bytes() + b"\0")
+        _CODE_HASHES[folder] = h.hexdigest()
+    return _CODE_HASHES[folder]
+
+
 class Executor:
     def __init__(self, store, runtime):
         self.store, self.runtime = store, runtime
@@ -17,6 +35,7 @@ class Executor:
             "block": f"{step['block_id']}@{step['version']}",
             "provider": f"{impl['machine']}@{impl['version']}",
             "upstream": impl.get("upstream_version"),       # upgrading a tool never returns stale results
+            "code": _code_hash(impl.get("dir")),           # nor does editing its code
             "settings": step["settings"],
             "inputs": {port: (ref["hash"], ref.get("format")) for port, ref in inputs.items()},
         }

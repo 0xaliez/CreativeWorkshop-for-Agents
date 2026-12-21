@@ -1,7 +1,10 @@
 """PyMuPDF provider: speaks provider-protocol@1 for permanent PDF redaction."""
+import io
 import json
 import math
 import os
+import re
+import shutil
 import sys
 
 import fitz
@@ -89,7 +92,69 @@ def vector_to_svg(inp, s, out_dir):
                        "props": {"format": "svg", "page": page_num, "bytes": os.path.getsize(out)}}}
 
 
+def _draw_position(doc, page, ocgs):
+    """Layer name → where it is first drawn in the page: earlier means lower in the stack."""
+    props = doc.xref_get_key(page.xref, "Resources/Properties")
+    refs = re.findall(r"/([^\s/<>]+)\s+(\d+)\s+0\s+R", props[1]) if props[0] == "dict" else []
+    stream = page.read_contents()
+    first = {}
+    for tag, xref in refs:
+        at = stream.find(f"/{tag} BDC".encode())
+        name = ocgs.get(int(xref), {}).get("name")
+        if name is not None and at >= 0:
+            first[name] = min(at, first.get(name, at))
+    return first, len(stream)
+
+
+def layers_to_psd(inp, s, out_dir):
+    """An Illustrator file (its PDF-compatible part) becomes a PSD with one pixel layer per Illustrator layer,
+    exactly what After Effects would see. A PSD passes through untouched."""
+    stem = os.path.splitext(os.path.basename(inp))[0]
+    out = os.path.join(out_dir, f"{stem}.psd")
+    with open(inp, "rb") as f:
+        head = f.read(4)
+    if head == b"8BPS":
+        shutil.copyfile(inp, out)
+        return {"layered": {"path": out, "format": "psd", "props": {"converted": False}}}
+    from PIL import Image
+    from psd_tools import PSDImage
+    from psd_tools.api.layers import PixelLayer
+    from psd_tools.constants import Compression
+    from psd_tools.psd.image_data import ImageData
+    doc = fitz.open(inp, filetype="pdf")
+    if head != b"%PDF" or not doc.page_count:
+        raise ValueError("this Illustrator file has no PDF-compatible copy; in Illustrator use Save As, "
+                         "keep 'Create PDF Compatible File' on, and try again")
+    page = doc[0]
+    ocgs = doc.get_ocgs()
+    layers = [u for u in doc.layer_ui_configs() if u.get("depth", 0) == 0 and u.get("type") == "checkbox"]
+    if len(layers) < 2:
+        raise ValueError("found no separate layers; put each body part on its own top-level Illustrator layer")
+    dpi = int(s.get("dpi", 144))
+    first, end = _draw_position(doc, page, ocgs)
+    layers.sort(key=lambda u: first.get(u["text"], end))     # bottom of the stack first
+    size = None
+    psd = None
+    for layer in layers:
+        for u in layers:
+            doc.set_layer_ui_config(u["number"], action=0 if u is layer else 2)
+        pix = doc[0].get_pixmap(dpi=dpi, alpha=True)
+        image = Image.frombytes("RGBA", (pix.width, pix.height), pix.samples)
+        if psd is None:
+            size = (pix.width, pix.height)
+            psd = PSDImage.new("RGBA", size)
+        box = image.getbbox()
+        if not box:
+            continue
+        psd.append(PixelLayer.frompil(image.crop(box), psd, layer["text"], box[1], box[0]))
+    psd._record.image_data = ImageData.new(psd._record.header, color=0, compression=Compression.RLE)
+    psd.save(out)
+    return {"layered": {"path": out, "format": "psd",
+                        "props": {"converted": True, "width": size[0], "height": size[1], "layers": len(psd)}}}
+
+
 HANDLERS = {
+    "image.layers.to-psd": layers_to_psd,
     "document.pdf.redact": pdf_redact,
     "document.pdf.compress": pdf_compress,
     "vector.convert.to-svg": vector_to_svg,
@@ -100,7 +165,8 @@ def invoke(params):
     cap = params["capability"].split("@")[0]
     if cap not in HANDLERS:
         raise LookupError(cap)
-    return {"outputs": HANDLERS[cap](params["inputs"]["document"]["path"],
+    inputs = params["inputs"]
+    return {"outputs": HANDLERS[cap]((inputs.get("document") or next(iter(inputs.values())))["path"],
                                      params.get("settings") or {}, params["output_dir"])}
 
 

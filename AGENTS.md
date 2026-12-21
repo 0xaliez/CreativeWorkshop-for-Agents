@@ -52,12 +52,14 @@ A pipeline is one YAML file: steps run in order, each output feeds the next. Wri
 
 ```yaml
 recipe: animation.character.rig-after-effects
-version: 1.0.0
+version: 1.2.0
 summary: Rig a layered character for After Effects in one go.
 input: LayeredImage
 output: HostBundle
 steps:
+  - image.layers.to-psd: {}
   - animation.rig-2d.from-layers: {}
+  - animation.rig-2d.find-joints: {}
   - animation.rig-2d.after-effects: { controllers: true }
 ```
 

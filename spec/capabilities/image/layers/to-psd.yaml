@@ -1,0 +1,10 @@
+capability: image.layers.to-psd
+version: 1.0.0
+summary: Bring a layered picture from Illustrator or Photoshop to a layered PSD, one layer per part, the way After Effects sees it.
+inputs:
+  layered: { type: LayeredImage, primary: true }
+outputs:
+  layered: { type: LayeredImage, primary: true }
+settings:
+  dpi: { type: integer, minimum: 36, maximum: 600, default: 144, description: "resolution for vector art (72 = one pixel per point, as After Effects imports it)" }
+deterministic: true
