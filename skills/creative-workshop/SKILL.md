@@ -7,37 +7,26 @@ description: Local offline creative and graphics toolbox for photo editing, AI b
 
 Give your AI agent every open-source graphics and creative engine locally, with zero cloud uploads and zero manual tool hunting.
 
-## 1. Locate or Install CreativeWorkshop (Minimal Fetch)
+## 1. Locate or Install CreativeWorkshop (One Folder)
 
-First check whether `bin/cw` (`bin\cw.cmd` on Windows) exists in the current workspace or at `$HOME/.creative-workshop`.
-
-If not present, run a lightweight sparse checkout (requires Git and `uv`):
+First check whether `bin/cw` (`bin\cw.cmd` on Windows) exists in the current workspace or at `$HOME/.creative-workshop`. If not:
 
 ```bash
-git clone --depth 1 --filter=blob:none --sparse https://github.com/imagine-art/CreativeWorkshop-for-Agents "$HOME/.creative-workshop"
-cd "$HOME/.creative-workshop"
-git sparse-checkout set bin assembly spec modules runtimes interfaces providers recipes examples tools catalog docs/guides
+git clone --depth 1 https://github.com/imagine-art/CreativeWorkshop-for-Agents "$HOME/.creative-workshop"
+"$HOME/.creative-workshop/bin/cw" search
 ```
 
-Windows (PowerShell):
+The first call prepares everything inside that folder: uv, its cache, Python and each tool's own environment. Nothing is installed system-wide and no apps are installed. Delete the folder and it is all gone.
 
-```powershell
-git clone --depth 1 --filter=blob:none --sparse https://github.com/imagine-art/CreativeWorkshop-for-Agents "$HOME\.creative-workshop"
-cd "$HOME\.creative-workshop"
-git sparse-checkout set bin assembly spec modules runtimes interfaces providers recipes examples tools catalog docs/guides
-```
-
-Each underlying creative engine installs lazily into its own isolated sandbox only on first use.
-
-## 2. Keep Updated Automatically (Every 6 Hours, Safe for Local Work)
-
-On first setup, ask the user if they want automatic 6-hour updates enabled, then run:
+For the fewest tokens, register the MCP server once and call `search`, `describe`, `run` as tools:
 
 ```bash
-bin/cw-sync install
+claude mcp add creative-workshop -- "$HOME/.creative-workshop/bin/cw-mcp"
 ```
 
-This schedules a lightweight background check every 6 hours that fast-forward pulls `origin/main` ONLY when the working tree is clean on `main`. It never touches or overwrites local files, edits, or feature branches. Users can check status via `bin/cw-sync status` or stop anytime via `bin/cw-sync uninstall`.
+## 2. Stay Updated
+
+At the start of each session run `bin/cw-sync update --quiet`. It fast-forwards `main` only when the folder has no local changes, so local work is never touched. `bin/cw-sync install` would schedule this in the OS instead; that is the one thing outside the folder, so only do it if the person asks.
 
 ## 3. Standard Execution Flow (5 Core Verbs)
 
@@ -80,23 +69,12 @@ Never guess capability names or flags. Always discover, inspect, plan, and run:
 | PDF digital signing & verification | `document.sign.apply` / `document.sign.verify` |
 | Watertight 3D mesh repair (GLB/OBJ/STL/3MF) | `recipes/3d/mesh/ready-mesh.yaml` |
 | WOFF2 web font subsetting | `recipes/font/web/optimize-latin.yaml` |
+| Rig a layered character (PSD) for After Effects, IK/FK | `animation.character.rig-after-effects` |
 | Privacy-safe EXIF metadata stripping | `recipes/image/privacy/clean-share.yaml` |
 
-## 5. Missing a Capability? Build & Contribute It Back
+## 5. Missing a Capability? Build It, Show It, Share It
 
-If `bin/cw search` has no tool covering the user's request, you can add it cleanly so the user gets their result now and the community benefits too:
-
-1. **Multi-step workflow:** compose existing capabilities into one file under `recipes/<domain>/<group>/<name>.yaml`.
-2. **New open-source tool or capability:** follow `docs/guides/adding-a-provider.md` and `CONTRIBUTING.md`:
-   - Add catalog metadata in `catalog/projects/<host>/<owner>/<repo>.yaml`
-   - Add the contract in `spec/capabilities/<domain>/<group>/<name>.yaml` (one primary input, one primary output, never name a tool/provider)
-   - Add the isolated adapter in `providers/<tool>/` using minimal fetch (pinned PyPI wheel, sparse `source.paths`, or SHA256 binary)
-3. **Validate locally:** run `.venv/bin/python tools/pioneers.py`, `.venv/bin/python tools/validate.py`, and the provider's tests. Never include em-dashes (`U+2014`) or AI co-author attribution in commits, PRs, or docs.
-4. **Submit via PR (with user confirmation):** if the user is logged into GitHub (`gh auth status`), ask to confirm and run:
-   ```bash
-   bin/cw-sync contribute
-   ```
-   This stages ONLY CreativeWorkshop utility paths (`spec/`, `providers/`, `recipes/`, `catalog/`, plus regenerated `README.md`/`PIONEERS.md`), signs off with DCO (`git commit -s`), auto-forks if needed, and opens a clean Pull Request to `imagine-art/CreativeWorkshop-for-Agents`. Never stage or push user media files, secrets, or `.env` files.
+If `bin/cw search` has nothing for the request, build it inside the folder (integrate an existing open-source project, never rewrite one), run it on the person's own file and show them. Their "yes, that's it" means it is ready. Then share it back as a pull request so it works for everyone with nothing to set up. Ask the person once, ever, whether you may share under their GitHub account; if they are not signed in, ask them to run `gh auth login` themselves. The exact steps are in `AGENTS.md` sections 4 and 5.
 
 ## 6. Communication
 

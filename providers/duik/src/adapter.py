@@ -107,9 +107,9 @@ def after_effects(inp, settings, out_dir):
                  "controllers": bool(settings.get("controllers", True)), "armature": f"{safe}.oco",
                  "layers": [{k: l[k] for k in ("name", "file", "x", "y", "width", "height")} for l in rig["layers"]]}
     with open(os.path.join(HERE, "rig.jsx"), encoding="utf-8") as f:
-        script = f.read().replace("/*CHARACTER*/null", json.dumps(character, indent=1))
+        script = f.read().replace("\r\n", "\n").replace("/*CHARACTER*/null", json.dumps(character, indent=1))
     script_name = f"rig-{safe}.jsx"
-    with open(os.path.join(root, script_name), "w", encoding="utf-8") as f:
+    with open(os.path.join(root, script_name), "w", encoding="utf-8", newline="\n") as f:
         f.write(script)
 
     shutil.copytree(os.path.join(src, "dist"), os.path.join(root, "duik"))

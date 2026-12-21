@@ -1,15 +1,22 @@
 #!/bin/sh
 # cw: CreativeWorkshop. Runs the assembly in $CW_ASSEMBLY (default: assembly/default.yaml).
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+# Everything CreativeWorkshop fetches stays in this folder: uv, its cache, Python, every tool.
+export UV_CACHE_DIR="${UV_CACHE_DIR:-$ROOT/.cw/cache/uv}"
+export UV_PYTHON_INSTALL_DIR="${UV_PYTHON_INSTALL_DIR:-$ROOT/.cw/python}"
+export PATH="$ROOT/.cw/bin:$PATH"
 PY="$ROOT/.venv/bin/python"
 if [ -x "$ROOT/.venv/Scripts/python.exe" ]; then
   PY="$ROOT/.venv/Scripts/python.exe"
 fi
 if [ ! -x "$PY" ] || ! "$PY" -I -c "import yaml" 2>/dev/null; then
   if ! command -v uv >/dev/null 2>&1; then
-    echo "CreativeWorkshop needs uv (https://docs.astral.sh/uv/). Install it with:" >&2
-    echo "  curl -LsSf https://astral.sh/uv/install.sh | sh" >&2
-    exit 1
+    echo "fetching uv into .cw/bin (one small program, kept in this folder) …" >&2
+    mkdir -p "$ROOT/.cw/bin"
+    if ! curl -LsSf https://astral.sh/uv/install.sh | env UV_UNMANAGED_INSTALL="$ROOT/.cw/bin" sh >&2; then
+      echo "could not fetch uv. Get it from https://docs.astral.sh/uv/ and try again." >&2
+      exit 1
+    fi
   fi
   echo "preparing .venv …" >&2
   if [ ! -x "$PY" ]; then
