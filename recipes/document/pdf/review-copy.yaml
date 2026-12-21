@@ -1,0 +1,8 @@
+recipe: document.pdf.review-copy
+version: 1.0.0
+summary: Stamp a light DRAFT watermark and bottom-right page numbers onto a PDF for review.
+input: Document
+output: Document
+steps:
+  - document.pdf.watermark:    { text: DRAFT, opacity: 0.2 }
+  - document.pdf.page-numbers: { format: "Page %p of %P", position: br }
