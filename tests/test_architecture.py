@@ -104,6 +104,11 @@ class Pyramid(unittest.TestCase):
                 recipe["steps"] = yaml.safe_load(example[example.index("- "):])
                 self.s["pipeline"].compile(recipe)
 
+    def test_off_is_a_mesh_format_and_file_extension(self):
+        pipeline = self.s["pipeline"]
+        pipeline.compile(pipeline.load("3d.format.convert", {"format": "off"}))
+        self.assertEqual(self.s["registry"].type_for_file("cube.off"), "Mesh")
+
     def test_nested_recipes_flatten_into_one_plan(self):
         steps = self.s["pipeline"].compile(self.s["pipeline"].load(os.path.join(ROOT, "recipes/image/social/retro-avatar.yaml")))
         self.assertEqual(len(steps), 5)
