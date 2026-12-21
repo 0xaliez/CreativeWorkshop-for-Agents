@@ -16,6 +16,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -26,15 +27,8 @@ CRON_TAG = "# creative-workshop-sync"
 WIN_TASK_NAME = "CreativeWorkshopSync"
 UPSTREAM_REPO = "imagine-art/CreativeWorkshop-for-Agents"
 
-ALLOWED_UTILITY_PREFIXES = (
-    "spec/capabilities/",
-    "spec/media-types/",
-    "providers/",
-    "recipes/",
-    "catalog/",
-)
 GENERATED_CREDIT_FILES = ("README.md", "PIONEERS.md")
-TEXT_EXTENSIONS = {".py", ".yaml", ".yml", ".md", ".txt", ".json", ".toml", ".sh", ".cmd"}
+PROVIDER_SOURCE_EXTENSIONS = {".py", ".jsx", ".js", ".sh", ".cmd"}
 
 
 def _now_utc():
@@ -86,30 +80,31 @@ def _git_head(root=ROOT):
 
 def _git_status_entries(root=ROOT):
     """Return list of (xy_status, rel_path) for modified/untracked files."""
-    res = _run(["git", "status", "--porcelain", "-uall"], cwd=root)
-    if res.returncode != 0:
-        return []
-    entries = []
-    for line in res.stdout.splitlines():
-        if len(line) < 4:
-            continue
-        code = line[:2]
-        raw_path = line[3:].strip()
-        if " -> " in raw_path:
-            raw_path = raw_path.split(" -> ", 1)[1].strip()
-        if raw_path.startswith('"') and raw_path.endswith('"'):
-            raw_path = raw_path[1:-1]
-        entries.append((code, raw_path.replace("\\", "/")))
-    return entries
+    res = _run(["git", "status", "--porcelain=v1", "-z", "--no-renames", "-uall"], cwd=root, check=True)
+    return [(entry[:2], entry[3:]) for entry in res.stdout.split("\0") if entry]
 
 
 def is_allowed_utility_path(rel_path):
-    norm = rel_path.replace("\\", "/").lstrip("./")
-    return any(norm.startswith(prefix) for prefix in ALLOWED_UTILITY_PREFIXES)
+    parts = rel_path.split("/")
+    if any(not part or part.startswith(".") for part in parts) or not rel_path.isprintable():
+        return False
+    if rel_path == "spec/media-types/types.yaml":
+        return True
+    if rel_path.startswith(("spec/capabilities/", "recipes/", "catalog/projects/")):
+        return rel_path.endswith(".yaml")
+    if parts[0] != "providers" or len(parts) < 3:
+        return False
+    if len(parts) == 3:
+        return parts[2] in ("machine.yaml", "requirements.txt")
+    return parts[2] in ("src", "tests") and Path(rel_path).suffix in PROVIDER_SOURCE_EXTENSIONS
 
 
-def find_pending_utility_files(root=ROOT):
-    return sorted({path for _, path in _git_status_entries(root) if is_allowed_utility_path(path)})
+def find_pending_utility_files(root=ROOT, entries=None):
+    root = Path(root)
+    if entries is None:
+        entries = _git_status_entries(root)
+    return sorted({path for _, path in entries if is_allowed_utility_path(path)
+                   and not (root / path).is_symlink() and not (root / path).is_dir()})
 
 
 def check_style_guards(paths, root=ROOT):
@@ -118,11 +113,12 @@ def check_style_guards(paths, root=ROOT):
     root = Path(root)
     for rel in paths:
         full = root / rel
-        if not full.is_file() or full.suffix.lower() not in TEXT_EXTENSIONS:
+        if not full.is_file():
             continue
         try:
             text = full.read_text(encoding="utf-8")
-        except Exception:
+        except UnicodeDecodeError:
+            problems.append(f"{rel}: expected UTF-8 text")
             continue
         for lineno, line in enumerate(text.splitlines(), start=1):
             if "\u2014" in line:
@@ -370,13 +366,60 @@ def _default_pr_title(paths):
     return f"feat: update {_slug_from_paths(paths)}"
 
 
+def _file_state(path):
+    if path.is_symlink():
+        return "symlink"
+    if path.is_file():
+        return path.stat().st_mode, path.read_bytes()
+    return None
+
+
+def _credit_text(tree):
+    return {name: (tree / name).read_text(encoding="utf-8")
+            for name in GENERATED_CREDIT_FILES if (tree / name).is_file()}
+
+
+def _validate_contribution(root, pending, snapshot):
+    checks = []
+    credits = {}
+    with tempfile.TemporaryDirectory() as tmp:
+        tree = Path(tmp)
+        result = _run(["git", f"--work-tree={tmp}", "restore", "--source=HEAD", "--worktree", "--", "."], cwd=root)
+        if result.returncode:
+            raise ValueError(result.stderr.strip())
+        for name in pending:
+            path = tree / name
+            path.unlink(missing_ok=True)
+            if snapshot[name] is not None:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(snapshot[name][1])
+
+        before = _credit_text(tree)
+        for script in ("tools/pioneers.py", "tools/validate.py"):
+            if not (tree / script).is_file():
+                continue
+            result = _run([_repo_python(root), script], cwd=tree)
+            if result.returncode:
+                raise ValueError(f"{script} failed:\n{result.stdout}\n{result.stderr}")
+            checks.append(f"- `{script}` passed")
+            if script == "tools/pioneers.py":
+                credits = {name: text for name, text in _credit_text(tree).items() if text != before.get(name)}
+    return credits, checks
+
+
 def cmd_contribute(root=ROOT, title=None, base="main", upstream=UPSTREAM_REPO, dry_run=False, skip_validate=False):
     root = Path(root).resolve()
-    pending = find_pending_utility_files(root)
+    entries = _git_status_entries(root)
+    pending = find_pending_utility_files(root, entries)
     if not pending:
         print("No new or modified CreativeWorkshop utility files detected under spec/, providers/, recipes/, or catalog/.")
         return 0
 
+    for status, name in entries:
+        if name in pending and status[0] == "D" and (root / name).exists():
+            print(f"{name} is staged for deletion but still exists. Review it first.", file=sys.stderr)
+            return 1
+    snapshot = {name: _file_state(root / name) for name in (*pending, *GENERATED_CREDIT_FILES)}
     problems = check_style_guards(pending, root)
     if problems:
         print("Style check failed (fix before submitting):", file=sys.stderr)
@@ -384,22 +427,26 @@ def cmd_contribute(root=ROOT, title=None, base="main", upstream=UPSTREAM_REPO, d
             print(f"  - {prob}", file=sys.stderr)
         return 1
 
-    py = _repo_python(root)
+    credits, checks = {}, ["- Validation skipped (`--skip-validate`)"]
     if not skip_validate:
-        for script in ("tools/pioneers.py", "tools/validate.py"):
-            script_path = root / script
-            if script_path.is_file():
-                res = _run([py, str(script_path)], cwd=root)
-                if res.returncode != 0:
-                    print(f"{script} failed:\n{res.stdout}\n{res.stderr}", file=sys.stderr)
-                    return 1
+        try:
+            credits, checks = _validate_contribution(root, pending, snapshot)
+        except ValueError as exc:
+            print(exc, file=sys.stderr)
+            return 1
 
-    # Re-scan to pick up README.md / PIONEERS.md only if pioneers.py modified them
-    all_dirty = {path for _, path in _git_status_entries(root)}
-    stage_files = list(pending)
-    for gen in GENERATED_CREDIT_FILES:
-        if gen in all_dirty and gen not in stage_files:
-            stage_files.append(gen)
+    stage_files = pending + list(credits)
+    for status, name in entries:
+        if name not in stage_files:
+            continue
+        if status != "??" and status[0] != " " and status[1] != " ":
+            print(f"Cannot contribute partially staged file {name}. Review its changes first.", file=sys.stderr)
+            return 1
+        if name in credits:
+            path = root / name
+            if path.is_symlink() or not path.is_file() or path.read_text(encoding="utf-8") != credits[name]:
+                print(f"Cannot overwrite local changes to {name}. Save them separately first.", file=sys.stderr)
+                return 1
 
     pr_title = (title or _default_pr_title(pending)).replace("\u2014", "-")
     slug = _slug_from_paths(pending)
@@ -408,8 +455,12 @@ def cmd_contribute(root=ROOT, title=None, base="main", upstream=UPSTREAM_REPO, d
     target_branch = cur_branch if cur_branch not in ("main", "master", "") else f"contrib/{slug}-{stamp}"
 
     gh_ok, gh_info = _gh_status(root)
+    for name in stage_files:
+        if _file_state(root / name) != snapshot[name]:
+            print(f"{name} changed during the contribution. Review it and try again.", file=sys.stderr)
+            return 1
     if dry_run:
-        print("Dry run summary (no git/GitHub changes made):")
+        print("Dry run summary (nothing staged, committed or pushed):")
         print(f"  GitHub auth : {'ok (' + gh_info + ')' if gh_ok else gh_info}")
         print(f"  Branch      : {target_branch}")
         print(f"  PR title    : {pr_title}")
@@ -428,12 +479,17 @@ def cmd_contribute(root=ROOT, title=None, base="main", upstream=UPSTREAM_REPO, d
             print(f"Failed to create branch {target_branch}: {co.stderr.strip()}", file=sys.stderr)
             return 1
 
-    add = _run(["git", "add", "--"] + stage_files, cwd=root)
-    if add.returncode != 0:
-        print(f"git add failed: {add.stderr.strip()}", file=sys.stderr)
-        return 1
+    for name, text in credits.items():
+        (root / name).write_text(text, encoding="utf-8", newline="\n")
 
-    commit = _run(["git", "commit", "-s", "-m", pr_title], cwd=root)
+    new_files = [path for status, path in _git_status_entries(root) if status == "??" and path in stage_files]
+    if new_files:
+        add = _run(["git", "--literal-pathspecs", "add", "--", *new_files], cwd=root)
+        if add.returncode != 0:
+            print(f"git add failed: {add.stderr.strip()}", file=sys.stderr)
+            return 1
+
+    commit = _run(["git", "--literal-pathspecs", "commit", "--only", "-s", "-m", pr_title, "--", *stage_files], cwd=root)
     if commit.returncode != 0:
         print(f"git commit failed: {(commit.stderr or commit.stdout).strip()}", file=sys.stderr)
         return 1
@@ -473,7 +529,7 @@ def cmd_contribute(root=ROOT, title=None, base="main", upstream=UPSTREAM_REPO, d
         *[f"- `{f}`" for f in stage_files],
         "",
         "## Verification",
-        "- `tools/pioneers.py` and `tools/validate.py` passed",
+        *checks,
         "- Signed off with `git commit -s`",
     ]
     pr = _run([

@@ -1,11 +1,13 @@
 """Tests for tools/sync.py (6-hour updater, allowlist guard, dry-run contribute)."""
-import os
+import io
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
@@ -85,12 +87,130 @@ class SyncToolTests(unittest.TestCase):
         recipe = self.local / "recipes" / "image" / "demo.yaml"
         recipe.parent.mkdir(parents=True, exist_ok=True)
         recipe.write_text("recipe: image.demo\n", encoding="utf-8")
+        for name in ("providers/demo/.env", "providers/demo/notes.txt", "providers/demo/src/.env.py",
+                     "providers/demo/src/example.jpg", "recipes/preview.png", "catalog/.private/data.yaml"):
+            path = self.local / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("private", encoding="utf-8")
+        script = self.local / "providers/demo/src/rig.jsx"
+        script.write_text("function rig() {}", encoding="utf-8")
 
         pending = sync.find_pending_utility_files(self.local)
         self.assertEqual(
             pending,
-            ["recipes/image/demo.yaml", "spec/capabilities/image/new-op.yaml"],
+            ["providers/demo/src/rig.jsx", "recipes/image/demo.yaml", "spec/capabilities/image/new-op.yaml"],
         )
+
+    def contribute(self, on_auth=None, **options):
+        run = sync._run
+        self.pr_body = None
+
+        def local_run(cmd, **kwargs):
+            if cmd[:3] == ["gh", "repo", "view"]:
+                return subprocess.CompletedProcess(cmd, 0, '{"viewerPermission":"WRITE"}', "")
+            if cmd[:3] == ["gh", "pr", "create"]:
+                self.pr_body = cmd[cmd.index("--body") + 1]
+                return subprocess.CompletedProcess(cmd, 0, "local-pr", "")
+            self.assertNotEqual(cmd[0], "gh")
+            return run(cmd, **kwargs)
+
+        with patch.object(sync, "_gh_status", side_effect=on_auth, return_value=(True, "tester")), \
+             patch.object(sync, "_run", side_effect=local_run), redirect_stdout(io.StringIO()) as output:
+            rc = sync.cmd_contribute(root=self.local, **options)
+        return rc, output.getvalue()
+
+    def test_commit_matches_preview_and_preserves_unrelated_staged_changes(self):
+        (self.local / "notes.txt").write_text("private")
+        _git(self.local, "add", "notes.txt")
+        (self.local / "README.md").write_text("personal edits")
+        (self.local / "recipes").mkdir()
+        (self.local / "recipes/new.yaml").write_text("recipe: new")
+        rc, preview = self.contribute(dry_run=True, skip_validate=True)
+        self.assertEqual(rc, 0)
+        self.assertNotIn("notes.txt", preview)
+        self.assertEqual(self.contribute(skip_validate=True)[0], 0)
+        committed = _git(self.local, "diff", "--name-only", "HEAD^", "HEAD").splitlines()
+        self.assertEqual(committed, ["recipes/new.yaml"])
+        self.assertEqual(committed, [line[6:] for line in preview.splitlines() if line.startswith("    - ")])
+        self.assertEqual(_git(self.local, "diff", "--cached", "--name-only"), "notes.txt")
+        self.assertEqual((self.local / "README.md").read_text(), "personal edits")
+        self.assertNotIn("passed", self.pr_body)
+        self.assertIn("skip", self.pr_body.lower())
+
+    def test_staged_recipe_deletion_does_not_commit_an_unrelated_deletion(self):
+        (self.local / "recipes").mkdir()
+        (self.local / "recipes/old [1].yaml").write_text("recipe: old")
+        _git(self.local, "add", "recipes")
+        _git(self.local, "commit", "-m", "add recipe")
+        _git(self.local, "rm", "recipes/old [1].yaml", "README.md")
+        self.assertEqual(self.contribute()[0], 0)
+        self.assertEqual(_git(self.local, "diff", "--name-only", "HEAD^", "HEAD"), "recipes/old [1].yaml")
+        self.assertEqual(_git(self.local, "diff", "--cached", "--name-only"), "README.md")
+
+    def test_contribute_stops_before_committing_partially_staged_recipe(self):
+        (self.local / "recipes").mkdir()
+        path = self.local / "recipes/new.yaml"
+        path.write_text("recipe: staged")
+        _git(self.local, "add", "recipes")
+        path.write_text("recipe: private")
+        self.assertEqual(self.contribute(skip_validate=True)[0], 1)
+        self.assertEqual(_git(self.local, "show", ":recipes/new.yaml"), "recipe: staged")
+        self.assertEqual(path.read_text(), "recipe: private")
+        self.assertIsNone(self.pr_body)
+
+    def test_staged_removal_never_publishes_the_ignored_copy(self):
+        (self.local / "recipes").mkdir()
+        path = self.local / "recipes/demo.yaml"
+        path.write_text("recipe: demo")
+        _git(self.local, "add", "recipes")
+        _git(self.local, "commit", "-m", "add recipe")
+        _git(self.local, "rm", "--cached", "recipes/demo.yaml")
+        (self.local / ".gitignore").write_text("recipes/demo.yaml\n")
+        path.write_text("private copy")
+        self.assertEqual(self.contribute()[0], 1)
+        self.assertEqual(path.read_text(), "private copy")
+        self.assertIsNone(self.pr_body)
+
+    def test_edit_during_authentication_stops_the_commit(self):
+        (self.local / "recipes").mkdir()
+        path = self.local / "recipes/new.yaml"
+        path.write_text("recipe: new")
+
+        def edit_recipe(root):
+            path.write_text("recipe: changed")
+            return True, "tester"
+
+        self.assertEqual(self.contribute(on_auth=edit_recipe)[0], 1)
+        self.assertEqual(_git(self.local, "branch", "--show-current"), "main")
+        self.assertEqual(_git(self.local, "diff", "--cached", "--name-only"), "")
+
+    def test_generated_credits_are_previewed_and_only_generated_edits_are_committed(self):
+        (self.local / "tools").mkdir()
+        (self.local / "tools/pioneers.py").write_text(
+            "from pathlib import Path\n"
+            "Path('PIONEERS.md').write_text('generated')\n"
+            "p = Path('README.md')\n"
+            "p.write_text(p.read_text().replace('initial', 'credits'))\n")
+        _git(self.local, "add", "tools")
+        _git(self.local, "commit", "-m", "add generator")
+        (self.local / "recipes").mkdir()
+        (self.local / "recipes/new.yaml").write_text("recipe: new")
+        (self.local / "PIONEERS.md").write_text("generated")
+        rc, preview = self.contribute(dry_run=True)
+        self.assertEqual(rc, 0)
+        self.assertIn("PIONEERS.md", preview)
+        self.assertIn("README.md", preview)
+        self.assertEqual((self.local / "README.md").read_text(), "initial\n")
+        (self.local / "README.md").write_text("personal edits")
+        self.assertEqual(self.contribute()[0], 1)
+        self.assertEqual((self.local / "README.md").read_text(), "personal edits")
+        self.assertEqual(_git(self.local, "branch", "--show-current"), "main")
+        _git(self.local, "restore", "README.md")
+        self.assertEqual(self.contribute()[0], 0)
+        self.assertEqual(_git(self.local, "diff", "--name-only", "HEAD^", "HEAD").splitlines(),
+                         ["PIONEERS.md", "README.md", "recipes/new.yaml"])
+        self.assertIn("pioneers.py", self.pr_body)
+        self.assertNotIn("validate.py", self.pr_body)
 
     def test_style_guard_rejects_em_dash_and_ai_trailer(self):
         cap = self.local / "spec" / "capabilities" / "image" / "bad.yaml"
