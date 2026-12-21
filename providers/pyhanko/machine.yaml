@@ -1,0 +1,29 @@
+machine: pyhanko
+kind: provider
+implements: provider-protocol@1
+summary: PDF digital signing and signature validation (integrity, signer identity, coverage, and certificate trust) powered by pyHanko.
+
+upstream:
+  repo: https://github.com/MatthiasValvekens/pyHanko
+  package: pypi:pyhanko
+  version: "0.38.2"
+  license: MIT
+  forms: [library]
+integration: library
+
+runtime:
+  type: venv
+  python: "3.12"
+  requirements: requirements.txt
+  network: none
+entry: src/adapter.py
+fusable: false
+
+bindings:
+  - document.sign.apply@1
+  - document.sign.verify@1
+
+version: 0.1.0
+status: experimental
+license: MIT
+maintainers: []

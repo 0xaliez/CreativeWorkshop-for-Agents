@@ -1,0 +1,17 @@
+capability: document.sign.verify
+version: 1.0.0
+summary: Validate the digital signatures in a PDF and report signer, integrity, coverage, and trust.
+inputs:
+  document:
+    type: Document
+    primary: true
+outputs:
+  report:
+    type: Data
+    primary: true
+settings:
+  trust_path:
+    type: string
+    default: ""
+    description: path to a PEM file of trusted root certificates; empty checks integrity without establishing trust
+deterministic: true

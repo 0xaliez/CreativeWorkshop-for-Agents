@@ -1,0 +1,46 @@
+capability: document.sign.apply
+version: 1.0.0
+summary: Digitally sign a PDF with an embedded certificate signature.
+inputs:
+  document:
+    type: Document
+    primary: true
+outputs:
+  document:
+    type: Document
+    primary: true
+settings:
+  field_name:
+    type: string
+    default: Signature
+    description: name of the signature form field to create
+  reason:
+    type: string
+    default: ""
+    description: reason for signing recorded in the signature, for example Approved
+  location:
+    type: string
+    default: ""
+    description: location where the signature is made
+  signer_name:
+    type: string
+    default: CreativeWorkshop Local Signer
+    description: common name shown on the temporary certificate used when cert_path and key_path are empty
+  cert_path:
+    type: string
+    default: ""
+    description: path to a PEM certificate (or chain, signer certificate first) for signing; empty generates a temporary local certificate
+  key_path:
+    type: string
+    default: ""
+    description: path to the PEM private key matching cert_path; empty generates a temporary key
+  key_password:
+    type: string
+    default: ""
+    description: password for an encrypted private key; empty for unencrypted keys
+  digest:
+    type: string
+    enum: [sha256, sha384, sha512]
+    default: sha256
+    description: hash algorithm used for the document digest
+deterministic: false
