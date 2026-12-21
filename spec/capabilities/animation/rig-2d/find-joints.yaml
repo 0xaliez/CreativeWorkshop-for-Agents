@@ -1,0 +1,10 @@
+capability: animation.rig-2d.find-joints
+version: 1.0.0
+summary: Find where the joints really are in the drawing. An AI that reads body poses looks at the art and moves shoulders, elbows, wrists, hips, knees and ankles onto it.
+inputs:
+  rig: { type: Rig, primary: true }
+outputs:
+  rig: { type: Rig, primary: true }
+settings:
+  confidence: { type: number, minimum: 0.5, maximum: 8, default: 2.0, description: "how sure the AI must be before it moves a joint (higher: moves fewer)" }
+deterministic: true

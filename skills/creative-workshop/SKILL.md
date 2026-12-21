@@ -69,7 +69,7 @@ Never guess capability names or flags. Always discover, inspect, plan, and run:
 | PDF digital signing & verification | `document.sign.apply` / `document.sign.verify` |
 | Watertight 3D mesh repair (GLB/OBJ/STL/3MF) | `recipes/3d/mesh/ready-mesh.yaml` |
 | WOFF2 web font subsetting | `recipes/font/web/optimize-latin.yaml` |
-| Rig a layered character (PSD) for After Effects, IK/FK | `animation.character.rig-after-effects` |
+| Rig a layered character (PSD or Illustrator) for After Effects: AI-placed joints, IK/FK, bendy limbs, tail and hair, walk cycle | `animation.character.rig-after-effects` |
 | Privacy-safe EXIF metadata stripping | `recipes/image/privacy/clean-share.yaml` |
 
 ## 5. Missing a Capability? Build It, Show It, Share It

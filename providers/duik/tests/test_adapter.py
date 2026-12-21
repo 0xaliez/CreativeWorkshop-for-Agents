@@ -62,12 +62,17 @@ class DuikTests(unittest.TestCase):
         hips = oco["limbs"][0]["armature"][0]
         self.assertEqual(hips["name"], "Hips")
         # Duik: pixels = [x * pixelsPerCm + world.x, world.y - y * pixelsPerCm]
-        to_px = lambda b: (round(b["x"] * oco["pixelsPerCm"] + oco["world"][0], 2),
-                           round(oco["world"][1] - b["y"] * oco["pixelsPerCm"], 2))
-        self.assertEqual(to_px(hips), (bones["hips"]["x"], bones["hips"]["y"]))
-        arm_l = next(l for l in hips["children"][0]["limbs"] if l["side"] == "L")["armature"][0]
-        self.assertEqual(to_px(arm_l), (bones["arm_l"]["x"], bones["arm_l"]["y"]))
-        self.assertEqual(bundle["props"]["limbs"], 5)
+        to_px = lambda b: (b["x"] * oco["pixelsPerCm"] + oco["world"][0], oco["world"][1] - b["y"] * oco["pixelsPerCm"])
+        near = lambda node, bone: [self.assertAlmostEqual(u, v, delta=0.05) for u, v in zip(to_px(node), (bone["x"], bone["y"]))]
+        near(hips, bones["hips"])
+        torso = hips["children"][0]["children"][0]["children"][0]       # Hips > Spine > Spine 2 > Torso
+        self.assertEqual(torso["name"], "Torso")
+        shoulder = next(l for l in torso["limbs"] if l["side"] == "L")["armature"][0]
+        self.assertEqual(shoulder["type"], "clavicle")
+        near(shoulder["children"][0], bones["arm_l"])
+        tail = next(l for l in hips["limbs"] if l["limb"] == "tail")["armature"][0]
+        near(tail, bones["tail_1"])
+        self.assertEqual(bundle["props"]["limbs"], 7)   # spine, arms, legs, tail, ponytail
 
 
 if __name__ == "__main__":

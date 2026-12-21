@@ -8,7 +8,8 @@ Reads every provider's `upstream.repo`, and writes:
     .venv/bin/python tools/pioneers.py --check   # fail if credits are out of date (used by validate.py)
 
 A provider whose upstream isn't on GitHub can set `upstream.avatar` (an image URL) and
-`upstream.owner` (a display name) in its machine.yaml.
+`upstream.owner` (a display name) in its machine.yaml. A provider that also stands on other work
+(a model, its weights, test art) lists it under `upstream.also`, each with repo, license and version.
 """
 import glob
 import os
@@ -34,21 +35,26 @@ def pioneers():
         with open(path, encoding="utf-8") as f:
             m = yaml.safe_load(f)
         up = m.get("upstream") or {}
-        repo = up.get("repo", "")
-        match = re.match(r"https://github\.com/([^/]+)/([^/#?]+)", repo)
-        login = match.group(1) if match else None
-        key = (login or up.get("owner") or m["machine"]).lower()
-        entry = owners.setdefault(key, {
-            "login": login,
-            "name": up.get("owner") or login or m["machine"],
-            "url": f"https://github.com/{login}" if login else repo,
-            "avatar": up.get("avatar") or (f"https://github.com/{login}.png" if login else None),
-            "projects": []})
-        entry["projects"].append({
-            "name": match.group(2) if match else m["machine"], "repo": repo,
-            "license": up.get("license", "?"), "version": up.get("version", "?"),
-            "utilities": sorted(b.split("@")[0] for b in (m.get("bindings") or []))})
+        for extra in [up] + list(up.get("also") or []):
+            _credit(owners, m, extra)
     return sorted(owners.values(), key=lambda o: o["name"].lower())
+
+
+def _credit(owners, m, up):
+    repo = up.get("repo", "")
+    match = re.match(r"https://github\.com/([^/]+)/([^/#?]+)", repo)
+    login = match.group(1) if match else None
+    key = (login or up.get("owner") or m["machine"]).lower()
+    entry = owners.setdefault(key, {
+        "login": login,
+        "name": up.get("owner") or login or m["machine"],
+        "url": f"https://github.com/{login}" if login else repo,
+        "avatar": up.get("avatar") or (f"https://github.com/{login}.png" if login else None),
+        "projects": []})
+    entry["projects"].append({
+        "name": match.group(2) if match else m["machine"], "repo": repo,
+        "license": up.get("license", "?"), "version": up.get("version", "?"),
+        "utilities": sorted(b.split("@")[0] for b in (m.get("bindings") or []))})
 
 
 def grid(people):

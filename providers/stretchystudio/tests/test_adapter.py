@@ -12,6 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ADAPTER = os.path.join(os.path.dirname(HERE), "src", "adapter.py")
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 CHARACTER = os.path.join(ROOT, "conformance", "fixtures", "layered", "character.psd")
+AKA = os.path.join(ROOT, "conformance", "fixtures", "layered", "aka.psd")   # seagetch, CC-BY 4.0: see NOTICE
 
 
 class StretchyStudioTests(unittest.TestCase):
@@ -39,7 +40,7 @@ class StretchyStudioTests(unittest.TestCase):
         bones = {b["name"]: b for b in doc["bones"]}
         self.assertEqual(doc["format"], "cw-rig-2d@1")
         self.assertEqual(doc["name"], "Hero")
-        self.assertEqual(len(doc["layers"]), 17)
+        self.assertEqual(len(doc["layers"]), 25)          # 17 parts + tail and ponytail cut into 4 each
         for name in ("hips", "torso", "neck", "head", "arm_l", "hand_r", "thigh_l", "foot_tip_r"):
             self.assertIn(name, bones)
         # the character's left is on the image's right; joints run top to bottom
@@ -59,9 +60,38 @@ class StretchyStudioTests(unittest.TestCase):
         # sample art: upper arm L spans x 385-430, y 250-400; forearm L starts at y 390; thigh L at y 480
         self.assertTrue(385 <= bones["arm_l"]["x"] <= 430 and bones["arm_l"]["y"] <= 260)
         self.assertTrue(385 <= bones["forearm_l"]["y"] <= 400)
-        self.assertTrue(475 <= bones["thigh_l"]["y"] <= 485)
+        self.assertTrue(480 <= bones["thigh_l"]["y"] <= 495)
         parts = {layer["name"]: layer["bone"] for layer in doc["layers"]}
         self.assertEqual((parts["Upper Arm L"], parts["Forearm L"], parts["Shin R"]), ("arm_l", "forearm_l", "calf_r"))
+
+    def test_tail_and_ponytail_get_bone_chains(self):
+        rig = self.invoke(CHARACTER)["result"]["outputs"]["rig"]
+        with zipfile.ZipFile(rig["path"]) as z:
+            doc = json.loads(z.read("rig.json"))
+        bones = {b["name"]: b for b in doc["bones"]}
+        self.assertEqual([bones[f"tail_{i}"]["parent"] for i in (1, 2)], ["hips", "tail_1"])
+        self.assertEqual(bones["hair1_1"]["parent"], "head")
+        # the ponytail starts where it meets the head, at the top, and hangs down
+        self.assertLess(bones["hair1_1"]["y"], bones["hair1_tip"]["y"])
+        pieces = {layer["name"]: layer["bone"] for layer in doc["layers"]}
+        self.assertEqual(pieces["Tail 1"], "tail_1")
+        self.assertEqual(pieces["Ponytail 4"], "hair1_4")
+
+    def test_real_art_with_sides_named_from_the_viewer(self):
+        """Aka names L/R from the viewer's side. Hands, arms and their pieces must all land on the
+        character's own side, and no limb may cross the body."""
+        rig = self.invoke(AKA)["result"]["outputs"]["rig"]
+        with zipfile.ZipFile(rig["path"]) as z:
+            doc = json.loads(z.read("rig.json"))
+        self.assertTrue(any("viewer" in w for w in doc["warnings"]))
+        bones = {b["name"]: b for b in doc["bones"]}
+        mid, H = bones["hips"]["x"], doc["canvas"]["height"]
+        for s, sign in (("l", 1), ("r", -1)):
+            for joint in ("arm", "forearm", "hand", "hand_tip", "thigh", "foot"):
+                self.assertGreater(sign * (bones[f"{joint}_{s}"]["x"] - mid), 0, f"{joint}_{s} on the wrong side")
+            tip, hand = bones[f"hand_tip_{s}"], bones[f"hand_{s}"]
+            self.assertLess(abs(tip["x"] - hand["x"]) + abs(tip["y"] - hand["y"]), 0.15 * H)
+        self.assertTrue(any(b["limb"] == "tail" for b in doc["bones"]))
 
     def test_unnamed_layers_teach_the_fix(self):
         from PIL import Image

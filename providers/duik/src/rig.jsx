@@ -31,11 +31,16 @@
     var bones = OCODoc.fromFile(new File(here.fsName + "/" + CHARACTER.armature)).toComp(comp);
     Duik.Bone.autoParent(art, bones);
 
-    // 3. The controls: Duik's auto-rig adds IK/FK arms and legs, spine and a master controller
+    // 3. The controls: Duik's auto-rig adds IK/FK arms and legs (bendy if asked), spine, tail and hair
+    //    chains, and a master controller. Then, if asked, Duik's procedural walk cycle.
+    var IK = Duik.Constraint.IKType;
     var controllers = [];
     if (CHARACTER.controllers) {
-        controllers = Duik.Rig.auto(true, true, true, Duik.Constraint.IKType.FK,
-                                    Duik.Constraint.IKType.ONE_TWO, bones, true) || [];
+        controllers = Duik.Rig.auto(true, true, true,
+                                    CHARACTER.chains == "bendy" ? IK.BEZIER_FK : IK.FK,
+                                    CHARACTER.limbs == "bendy" ? IK.BEZIER_IK : IK.ONE_TWO,
+                                    bones, true) || [];
+        if (CHARACTER.walk && controllers.length) Duik.Automation.walk(controllers);
     }
 
     app.endUndoGroup();

@@ -10,3 +10,15 @@ authors and their licenses are listed in PIONEERS.md.
 One file is the exception: providers/duik/src/rig.jsx is a template for a script that runs
 Duik inside After Effects, so it is licensed GPL-3.0-or-later like Duik. Duik's own files are
 fetched at a pinned tag when needed and are never stored in this repository.
+
+The joint finder (animation.rig-2d.find-joints) downloads OpenMMLab's RTMW pose model the
+first time it is used, checks its SHA-256, and keeps it in the local .cw folder. The model is
+never stored in this repository. Its code is Apache-2.0, but it was trained on COCO-WholeBody
+and Human-Art, which are licensed for non-commercial research. Check those terms before using
+this utility commercially.
+
+Test art: conformance/fixtures/layered/aka.psd is a scaled-down copy of "Aka" by seagetch,
+from https://github.com/Inochi2D/example-models, licensed CC-BY 4.0
+(https://creativecommons.org/licenses/by/4.0/). Changes: resized to 10%, groups merged per part.
+docs/assets/rig-joints-ai.png shows "Aka" and "Midori" by seagetch from the same repository,
+also CC-BY 4.0, with the rig's joints drawn over them.

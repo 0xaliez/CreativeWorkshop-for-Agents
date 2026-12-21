@@ -1,0 +1,60 @@
+machine: rtmlib
+kind: provider
+implements: provider-protocol@1
+summary: Finds a drawn character's joints with RTMW, OpenMMLab's whole-body pose model (133 points), run on CPU through rtmlib. The model is downloaded once on first use, checksum-verified.
+
+upstream:
+  repo: https://github.com/Tau-J/rtmlib
+  version: "0.0.16"
+  license: Apache-2.0
+  forms: [library]
+  also:
+    - repo: https://github.com/open-mmlab/mmpose
+      version: RTMW-x-l 384x288
+      license: Apache-2.0 code, weights non-commercial (see NOTICE)
+integration: library
+
+# The RTMW weights (OpenMMLab, mmpose) are fetched on use and never stored in this repository.
+# They were trained on COCO-WholeBody and Human-Art, whose terms are non-commercial research use.
+# Anyone using this utility commercially must check those terms first. See NOTICE.
+runtime:
+  type: venv
+  python: "3.12"
+  requirements: requirements.txt
+  network: none
+  binary:
+    darwin-arm64:
+      url: https://download.openmmlab.com/mmpose/v1/projects/rtmw/onnx_sdk/rtmw-dw-x-l_simcc-cocktail14_270e-384x288_20231122.zip
+      sha256: a87e1af41a0a067776dba7d46e1c21c8f6e9f18e247e0e606718dd1f31e96ffd
+      extract: end2end.onnx
+      executable: rtmw-x-l.onnx
+    darwin-x86_64:
+      url: https://download.openmmlab.com/mmpose/v1/projects/rtmw/onnx_sdk/rtmw-dw-x-l_simcc-cocktail14_270e-384x288_20231122.zip
+      sha256: a87e1af41a0a067776dba7d46e1c21c8f6e9f18e247e0e606718dd1f31e96ffd
+      extract: end2end.onnx
+      executable: rtmw-x-l.onnx
+    linux-x86_64:
+      url: https://download.openmmlab.com/mmpose/v1/projects/rtmw/onnx_sdk/rtmw-dw-x-l_simcc-cocktail14_270e-384x288_20231122.zip
+      sha256: a87e1af41a0a067776dba7d46e1c21c8f6e9f18e247e0e606718dd1f31e96ffd
+      extract: end2end.onnx
+      executable: rtmw-x-l.onnx
+    linux-arm64:
+      url: https://download.openmmlab.com/mmpose/v1/projects/rtmw/onnx_sdk/rtmw-dw-x-l_simcc-cocktail14_270e-384x288_20231122.zip
+      sha256: a87e1af41a0a067776dba7d46e1c21c8f6e9f18e247e0e606718dd1f31e96ffd
+      extract: end2end.onnx
+      executable: rtmw-x-l.onnx
+    windows-x86_64:
+      url: https://download.openmmlab.com/mmpose/v1/projects/rtmw/onnx_sdk/rtmw-dw-x-l_simcc-cocktail14_270e-384x288_20231122.zip
+      sha256: a87e1af41a0a067776dba7d46e1c21c8f6e9f18e247e0e606718dd1f31e96ffd
+      extract: end2end.onnx
+      executable: rtmw-x-l.onnx
+entry: src/adapter.py
+fusable: false
+
+bindings:
+  - animation.rig-2d.find-joints@1
+
+version: 0.1.0
+status: experimental
+license: Apache-2.0
+maintainers: []

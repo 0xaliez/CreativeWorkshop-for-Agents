@@ -120,58 +120,194 @@ PIECE_WORDS = {"upperarm": "arm", "arm": "arm", "bicep": "arm", "sleeve": "arm",
                "foot": "foot", "shoe": "foot", "boot": "foot"}
 
 
-def _piece(part):
-    """('forearm', 'l') for a layer named like one piece of a limb, else None."""
+def _piece(part, swapped=False):
+    """('forearm', 'l') for a layer named like one piece of a limb, else None. `swapped`: the artist named
+    sides from the viewer's point of view, so a side read from the name is flipped (tags already are)."""
     low = [t.lower() for t in re.split(r"[\s_\-.()\[\]]+|(?<=[a-z])(?=[A-Z])", part["name"]) if t]
     joined = [a + b for a, b in zip(low, low[1:])]           # 'upper arm' → 'upperarm'
     word = next((PIECE_WORDS[w] for w in joined + low if w in PIECE_WORDS), None)
     side = part["tag"][-1] if part["tag"] and part["tag"][-2:] in ("-l", "-r") else \
-        next(("l" if t in LEFT else "r" for t in low if t in LEFT | RIGHT), None)
+        next(("l" if (t in LEFT) != swapped else "r" for t in low if t in LEFT | RIGHT), None)
     return (word, side) if word and side else None
 
 
-def _ends(a, b):
-    """Where box a ends towards box b, and where b starts towards a."""
-    ca = (a["x"] + a["width"] / 2, a["y"] + a["height"] / 2)
-    cb = (b["x"] + b["width"] / 2, b["y"] + b["height"] / 2)
-    dx, dy = cb[0] - ca[0], cb[1] - ca[1]
-    n = (dx * dx + dy * dy) ** 0.5 or 1.0
-    ux, uy = dx / n, dy / n
-    reach = lambda box: abs(ux) * box["width"] / 2 + abs(uy) * box["height"] / 2
-    ra, rb = reach(a), reach(b)
-    return (ca[0] + ux * ra, ca[1] + uy * ra), (cb[0] - ux * rb, cb[1] - uy * rb), (ux, uy), ra
+def _alpha(part, box):
+    """The part's opaque pixels inside box (x0, y0, x1, y1) of the canvas, as a boolean array."""
+    import numpy as np
+    x0, y0, x1, y1 = box
+    m = np.zeros((y1 - y0, x1 - x0), bool)
+    a = np.asarray(part["image"].getchannel("A")) > 32
+    px, py = part["x"] - x0, part["y"] - y0
+    m[py:py + a.shape[0], px:px + a.shape[1]] |= a
+    return m
 
 
-def _joints_from_pieces(bones, parts):
-    """Separate limb layers ('upper arm L', 'forearm L', 'hand L'): each joint goes where two pieces meet,
-    the way an animator sets pivots. Stretchy Studio's estimate stays for limbs drawn in one piece."""
+def _grow(m, r):
+    import numpy as np
+    out = m.copy()
+    for dy in range(-r, r + 1):
+        for dx in range(-r, r + 1):
+            if dx * dx + dy * dy <= r * r:
+                out |= np.roll(np.roll(m, dy, 0), dx, 1)
+    return out
+
+
+def _contact(a, b):
+    """Centre of where two pieces touch or overlap: the pivot an animator would set."""
+    import numpy as np
+    box = (min(a["x"], b["x"]) - 8, min(a["y"], b["y"]) - 8,
+           max(a["x"] + a["width"], b["x"] + b["width"]) + 8, max(a["y"] + a["height"], b["y"] + b["height"]) + 8)
+    ma, mb = _alpha(a, box), _alpha(b, box)
+    r = max(2, int(0.04 * min(a["width"], a["height"], b["width"], b["height"])))
+    touch = _grow(ma, r) & _grow(mb, r)
+    ys, xs = np.nonzero(touch)
+    if not len(xs):
+        return None
+    return {"x": round(float(xs.mean()) + box[0], 2), "y": round(float(ys.mean()) + box[1], 2)}
+
+
+def _far_end(part, joint):
+    """Centre of the piece's far end, seen from the joint it hangs on: a shoulder, a fingertip, a toe."""
+    import numpy as np
+    m = np.asarray(part["image"].getchannel("A")) > 32
+    ys, xs = np.nonzero(m)
+    xs = xs + part["x"]
+    ys = ys + part["y"]
+    d = np.hypot(xs - joint["x"], ys - joint["y"])
+    cap = d >= np.percentile(d, 92)
+    return {"x": round(float(xs[cap].mean()), 2), "y": round(float(ys[cap].mean()), 2)}
+
+
+CHAIN_WORDS = {"tail": ("tail", "hips"), "ponytail": ("hair", "head"), "braid": ("hair", "head"),
+               "pigtail": ("hair", "head"), "strand": ("hair", "head"), "antenna": ("hair", "head")}
+
+
+def _chain_kind(part):
+    low = [w.lower() for w in re.split(r"[\s_\-.()\[\]]+|(?<=[a-z])(?=[A-Z])", part["name"]) if w]
+    return next((CHAIN_WORDS[w] for w in low if w in CHAIN_WORDS), None)
+
+
+def _centre_line(part, start, joints):
+    """Points along the art's centre line (scikit-image skeleton), from the end nearest `start` to the far end."""
+    import numpy as np
+    from collections import deque
+    from skimage.morphology import skeletonize
+    m = np.asarray(part["image"].getchannel("A")) > 32
+    sk = skeletonize(m)
+    ys, xs = np.nonzero(sk)
+    if len(xs) < joints + 1:
+        return None
+    pts = set(zip(xs.tolist(), ys.tolist()))
+    sx, sy = start["x"] - part["x"], start["y"] - part["y"]
+    ends = [q for q in pts if sum((q[0] + dx, q[1] + dy) in pts
+                                  for dx in (-1, 0, 1) for dy in (-1, 0, 1) if dx or dy) == 1]
+    first = min(ends or pts, key=lambda q: (q[0] - sx) ** 2 + (q[1] - sy) ** 2)   # the end that meets the body
+    prev, dist, queue = {first: None}, {first: 0}, deque([first])
+    while queue:                                    # breadth-first along the skeleton: farthest end and the path to it
+        q = queue.popleft()
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                n = (q[0] + dx, q[1] + dy)
+                if n in pts and n not in prev:
+                    prev[n], dist[n] = q, dist[q] + 1
+                    queue.append(n)
+    end = max(dist, key=dist.get)
+    path = []
+    while end is not None:
+        path.append(end)
+        end = prev[end]
+    path.reverse()
+    picks = [path[round(i * (len(path) - 1) / joints)] for i in range(joints + 1)]
+    return [{"x": float(x + part["x"]), "y": float(y + part["y"])} for x, y in picks]
+
+
+def _split_along(part, points, overlap):
+    """Cut one layer into overlapping pieces, one per segment of the chain, so each bone bends its own piece."""
+    import numpy as np
+    from PIL import Image
+    rgba = np.asarray(part["image"])
+    m = rgba[..., 3] > 0
+    ys, xs = np.nonzero(m)
+    px, py = xs + part["x"], ys + part["y"]
+    dists = []
+    for a, b in zip(points, points[1:]):
+        dx, dy = b["x"] - a["x"], b["y"] - a["y"]
+        L = dx * dx + dy * dy or 1.0
+        tt = np.clip(((px - a["x"]) * dx + (py - a["y"]) * dy) / L, 0, 1)
+        dists.append(np.hypot(px - a["x"] - tt * dx, py - a["y"] - tt * dy))
+    dists = np.stack(dists)
+    best = dists.min(axis=0)
+    pieces = []
+    for k in range(len(points) - 1):
+        keep = dists[k] <= best + overlap            # its own pixels, plus a little of its neighbours
+        if not keep.any():
+            continue
+        img = np.zeros_like(rgba)
+        img[ys[keep], xs[keep]] = rgba[ys[keep], xs[keep]]
+        im = Image.fromarray(img, "RGBA")
+        box = im.getbbox()
+        pieces.append({"name": f"{part['name']} {k + 1}", "image": im.crop(box), "x": part["x"] + box[0],
+                       "y": part["y"] + box[1], "width": box[2] - box[0], "height": box[3] - box[1],
+                       "tag": part["tag"], "segment": k})
+    return pieces
+
+
+def _chains(bones, parts, height):
+    """Tails, ponytails and braids: a chain of bones down the art's centre line, the art cut to follow it."""
+    by = {b["name"]: b for b in bones}
+    out_parts, assigned, count = [], {}, {}
+    for p in parts:
+        kind = _chain_kind(p)
+        if not kind or kind[1] not in by:
+            out_parts.append(p)
+            continue
+        limb, attach = kind
+        joints = max(3, min(6, round(max(p["width"], p["height"]) / (0.07 * height))))
+        root = by[attach] if attach != "head" else \
+            {"x": (by["head"]["x"] + by["head_tip"]["x"]) / 2, "y": (by["head"]["y"] + by["head_tip"]["y"]) / 2}
+        line = _centre_line(p, root, joints)
+        if not line:
+            out_parts.append(p)
+            continue
+        count[limb] = count.get(limb, 0) + 1
+        prefix = f"{limb}{count[limb]}" if limb == "hair" or count[limb] > 1 else limb
+        names = [f"{prefix}_{i + 1}" for i in range(len(line) - 1)] + [f"{prefix}_tip"]
+        parent = attach
+        for n, pt in zip(names, line):
+            bones.append({"name": n, "parent": parent, "x": round(pt["x"], 2), "y": round(pt["y"], 2),
+                          "limb": limb, "side": "", "from": "art"})
+            parent = n
+        for piece in _split_along(p, line, overlap=max(3.0, 0.04 * max(p["width"], p["height"]))):
+            assigned[id(piece)] = names[piece["segment"]]
+            out_parts.append(piece)
+    return out_parts, assigned
+
+
+def _joints_from_pieces(bones, parts, swapped=False):
+    """Limbs drawn in pieces ('upper arm L', 'forearm L', 'hand L'): every joint sits at the centre of where
+    two pieces touch, the root where the limb meets the body, the tip at the piece's far end."""
     by = {b["name"]: b for b in bones}
     pieces = {}
     for p in parts:
-        key = _piece(p)
+        key = _piece(p, swapped)
         if key:
             pieces.setdefault(key, []).append(p)
-    boxes = {k: _union(v) for k, v in pieces.items()}
     moved = {}
     for limb, chain in PIECES.items():
         for s in ("l", "r"):
-            have = [(c, boxes[(c, s)]) for c in chain[:3] if (c, s) in boxes]
+            have = [(c, max(pieces[(c, s)], key=lambda p: p["width"] * p["height"]))
+                    for c in chain[:3] if (c, s) in pieces]
             if len(have) < 2 or chain[0] != have[0][0] or f"{chain[0]}_{s}" not in by:
                 continue
-            for (c1, a), (c2, b) in zip(have, have[1:]):
-                end, start, (ux, uy), _ = _ends(a, b)
-                by[f"{c2}_{s}"].update(x=round((end[0] + start[0]) / 2, 2), y=round((end[1] + start[1]) / 2, 2))
-            # the chain's root: the far end of the first piece; its tip: the far end of the last piece
-            first, second = have[0][1], have[1][1]
-            end, _, (ux, uy), r = _ends(first, second)
-            by[f"{chain[0]}_{s}"].update(x=round(end[0] - 2 * r * ux, 2), y=round(end[1] - 2 * r * uy, 2))
+            for (_, a), (c2, b) in zip(have, have[1:]):
+                hit = _contact(a, b)
+                if hit:
+                    by[f"{c2}_{s}"].update(hit, **{"from": "art"})
+            by[f"{chain[0]}_{s}"].update(_far_end(have[0][1], by[f"{have[1][0]}_{s}"]))   # a guess: hidden under the body
             last_name, last = have[-1]
-            prev = have[-2][1]
-            _, start, (ux, uy), _ = _ends(prev, last)
             tip = chain[chain.index(last_name) + 1]
-            reach = abs(ux) * last["width"] + abs(uy) * last["height"]
             if f"{tip}_{s}" in by:
-                by[f"{tip}_{s}"].update(x=round(start[0] + ux * reach, 2), y=round(start[1] + uy * reach, 2))
+                by[f"{tip}_{s}"].update(_far_end(last, by[f"{last_name}_{s}"]), **{"from": "art"})
             for c, _ in have:
                 for p in pieces[(c, s)]:
                     moved[id(p)] = f"{c}_{s}"
@@ -193,7 +329,10 @@ def _bones(kp, footprint, height):
         {"name": name, "parent": parent, **pt(p), "limb": limb, "side": side})
     hips = {"x": (kp["lHip"]["x"] + kp["rHip"]["x"]) / 2, "y": (kp["lHip"]["y"] + kp["rHip"]["y"]) / 2}
     add("hips", None, hips, "spine")
-    add("torso", "hips", kp["waist"], "spine")
+    along = lambda f: {"x": hips["x"] + (kp["neck"]["x"] - hips["x"]) * f, "y": hips["y"] + (kp["neck"]["y"] - hips["y"]) * f}
+    add("spine", "hips", along(0.1), "spine")         # Duik's human proportions between hips and neck
+    add("spine2", "spine", along(0.32), "spine")
+    add("torso", "spine2", along(0.55), "spine")
     add("neck", "torso", kp["neck"], "spine")
     add("head", "neck", kp["headBase"], "spine")
     head = footprint.get("head")
@@ -249,11 +388,12 @@ def rig_from_layers(inp, settings, out_dir):
         return footprint, layers, kp
 
     footprint, tagged, kp = skeleton()
-    warnings = []
+    warnings, swapped = [], False
     if "lWrist" in kp and "rWrist" in kp and kp["lWrist"]["x"] < kp["rWrist"]["x"]:
         for p in parts:                               # L/R named from the viewer's side: flip to the character's
             p["tag"] = _swap(p["tag"])
         footprint, tagged, kp = skeleton()
+        swapped = True
         warnings.append("L and R looked like the viewer's sides, so they were read as the character's own.")
     heads = [footprint[t] for t in HEAD_TAGS | {"ears", "ears-l", "ears-r"} if t in footprint]
     footprint["head"] = _union(heads) if heads else None
@@ -268,7 +408,10 @@ def rig_from_layers(inp, settings, out_dir):
     role = {d["id"]: d["boneRole"] for d in arm["defs"]}
     bones, more = _bones(kp, footprint, H)
     warnings += more
-    piece_bone = _joints_from_pieces(bones, parts)
+    piece_bone = _joints_from_pieces(bones, parts, swapped)
+    asg = {id(p): a for p, (_, a) in zip(parts, arm["asg"])}
+    parts, chain_bone = _chains(bones, parts, H)
+    piece_bone.update(chain_bone)
     names = {b["name"] for b in bones}
 
     os.makedirs(out_dir, exist_ok=True)
@@ -277,9 +420,10 @@ def rig_from_layers(inp, settings, out_dir):
     out = os.path.join(out_dir, f"{re.sub(r'[^A-Za-z0-9._-]+', '-', name).strip('-') or 'character'}.rig")
     layers = []
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
-        for i, (p, (_, a)) in enumerate(zip(parts, arm["asg"])):
+        for i, p in enumerate(parts):
+            a = asg.get(id(p), {})
             bone = None                               # untagged pieces: the host parents them (Duik autoParent)
-            if p["tag"]:
+            if p["tag"] and a:
                 bone = ROLE_TO_BONE.get(role.get(a["parentGroupId"]))
                 if p["tag"].startswith("footwear-"):
                     bone = "foot_" + p["tag"][-1]

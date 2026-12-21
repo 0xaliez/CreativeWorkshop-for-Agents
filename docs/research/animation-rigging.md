@@ -55,6 +55,24 @@ is drawn in pieces (upper arm, forearm, hand) each joint sits where two pieces m
 The pictures are posed in Python through the rig's bones. The After Effects script itself still needs a
 first run inside After Effects.
 
+## Joints found on the art
+
+`animation.rig-2d.find-joints` sits between building the rig and exporting it. It shows the whole drawn
+character to RTMW, OpenMMLab's whole-body pose model (133 points, run on CPU through rtmlib), and moves
+the shoulders, elbows, wrists, hips, knees, ankles, toes, neck and head onto the art. Pivots the artist
+drew (where two pieces of a limb meet, tails, hair) stay where they are. A point the model is unsure of,
+or one that falls off the drawing, keeps its first guess, and the rig says so in its warnings.
+
+![Before and after: joints guessed from layer boxes, then found on the art](../assets/rig-joints-ai.png)
+
+Why RTMW: we ran five pose models on four drawn characters (anime, flat vector, painted). RTMW was the
+only one that found every joint on all four, in about 50 ms. The model is downloaded once, on first
+use, and checked against a pinned SHA-256. It is never stored in the repo. Its weights were trained on
+COCO-WholeBody and Human-Art, which are non-commercial research data: see NOTICE.
+
+Known limit: a limb drawn as one piece (a whole leg in one layer) gets correct bones, but the art itself
+only bends once someone adds puppet pins in After Effects, and After Effects scripts cannot add those.
+
 ## How the After Effects rig gets built
 
 We never install After Effects plugins for the user and we never ship Duik inside the repo. The utility fetches Duik's API files at a pinned tag and writes three files:

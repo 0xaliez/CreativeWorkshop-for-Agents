@@ -8,6 +8,11 @@ upstream:
   version: "24a83a2"
   license: MIT
   forms: [library]
+  also:
+    - repo: https://github.com/Inochi2D/example-models
+      owner: seagetch (via Inochi2D)
+      version: Aka (test art)
+      license: CC-BY-4.0
 integration: library
 
 runtime:
@@ -26,7 +31,7 @@ fusable: false
 bindings:
   - animation.rig-2d.from-layers@1
 
-version: 0.1.0
+version: 0.2.0
 status: experimental
 license: Apache-2.0
 maintainers: []
