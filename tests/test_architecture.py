@@ -175,6 +175,14 @@ class Errors(unittest.TestCase):
                 self.assertEqual(f.read(4), b"\x89PNG")
             self.assertEqual(os.listdir(folder), ["custom.png"])
 
+    def test_cli_explicit_output_creates_missing_parent_folders(self):
+        with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()):
+            dest = os.path.join(folder, "new", "nested", "custom.png")
+            cli = self.s["interface"]
+            self.assertEqual(cli.main(["run", "image.adjust.invert", FIXTURE, "-o", dest]), 0)
+            with open(dest, "rb") as f:
+                self.assertEqual(f.read(4), b"\x89PNG")
+
     def test_cli_batch_preserves_duplicate_names(self):
         with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()):
             cli = self.s["interface"]
