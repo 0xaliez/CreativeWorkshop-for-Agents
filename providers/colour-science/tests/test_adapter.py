@@ -65,6 +65,22 @@ class ColourScienceTests(unittest.TestCase):
             self.assertIn("error", response)
         self.assertFalse(any(name.endswith(".cube") for name in os.listdir(self.tmp)))
 
+    def test_resampling_keeps_the_input_domain(self):
+        source = os.path.join(self.tmp, "wide.cube")
+        rows = "".join(f"{r} {g} {b}\n" for b in (0, 1) for g in (0, 1) for r in (0, 1))
+        with open(source, "w", encoding="utf-8") as f:
+            f.write("LUT_3D_SIZE 2\nDOMAIN_MIN 0 0 0\nDOMAIN_MAX 4 4 4\n" + rows)
+        out = self.call({"method": "invoke", "params": {
+            "capability": "color.lut.convert@1", "settings": {"format": "cube", "size": 3},
+            "inputs": {"lut": {"path": source, "format": "cube"}}, "output_dir": self.tmp,
+        }})[0]["result"]["outputs"]["lut"]
+        with open(out["path"], encoding="utf-8") as f:
+            lines = [line.split() for line in f if line.strip()]
+        domain_max = next(line for line in lines if line[0] == "DOMAIN_MAX")
+        self.assertEqual([float(v) for v in domain_max[1:]], [4.0, 4.0, 4.0])
+        middle = [line for line in lines if line[0][0].isdigit()][13]
+        self.assertEqual([float(v) for v in middle], [0.5, 0.5, 0.5])
+
 
 if __name__ == "__main__":
     unittest.main()
