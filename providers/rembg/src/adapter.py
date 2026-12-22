@@ -5,7 +5,7 @@ import sys
 
 import numpy as np
 import onnxruntime as ort
-from PIL import Image, ImageFilter
+from PIL import Image, ImageFilter, ImageOps
 
 _SESSION = None
 _MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
@@ -82,6 +82,7 @@ def invoke(params):
 
     with Image.open(src) as im:
         im.load()
+        im = ImageOps.exif_transpose(im)
         mask = _predict_mask(im)
 
         if cap == "image.background.remove@1":

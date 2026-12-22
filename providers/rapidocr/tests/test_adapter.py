@@ -3,6 +3,7 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 import fitz
 from PIL import Image, ImageDraw, ImageFont
@@ -60,6 +61,36 @@ class TestRapidOcrAdapter(unittest.TestCase):
         finally:
             doc.close()
         self.assertIn("HELLO", extracted.upper())
+
+    def test_searchable_pdf_text_on_rotated_page(self):
+        rotated = os.path.join(self.tmp.name, "rotated.png")
+        with Image.open(self.img) as im:
+            im.rotate(90, expand=True).save(rotated)
+        doc = fitz.open()
+        page = doc.new_page(width=120, height=560)
+        page.insert_image(page.rect, filename=rotated)
+        page.set_rotation(90)
+        doc.save(self.pdf)
+        doc.close()
+
+        result = adapter.invoke({
+            "capability": "document.ocr.searchable-pdf@1",
+            "inputs": {"document": {"path": self.pdf, "format": "pdf"}},
+            "output_dir": self.tmp.name,
+        })
+        with fitz.open(result["outputs"]["document"]["path"]) as out:
+            self.assertIn("2026", out[0].get_text())
+
+    def test_searchable_pdf_keeps_chinese_text(self):
+        items = [{"text": "你好世界", "box": [[30, 30], [300, 30], [300, 90], [30, 90]]}]
+        with mock.patch.object(adapter, "_run_ocr", return_value=items):
+            result = adapter.invoke({
+                "capability": "document.ocr.searchable-pdf@1",
+                "inputs": {"document": {"path": self.pdf, "format": "pdf"}},
+                "output_dir": self.tmp.name,
+            })
+        with fitz.open(result["outputs"]["document"]["path"]) as out:
+            self.assertIn("你好世界", out[0].get_text())
 
 
 if __name__ == "__main__":

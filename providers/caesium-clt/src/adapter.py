@@ -73,15 +73,13 @@ def compress_lossy(inp, s, out_dir):
     quality = int(s.get("quality", 78))
     max_size = int(s.get("max_size", 0))
     args = ["--max-size", str(max_size)] if max_size > 0 else ["-q", str(quality)]
-    if s.get("keep_metadata", False):
-        args.append("--exif")
+    args.append("--exif" if s.get("keep_metadata", False) else "--keep-orientation")
     return _run_compress(inp, args, out_dir)
 
 
 def compress_optimize(inp, s, out_dir):
     args = ["--lossless"]
-    if s.get("keep_metadata", False):
-        args.append("--exif")
+    args.append("--exif" if s.get("keep_metadata", False) else "--keep-orientation")
     return _run_compress(inp, args, out_dir)
 
 

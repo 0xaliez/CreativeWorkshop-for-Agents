@@ -38,6 +38,21 @@ class TestPiexifAdapter(unittest.TestCase):
                     if ext == "jpg":
                         self.assertEqual(result.info["dpi"], (300, 240))
 
+    def test_strip_keeps_jpeg_quality_and_lossless_webp_pixels(self):
+        image = Image.effect_noise((64, 64), 60).convert("RGB")
+        jpg = os.path.join(self.tmp.name, "fine.jpg")
+        webp = os.path.join(self.tmp.name, "exact.webp")
+        image.save(jpg, quality=97, subsampling=0)
+        image.save(webp, lossless=True)
+        for src in (jpg, webp):
+            with self.subTest(src=src):
+                stripped, _, _ = adapter._strip_metadata(src, self.tmp.name, True, True)
+                with Image.open(src) as original, Image.open(stripped) as result:
+                    if src == jpg:
+                        self.assertEqual(result.quantization, original.quantization)
+                    else:
+                        self.assertEqual(result.tobytes(), original.tobytes())
+
     def test_cmyk_jpeg_replaces_existing_exif(self):
         src = os.path.join(self.tmp.name, "print.jpeg")
         exif = Image.Exif()
@@ -49,6 +64,14 @@ class TestPiexifAdapter(unittest.TestCase):
             self.assertEqual(props["mode"], result.mode)
             self.assertEqual(sum(data.startswith(b"Exif\0\0") for _, data in result.applist), 1)
             self.assertEqual(result.getexif()[ExifTags.Base.DocumentName], "Revised")
+
+    def test_read_reports_tiff_title_and_author(self):
+        src = os.path.join(self.tmp.name, "scan.tiff")
+        Image.new("RGB", (8, 8)).save(src)
+        tagged, _, _ = adapter._write_metadata(src, self.tmp.name, {"title": "Scan", "author": "Alice"})
+        tags = adapter._read_metadata(tagged)["tags"]["exif"]
+        self.assertEqual((tags["0th.DocumentName"], tags["0th.Artist"]), ("Scan", "Alice"))
+        self.assertNotIn("0th.StripOffsets", tags)
 
     def test_png_edits_keep_palette_transparency_and_unrelated_text(self):
         src = os.path.join(self.tmp.name, "indexed.png")
@@ -136,6 +159,15 @@ class TestPiexifAdapter(unittest.TestCase):
         with open(rr2["outputs"]["metadata"]["path"], encoding="utf-8") as f:
             meta2 = json.load(f)
         self.assertNotIn("exif", meta2["tags"])
+
+    def test_tiff_text_keeps_non_ascii_characters(self):
+        src = os.path.join(self.tmp.name, "scan.tif")
+        Image.new("RGB", (8, 8)).save(src)
+        tagged, _, _ = adapter._write_metadata(src, self.tmp.name, {"title": "Café 日本", "author": "José"})
+        with Image.open(tagged) as result:
+            tags = result.getexif()
+            for tag, expected in ((ExifTags.Base.DocumentName, "Café 日本"), (ExifTags.Base.Artist, "José")):
+                self.assertEqual(tags[tag].encode("latin-1").decode("utf-8"), expected)
 
 
 if __name__ == "__main__":

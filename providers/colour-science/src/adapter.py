@@ -5,7 +5,7 @@ import sys
 
 import colour
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageOps
 
 PROVIDER = "colour-science"
 
@@ -72,8 +72,8 @@ def lut_convert(inp, s, out_dir):
     target_size = int(s.get("size", 0))
     lut = colour.read_LUT(inp)
     if target_size >= 2 and isinstance(lut, colour.LUT3D) and lut.size != target_size:
-        grid = colour.LUT3D.linear_table(target_size)
-        lut = colour.LUT3D(table=lut.apply(grid), name=lut.name)
+        grid = colour.LUT3D.linear_table(target_size, lut.domain)
+        lut = colour.LUT3D(table=lut.apply(grid), name=lut.name, domain=lut.domain)
     out = os.path.join(out_dir, f"converted.{fmt}")
     colour.write_LUT(lut, out)
     size = int(getattr(lut, "size", 0))
@@ -88,6 +88,9 @@ def apply_lut(inp, s, out_dir):
     lut = colour.read_LUT(lut_path) if lut_path else _build_preset_lut(preset, size=17, strength=1.0)
     with Image.open(inp) as im:
         im.load()
+        ImageOps.exif_transpose(im, in_place=True)
+        if im.mode.startswith("I;16"):  # Pillow's convert() clips 16-bit grays to white
+            im = im.convert("I").point(lambda value: (value + 128) / 257).convert("L")
         has_alpha = im.mode in ("RGBA", "LA", "PA") or (im.mode == "P" and "transparency" in im.info)
         rgba = im.convert("RGBA") if has_alpha else None
         rgb_img = rgba.convert("RGB") if has_alpha else im.convert("RGB")

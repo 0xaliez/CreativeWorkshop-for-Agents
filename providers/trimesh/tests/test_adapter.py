@@ -41,6 +41,22 @@ class TrimeshTests(unittest.TestCase):
         result = self.invoke("3d.mesh.repair@1", mesh_path=broken)
         self.assertTrue(result["result"]["outputs"]["mesh"]["props"]["watertight"])
 
+    def test_repair_turns_an_inside_out_body_outward(self):
+        with open(CUBE, encoding="utf-8") as f:
+            lines = f.read().splitlines()
+        verts = [line.split()[1:] for line in lines if line.startswith("v ")]
+        faces = [[int(i.split("/")[0]) for i in line.split()[1:]] for line in lines if line.startswith("f ")]
+        path = os.path.join(self.tmp, "two.obj")
+        with open(path, "w", encoding="utf-8") as f:
+            for dx in (0, 3):
+                f.writelines(f"v {float(x) + dx} {y} {z}\n" for x, y, z in verts)
+            f.writelines("f " + " ".join(map(str, face)) + "\n" for face in faces)
+            # Second cube: same faces wound backwards.
+            f.writelines("f " + " ".join(str(i + len(verts)) for i in reversed(face)) + "\n" for face in faces)
+        mesh = self.invoke("3d.mesh.repair@1", mesh_path=path)["result"]["outputs"]["mesh"]
+        measured = self.invoke("3d.analyze.measure@1", mesh_path=mesh["path"])["result"]["outputs"]["measurements"]
+        self.assertAlmostEqual(measured["props"]["volume"], 2.0, places=3)
+
     def test_gltf_and_3mf_reopen_without_sidecar_files(self):
         for fmt in ("gltf", "3mf"):
             with self.subTest(fmt=fmt):

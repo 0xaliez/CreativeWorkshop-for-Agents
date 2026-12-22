@@ -11,7 +11,7 @@ import piexif
 from mutagen.easyid3 import EasyID3
 from mutagen.id3 import COMM, TCOP, TIT2, TPE1
 from mutagen.wave import RiffFile
-from PIL import ExifTags, Image, ImageOps, PngImagePlugin
+from PIL import ExifTags, Image, ImageOps, JpegImagePlugin, PngImagePlugin
 
 EasyID3.RegisterTXXXKey("description", "Description")
 
@@ -50,14 +50,18 @@ def _read_metadata(src):
                     continue
                 tags[str(k)] = _json_safe(v)
             exif_bytes = im.info.get("exif")
-            if exif_bytes:
+            # TIFF keeps these tags in the file's own header, not in an EXIF block
+            exif_source = exif_bytes or (src if im.format == "TIFF" else None)
+            if exif_source:
                 try:
-                    raw = piexif.load(exif_bytes)
+                    raw = piexif.load(exif_source)
                     exif_out = {}
                     for ifd in ("0th", "Exif", "GPS", "1st"):
                         table = piexif.TAGS.get(ifd, {})
                         for tag_id, val in raw.get(ifd, {}).items():
                             name = table.get(tag_id, {}).get("name", str(tag_id))
+                            if name in ("StripOffsets", "StripByteCounts", "TileOffsets", "TileByteCounts", "ColorMap"):
+                                continue  # pixel layout tables, not metadata
                             exif_out[f"{ifd}.{name}"] = _json_safe(val)
                     if exif_out:
                         tags["exif"] = exif_out
@@ -112,6 +116,14 @@ def _strip_metadata(src, out_dir, keep_icc, keep_orientation):
             save_kwargs = {}
             if icc:
                 save_kwargs["icc_profile"] = icc
+            # Without these, Pillow re-encodes at its default quality and visibly degrades the image.
+            if im.format == "JPEG":
+                save_kwargs["qtables"] = im.quantization
+                save_kwargs["subsampling"] = JpegImagePlugin.get_sampling(im)
+            elif im.format == "WEBP":
+                with open(src, "rb") as f:
+                    lossless = b"VP8L" in f.read()
+                save_kwargs.update({"lossless": True, "exact": True} if lossless else {"quality": 95})
             fmt = "JPEG" if ext in ("jpg", "jpeg") else (im.format or "PNG")
             if fmt == "JPEG" and clean.mode not in ("RGB", "L", "CMYK"):
                 clean = clean.convert("RGB")
@@ -205,7 +217,13 @@ def _write_metadata(src, out_dir, s):
             elif ext == "webp":
                 piexif.insert(exif_bytes, os.fspath(src), out)
             else:
-                im.save(out, format="TIFF", exif=exif_bytes)
+                # Pillow writes str tags as ASCII with "?" for the rest, so pass UTF-8 bytes
+                exif = Image.Exif()
+                exif.load(exif_bytes)
+                for tag, value in list(exif.items()):
+                    if isinstance(value, str):
+                        exif[tag] = value.encode("latin-1")
+                im.save(out, format="TIFF", exif=exif)
             return out, ext, {"width": im.width, "height": im.height, "mode": im.mode}
 
     if ext == "png":

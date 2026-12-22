@@ -178,6 +178,14 @@ class FFmpegAdapterTests(unittest.TestCase):
         muted = self.invoke("video.audio.mute@1", "video", self.video)
         self.assertFalse(muted["result"]["outputs"]["video"]["props"]["has_audio"])
 
+    def test_lut_path_with_apostrophe(self):
+        lut = os.path.join(self.tmp, "Sam's look, v2.cube")
+        with open(lut, "w", encoding="utf-8") as f:
+            f.write("LUT_3D_SIZE 2\n" + "".join(f"{r} {g} {b}\n" for b in (0, 1) for g in (0, 1) for r in (0, 1)))
+        for intensity in (1.0, 0.5):
+            res = self.invoke("video.color.apply-lut@1", "video", self.video, {"lut_path": lut, "intensity": intensity})
+            self.assertIn("result", res)
+
     def test_video_reframe_and_trim_and_rotate(self):
         reframed = self.invoke("video.transform.reframe@1", "video", self.video,
                                {"aspect": "9:16", "mode": "blur", "width": 180})
@@ -442,6 +450,27 @@ class FFmpegAdapterTests(unittest.TestCase):
             good = self.invoke(cap, port, path, {"start": 1, "end": 0})
             self.assertAlmostEqual(good["result"]["outputs"][port]["props"]["duration"], 1, delta=0.1)
 
+    def test_normalize_keeps_the_input_sample_rate(self):
+        res = self.invoke("audio.master.normalize@1", "audio", self.audio)
+        self.assertEqual(res["result"]["outputs"]["audio"]["props"]["sample_rate"], 16000)
+
+    def test_ogg_from_low_sample_rate_audio(self):
+        for cap, port, path in (("audio.format.convert@1", "audio", self.audio),
+                                ("video.audio.extract@1", "video", self.video)):
+            res = self.invoke(cap, port, path, {"format": "ogg"})
+            props = res["result"]["outputs"]["audio"]["props"]
+            self.assertEqual(props["sample_rate"], 16000)
+            self.assertAlmostEqual(props["duration"], 2, delta=0.1)
+
+    def test_times_past_the_end_are_rejected(self):
+        for cap, port, path, settings in (
+                ("audio.edit.trim@1", "audio", self.audio, {"start": 5, "end": 0}),
+                ("video.timeline.trim@1", "video", self.video, {"start": 5, "end": 0}),
+                ("video.frames.thumbnail@1", "video", self.video, {"time": 5})):
+            with self.subTest(cap=cap):
+                res = self.invoke(cap, port, path, settings)
+                self.assertRegex(res["error"]["message"], r"ValueError: .*2\.0")
+
     def test_subtitle_convert_and_unsupported_error(self):
         vtt = self.invoke("video.subtitle.convert@1", "subtitle", self.srt, {"format": "vtt"})
         with open(vtt["result"]["outputs"]["subtitle"]["path"], encoding="utf-8") as f:
@@ -449,6 +478,26 @@ class FFmpegAdapterTests(unittest.TestCase):
 
         bad = self.invoke("video.nope@1", "video", self.video)
         self.assertEqual(bad["error"]["data"]["code"], "provider.unsupported")
+
+    def test_mute_vp8_webm_copies_video_without_audio(self):
+        clip = os.path.join(self.tmp, "with audio.webm")
+        subprocess.run([
+            FFMPEG, "-v", "error", "-i", self.video, "-c:v", "libvpx", "-c:a", "libopus", clip,
+        ], check=True, capture_output=True)
+
+        res = self.invoke("video.audio.mute@1", "video", clip)
+        self.assertIn("result", res)
+        video = res["result"]["outputs"]["video"]
+        self.assertEqual(video["format"], "webm")
+        self.assertTrue(video["path"].endswith(".webm"))
+        self.assertFalse(video["props"]["has_audio"])
+
+        def picture_hash(path):
+            return subprocess.check_output([
+                FFMPEG, "-v", "error", "-i", path, "-map", "0:v:0", "-c:v", "copy", "-f", "hash", "-",
+            ])
+
+        self.assertEqual(picture_hash(video["path"]), picture_hash(clip))
 
 
 if __name__ == "__main__":

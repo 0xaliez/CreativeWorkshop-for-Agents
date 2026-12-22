@@ -120,8 +120,8 @@ class Pyramid(unittest.TestCase):
 
     def test_nested_recipes_flatten_into_one_plan(self):
         steps = self.s["pipeline"].compile(self.s["pipeline"].load(os.path.join(ROOT, "recipes/image/social/retro-avatar.yaml")))
-        self.assertEqual(len(steps), 5)
-        self.assertEqual([s["depth"] for s in steps], [0, 1, 1, 1, 0])
+        self.assertEqual(len(steps), 6)
+        self.assertEqual([s["depth"] for s in steps], [0, 0, 1, 1, 1, 0])
 
 
 class Graphs(unittest.TestCase):
@@ -201,6 +201,15 @@ class Errors(unittest.TestCase):
     def compile(self, steps, output="Image"):
         return lambda: self.s["pipeline"].compile({"name": "t", "input": "Image", "output": output, "steps": steps})
 
+    def test_cli_inspect_names_a_missing_file_or_folder(self):
+        with tempfile.TemporaryDirectory() as folder:
+            cases = [(os.path.join(folder, "missing.xyz"), "no file at"), (folder, "is a folder")]
+            for path, message in cases:
+                with self.subTest(path=path), contextlib.redirect_stderr(io.StringIO()) as err:
+                    self.assertEqual(self.s["interface"].main(["inspect", path]), 1)
+                    self.assertIn("input.not-found", err.getvalue())
+                    self.assertIn(message, err.getvalue())
+
     def test_direct_target_honors_major_version(self):
         plan = self.s["pipeline"].plan
         self.assertEqual(error_code(lambda: plan("image.filter.blur@2", [FIXTURE])), "block.version")
@@ -223,6 +232,11 @@ class Errors(unittest.TestCase):
                     error = caught.exception.error
                     self.assertEqual(error["code"], "recipe.invalid")
                     self.assertIn(f"duplicate key {key!r} on line {line}", error["message"])
+
+    def test_cli_add_without_a_tool_is_a_usage_error(self):
+        with contextlib.redirect_stderr(io.StringIO()) as err:
+            self.assertEqual(self.s["interface"].main(["add"]), 1)
+        self.assertIn("cli.usage", err.getvalue())
 
     def test_recipe_allows_merge_overrides_and_repeated_steps(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -253,6 +267,13 @@ class Errors(unittest.TestCase):
                         self.assertIn("cli.usage", err.getvalue())
             run.assert_not_called()
 
+    def test_cli_setting_does_not_take_the_next_flag_as_its_value(self):
+        cli = self.s["interface"]
+        for flag in ("--explain", "-o", "--output"):
+            with self.subTest(flag=flag), contextlib.redirect_stderr(io.StringIO()) as err:
+                self.assertEqual(cli.main(["plan", "image.adjust.tint", FIXTURE, "--black", flag]), 1)
+                self.assertIn("--black needs a value", err.getvalue())
+
     def test_cli_accepts_explicit_paths_to_flag_like_filenames(self):
         with tempfile.TemporaryDirectory() as folder, contextlib.chdir(folder), contextlib.redirect_stdout(io.StringIO()):
             with open("copy.yaml", "w", encoding="utf-8") as f:
@@ -269,6 +290,12 @@ class Errors(unittest.TestCase):
             self.assertIn("cli.usage", err.getvalue())
             self.assertEqual(cli.main(["plan", "image.adjust.tint", FIXTURE, "--black", "#223344"]), 0)
             self.assertIn("black=#223344", out.getvalue())
+
+    def test_cli_accepts_equals_between_a_flag_and_its_value(self):
+        cli = self.s["interface"]
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(cli.main(["plan", "image.geometry.scale", "--factor=3", FIXTURE]), 0)
+            self.assertIn("factor=3", out.getvalue())
 
     def test_wrong_type_is_a_wire_error(self):
         self.assertEqual(error_code(self.compile(["analyze.properties", "filter.blur"])), "wire.type-mismatch")
@@ -388,6 +415,18 @@ class Errors(unittest.TestCase):
             self.assertEqual(cli.main(["run", "image.adjust.invert", FIXTURE, FIXTURE, "-o", folder]), 0)
             self.assertEqual(len(os.listdir(folder)), 2)
 
+    def test_cli_expands_wildcards_on_windows(self):
+        with tempfile.TemporaryDirectory() as root:
+            folder = os.path.join(root, "shots [1]")
+            os.mkdir(folder)
+            paths = [os.path.join(folder, name) for name in ("a.png", "b.png")]
+            for path in paths:
+                shutil.copy(FIXTURE, path)
+            pattern, missing = os.path.join(folder, "*.png"), os.path.join(folder, "*.jpg")
+            with mock.patch("sys.platform", "win32"):
+                _, files = self.s["interface"]._target(["image.adjust.invert", pattern, missing])
+            self.assertEqual(files, paths + [missing])
+
     def test_recipe_output_must_match_its_promise(self):
         self.assertEqual(error_code(self.compile(["analyze.properties"], output="Image")), "recipe.output-mismatch")
 
@@ -449,6 +488,18 @@ class Coverage(unittest.TestCase):
         finally:
             shutil.rmtree(folder)
 
+    def test_a_broken_recipe_file_is_reported_and_skipped(self):
+        broken = ["", "input: [", "recipe: my.broken\nsteps: []",
+                  "recipe: my.broken\ninput: Image\noutput: Image\nsteps: [5]"]
+        for text in broken:
+            with tempfile.TemporaryDirectory() as folder:
+                os.makedirs(os.path.join(folder, "my"))
+                with open(os.path.join(folder, "my", "broken.yaml"), "w", encoding="utf-8") as f:
+                    f.write(text)
+                registry = system_with(recipes_dir=folder)["registry"]
+            self.assertIsNone(registry.block("my.broken"), text)
+            self.assertTrue(any("broken.yaml" in p for p in registry.problems), registry.problems)
+
 
 class Credit(unittest.TestCase):
     def test_adding_a_tool_without_credit_fails_validation(self):
@@ -464,6 +515,33 @@ class Credit(unittest.TestCase):
             result = validate(root)
         self.assertEqual(result.returncode, 1)
         self.assertIn("isn't credited yet", result.stdout)
+
+
+class Defaults(unittest.TestCase):
+    def test_validate_rejects_a_default_outside_the_settings_own_rules(self):
+        with validation_checkout() as root:
+            path = os.path.join(root, "spec", "capabilities", "image", "adjust", "apply-lut.yaml")
+            with open(path, encoding="utf-8") as f:
+                contract = yaml.safe_load(f)
+            for name, value in (("strength", 5.0), ("preset", "sepia"), ("lut_path", 1)):
+                contract["settings"][name]["default"] = value
+            with open(path, "w", encoding="utf-8") as f:
+                yaml.safe_dump(contract, f)
+            result = validate(root)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            for name in ("strength", "preset", "lut_path"):
+                self.assertIn(f"of {name} breaks", result.stdout)
+
+class DuplicateKeys(unittest.TestCase):
+    def test_validate_rejects_a_key_written_twice(self):
+        with validation_checkout() as root:
+            for parts in (("spec", "capabilities", "image", "adjust", "apply-lut.yaml"),
+                          ("spec", "media-types", "types.yaml"), ("providers", "vtracer", "machine.yaml")):
+                with open(os.path.join(root, *parts), "a", encoding="utf-8") as f:
+                    f.write("\nextra: 1\nextra: 2\n")
+            result = validate(root)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertEqual(result.stdout.count("duplicate key 'extra'"), 3, result.stdout)
 
 
 class Cache(unittest.TestCase):
@@ -549,6 +627,17 @@ class Cache(unittest.TestCase):
                     result = s["pipeline"].run("document.sign.verify", [pdf])[0]
                     self.assertFalse(result["steps"][0]["cached"])
                 self.assertEqual(session.return_value.call.call_count, 2)
+
+    def test_editing_a_provider_changes_the_cache_key_without_a_restart(self):
+        s = system_with()
+        step = s["pipeline"].compile(s["pipeline"].load("image.adjust.invert"))[0]
+        inputs = {"image": {"hash": "sha256:x"}}
+        with tempfile.TemporaryDirectory() as folder:
+            step["impl"] = {**step["impl"], "dir": folder}
+            before = s["executor"].cache_key(step, inputs)
+            with open(os.path.join(folder, "adapter.py"), "w", encoding="utf-8") as f:
+                f.write("# edited")
+            self.assertNotEqual(before, s["executor"].cache_key(step, inputs))
 
     def test_upgrading_a_provider_changes_the_cache_key(self):
         s = system_with()

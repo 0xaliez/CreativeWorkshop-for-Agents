@@ -47,6 +47,11 @@ class PdfcpuTests(unittest.TestCase):
         dele = self.invoke("document.pdf.delete-pages@1", settings={"pages": "2"})["result"]["outputs"]["document"]
         self.assertEqual(dele["props"]["pages"], 1)
 
+    def test_extract_pages_outside_document_fails(self):
+        for pages in ("3", "0", "2-1"):
+            res = self.invoke("document.pdf.extract-pages@1", settings={"pages": pages})
+            self.assertIn("matches no page", res.get("error", {}).get("message", ""), pages)
+
     def test_encrypt_then_decrypt_roundtrip(self):
         enc = self.invoke("document.pdf.encrypt@1", settings={"user_password": "pw1", "owner_password": "pw2"})
         enc_path = enc["result"]["outputs"]["document"]["path"]
@@ -69,12 +74,25 @@ class PdfcpuTests(unittest.TestCase):
         frm = self.invoke("document.pdf.read-form@1")
         self.assertEqual(frm["result"]["outputs"]["fields"]["props"]["field_count"], 0)
 
+    def test_text_the_font_cannot_draw_is_rejected(self):
+        for cap, key in (("document.pdf.watermark@1", "text"), ("document.pdf.page-numbers@1", "format")):
+            res = self.invoke(cap, settings={key: "Secret 机密"})
+            self.assertIn("机密", res.get("error", {}).get("message", ""), (cap, res))
+            self.assertIn("result", self.invoke(cap, settings={key: "Café “50 €”"}), cap)
+
     def test_merge_includes_only_requested_files(self):
         for extras, count in (("", 1), (SAMPLE_PDF, 2)):
             merged = self.invoke("document.pdf.merge@1", settings={"extra_pdfs": extras})
             props = merged["result"]["outputs"]["document"]["props"]
             self.assertEqual(props["pages"], 2 * count)
             self.assertEqual(props["merged_files"], count)
+
+    def test_rotate_outside_document_fails(self):
+        res = self.invoke("document.pdf.rotate@1", settings={"pages": "5"})
+        self.assertIn("matches no page", res.get("error", {}).get("message", ""), res)
+        out = self.invoke("document.pdf.rotate@1", settings={"pages": "2,5"})["result"]["outputs"]["document"]
+        self.assertEqual(out["props"]["pages"], 2)
+        self.assertEqual(os.listdir(os.path.dirname(out["path"])).count("selection.pdf"), 0)
 
     def test_read_form_does_not_hide_pdf_errors(self):
         malformed = os.path.join(self.tmp, "broken.pdf")

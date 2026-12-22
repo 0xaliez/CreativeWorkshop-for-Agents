@@ -47,6 +47,11 @@ test("common tasks find the intended utility", () => {
     "remove noise from audio": "audio.restore.denoise",
     "make my podcast louder": "audio.podcast.clean-and-loud",
     "remove background": "image.background.remove",
+    "word to pdf": "document.convert.office-to-pdf",
+    "docx to pdf": "document.convert.office-to-pdf",
+    "excel to pdf": "document.convert.office-to-pdf",
+    "powerpoint to pdf": "document.convert.office-to-pdf",
+    "pdf to word": "document.convert.pdf-to-docx",
     "reszie": "image.geometry.resize",
   })) assert.equal(CWSearch.search(index, query)[0]?.item.id, id, query);
 });

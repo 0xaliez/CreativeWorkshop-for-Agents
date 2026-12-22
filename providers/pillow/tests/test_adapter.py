@@ -52,6 +52,19 @@ class Adapter(unittest.TestCase):
                           "inputs": {"image": {"path": path or self.rgba, "format": "png"}},
                           "output_dir": self.dir}})[0]
 
+    def test_exif_orientation_is_applied_before_editing(self):
+        exif = Image.Exif()
+        exif[274] = 6  # stored 40x20, shown 20x40
+        photo = os.path.join(self.dir, "photo.jpg")
+        Image.new("RGB", (40, 20), "red").save(photo, exif=exif)
+        for capability, settings, size in (
+                ("image.format.convert@1", {"format": "jpeg", "quality": 90}, (20, 40)),
+                ("image.geometry.resize@1", {"width": 10}, (10, 20)),
+                ("image.composite.blend@1", {"top_path": photo}, (20, 40))):
+            with self.subTest(capability=capability):
+                out = self.invoke(capability, settings, path=photo)["result"]["outputs"]["image"]
+                self.assertEqual(_open_copy(out["path"]).size, size)
+
     def test_describe_lists_bindings(self):
         result = self.call({"method": "describe"})[0]["result"]
         self.assertEqual(result["provider"], "pillow")
@@ -331,6 +344,12 @@ class Adapter(unittest.TestCase):
         })
         self.assertIn("result", wm)
 
+    def test_palette_ignores_transparent_pixels(self):
+        image = Image.new("RGBA", (40, 20), (0, 0, 0, 0))
+        image.paste((220, 30, 30, 255), (0, 0, 10, 10))
+        out = self.invoke("image.analyze.palette@1", path=self.png("logo.png", image))
+        self.assertEqual(out["result"]["outputs"]["palette"]["props"]["colors"], ["#dc1e1e"])
+
     def test_histogram_palette_and_typeset_text(self):
         hist_out = self.invoke("image.analyze.histogram@1")["result"]["outputs"]["histogram"]
         with open(hist_out["path"], encoding="utf-8") as f:
@@ -365,7 +384,7 @@ class Adapter(unittest.TestCase):
             ("RGB", (10, 20, 30), (40, 50, 60), srgb),
             ("L", 0, 40, None),
             ("1", 0, 255, None),
-            ("I;16", 300, 400, None),
+            ("I;16", 300, 0, None),  # 0 means the same at 8 and 16 bits
         ):
             with self.subTest(mode=mode, has_profile=bool(profile)):
                 image = Image.new(mode, (2, 1), key)
@@ -417,6 +436,35 @@ class Adapter(unittest.TestCase):
         # Real transparency is preserved
         alpha_out = self.invoke("image.compress.web-budget@1", {"max_size_kb": 150, "strict_lossless": False})
         self.assertTrue(alpha_out["result"]["outputs"]["image"]["props"]["has_alpha"])
+
+    def test_16_bit_grays_are_scaled_not_clipped_to_white(self):
+        path = self.png("deep.png", Image.new("I;16", (8, 8), 20000))  # 78 in 8-bit
+        for capability, settings in (("image.format.convert@1", {"format": "jpeg", "quality": 90}),
+                                     ("image.adjust.grayscale@1", {}),
+                                     ("image.filter.blur@1", {"radius": 1}),
+                                     ("image.compress.web-budget@1", {})):
+            with self.subTest(capability=capability):
+                out = self.invoke(capability, settings, path=path)["result"]["outputs"]["image"]
+                self.assertEqual(_open_copy(out["path"]).convert("L").getpixel((4, 4)), 78)
+        out = self.invoke("image.geometry.crop@1", {"box": "0,0,4,4"}, path=path)["result"]["outputs"]["image"]
+        self.assertEqual(_open_copy(out["path"]).getpixel((0, 0)), 20000)
+
+    def test_palette_and_cmyk_images_can_be_edited(self):
+        stripes = Image.new("L", (8, 8), 0)
+        stripes.paste(255, (0, 0, 8, 1))
+        stripes.paste(255, (0, 2, 8, 3))
+        palette = self.png("palette.png", stripes.convert("P"))
+        cmyk = os.path.join(self.dir, "print.jpg")
+        Image.new("CMYK", (8, 8), (0, 255, 255, 0)).save(cmyk)
+        for path in (palette, cmyk):
+            for capability, settings in (("image.filter.blur@1", {"radius": 1}),
+                                         ("image.filter.sharpen@1", {}),
+                                         ("image.geometry.crop@1", {"box": "0,0,4,4"}),
+                                         ("image.format.convert@1", {"format": "png", "quality": 90})):
+                with self.subTest(path=os.path.basename(path), capability=capability):
+                    self.assertIn("result", self.invoke(capability, settings, path=path))
+        out = self.invoke("image.geometry.resize@1", {"width": 3}, path=palette)["result"]["outputs"]["image"]
+        self.assertNotIn(_open_copy(out["path"]).convert("L").getpixel((1, 0)), (0, 255))
 
 
 if __name__ == "__main__":

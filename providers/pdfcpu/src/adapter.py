@@ -59,6 +59,14 @@ def _doc_out(path, out_dir, extra=None):
     return {"document": {"path": path, "format": "pdf", "props": props}}
 
 
+def _require_font_chars(text):
+    # The built-in font only has Windows-1252; pdfcpu drops anything else and still exits 0.
+    missing = "".join(dict.fromkeys(c for c in text if c.encode("cp1252", "ignore") == b""))
+    if missing:
+        raise ValueError(f"the PDF font cannot draw these characters: {missing!r}. "
+                         "Use Latin letters, digits and common punctuation")
+
+
 def delete_pages(inp, s, out_dir):
     pages = str(s.get("pages", "2")).strip()
     out = os.path.join(out_dir, "document.pdf")
@@ -70,6 +78,8 @@ def extract_pages(inp, s, out_dir):
     pages = str(s.get("pages", "1")).strip()
     out = os.path.join(out_dir, "document.pdf")
     _run(["trim", "--pages", pages, "--", inp, out], out_dir)
+    if os.path.getsize(out) == 0:  # pdfcpu exits 0 when no page matches
+        raise ValueError(f"page selection {pages!r} matches no page in this PDF")
     return _doc_out(out, out_dir)
 
 
@@ -79,6 +89,13 @@ def rotate(inp, s, out_dir):
     out = os.path.join(out_dir, "document.pdf")
     args = ["rotate"]
     if pages:
+        # rotate exits 0 when no page matches; trim writes an empty file for the same selection
+        probe = os.path.join(out_dir, "selection.pdf")
+        _run(["trim", "--pages", pages, "--", inp, probe], out_dir)
+        matched = os.path.getsize(probe)
+        os.remove(probe)
+        if not matched:
+            raise ValueError(f"page selection {pages!r} matches no page in this PDF")
         args += ["--pages", pages]
     args += ["--", inp, deg, out]
     _run(args, out_dir)
@@ -115,6 +132,7 @@ def page_numbers(inp, s, out_dir):
     fmt = str(s.get("format", "Page %p of %P"))
     pos = str(s.get("position", "bc"))
     out = os.path.join(out_dir, "document.pdf")
+    _require_font_chars(fmt)
     desc = f"pos:{pos}, rot:0, scale:0.4 rel, points:10, margins:12"
     _run(["stamp", "add", "--mode", "text", "--", fmt, desc, inp, out], out_dir)
     return _doc_out(out, out_dir)
@@ -125,6 +143,7 @@ def watermark(inp, s, out_dir):
     opacity = float(s.get("opacity", 0.3))
     cmd = "stamp" if s.get("on_top", True) else "watermark"
     out = os.path.join(out_dir, "document.pdf")
+    _require_font_chars(text)
     desc = f"op:{opacity:.2f}, scale:0.7 rel, rot:35"
     _run([cmd, "add", "--mode", "text", "--", text, desc, inp, out], out_dir)
     return _doc_out(out, out_dir)

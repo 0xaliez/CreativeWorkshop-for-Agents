@@ -7,6 +7,8 @@ import sys
 import tempfile
 import unittest
 
+from PIL import Image
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 ADAPTER = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src", "adapter.py")
 SAMPLE_PDF = os.path.join(ROOT, "conformance", "fixtures", "document", "sample.pdf")
@@ -34,6 +36,33 @@ class Pypdfium2Tests(unittest.TestCase):
                     "inputs": {"document": {"path": SAMPLE_PDF, "format": "pdf"}}, "output_dir": self.tmp,
                 }})[0]
                 self.assertEqual(response["error"]["data"]["code"], "provider.failed")
+
+    def test_render_shows_filled_form_values(self):
+        # A one-page form whose only visible content is the field's appearance: a black box.
+        source = os.path.join(self.tmp, "form.pdf")
+        ink = b"0 g 0 0 80 80 re f"
+        objects = [
+            b"<</Type/Catalog/Pages 2 0 R/AcroForm<</Fields[4 0 R]>>>>",
+            b"<</Type/Pages/Count 1/Kids[3 0 R]>>",
+            b"<</Type/Page/Parent 2 0 R/MediaBox[0 0 100 100]/Annots[4 0 R]>>",
+            b"<</Type/Annot/Subtype/Widget/FT/Tx/T(name)/V(Ada)/F 4/Rect[10 10 90 90]/AP<</N 5 0 R>>>>",
+            b"<</Type/XObject/Subtype/Form/BBox[0 0 80 80]/Length %d>>stream\n%s\nendstream" % (len(ink), ink),
+        ]
+        with open(source, "wb") as f:
+            f.write(b"%PDF-1.7\n")
+            offsets = []
+            for number, body in enumerate(objects, 1):
+                offsets.append(f.tell())
+                f.write(b"%d 0 obj\n%s\nendobj\n" % (number, body))
+            xref = f.tell()
+            f.write(b"xref\n0 6\n0000000000 65535 f \n" + b"".join(b"%010d 00000 n \n" % o for o in offsets))
+            f.write(b"trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n%d\n%%%%EOF\n" % xref)
+        img = self.call({"method": "invoke", "params": {
+            "capability": "document.render.pages@1", "settings": {"dpi": 72},
+            "inputs": {"document": {"path": source}}, "output_dir": self.tmp,
+        }})[0]["result"]["outputs"]["image"]
+        with Image.open(img["path"]) as rendered:
+            self.assertEqual(rendered.getpixel((50, 50)), (0, 0, 0))
 
     def test_extract_text_and_render_pages(self):
         txt = self.call({"method": "invoke", "params": {

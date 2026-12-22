@@ -241,16 +241,19 @@ def audio_edit_tempo(inp, s, out_dir):
     return {"audio": _audio_filter(inp, _atempo_chain(float(s.get("factor", 1.25))), out_dir)}
 
 
-def _trim_times(s):
+def _trim_times(inp, s):
     start = float(s.get("start", 0.0))
     end = float(s.get("end", 1.0))
     if end and end <= start:
         raise ValueError("end must be greater than start or 0 to keep the remainder")
+    duration = _probe(inp)["duration"]
+    if duration and start >= duration:
+        raise ValueError(f"start ({start}s) is past the end of the input ({duration:.2f}s)")
     return start, end
 
 
 def audio_edit_trim(inp, s, out_dir):
-    start, end = _trim_times(s)
+    start, end = _trim_times(inp, s)
     out = os.path.join(out_dir, "audio.wav")
     args = ["-i", inp, "-vn", "-ss", str(start)]
     if end > start:
@@ -319,6 +322,16 @@ AUDIO_CODECS = {
 }
 
 
+def _encode_lossy(args, codec, bitrate, out):
+    try:
+        _run(args + ["-b:a", bitrate, out])
+    except RuntimeError:
+        # libvorbis refuses bitrates that are too high for the sample rate and channel count: step down.
+        if codec != "libvorbis" or not bitrate.endswith("k") or float(bitrate[:-1]) <= 32:
+            raise
+        _encode_lossy(args, codec, f"{int(float(bitrate[:-1]) * 0.75)}k", out)
+
+
 def audio_format_convert(inp, s, out_dir):
     fmt = s.get("format", "mp3")
     bitrate = str(s.get("bitrate", "192k"))
@@ -326,9 +339,9 @@ def audio_format_convert(inp, s, out_dir):
     out = os.path.join(out_dir, f"audio.{fmt}")
     args = ["-i", inp, "-vn", "-c:a", codec]
     if lossy:
-        args += ["-b:a", bitrate]
-    args.append(out)
-    _run(args)
+        _encode_lossy(args, codec, bitrate, out)
+    else:
+        _run(args + [out])
     return {"audio": _audio_out(out, fmt)}
 
 
@@ -373,7 +386,8 @@ def audio_master_normalize(inp, s, out_dir):
     target = float(s.get("target_lufs", -16.0))
     tp = float(s.get("true_peak_db", -1.5))
     lra = float(s.get("lra", 11.0))
-    af = f"loudnorm=I={target}:TP={tp}:LRA={lra}"
+    # loudnorm resamples to 192 kHz internally, so put the input rate back.
+    af = f"loudnorm=I={target}:TP={tp}:LRA={lra},aresample={_probe(inp)['sample_rate']}"
     return {"audio": _audio_filter(inp, af, out_dir)}
 
 
@@ -466,16 +480,18 @@ def video_audio_extract(inp, s, out_dir):
     out = os.path.join(out_dir, f"audio.{fmt}")
     args = ["-i", inp, "-vn", "-c:a", codec]
     if lossy:
-        args += ["-b:a", "192k"]
-    args.append(out)
-    _run(args)
+        _encode_lossy(args, codec, "192k", out)
+    else:
+        _run(args + [out])
     return {"audio": _audio_out(out, fmt)}
 
 
 def video_audio_mute(inp, s, out_dir):
-    out = os.path.join(out_dir, "video.mp4")
-    _run(["-i", inp, "-an", "-c:v", "copy", "-movflags", "+faststart", out])
-    return {"video": _video_out(out, "mp4")}
+    fmt = "webm" if _probe(inp)["video_codec"] == "vp8" else "mp4"
+    out = os.path.join(out_dir, f"video.{fmt}")
+    flags = ["-movflags", "+faststart"] if fmt == "mp4" else []
+    _run(["-i", inp, "-an", "-c:v", "copy"] + flags + [out])
+    return {"video": _video_out(out, fmt)}
 
 
 def video_color_adjust(inp, s, out_dir):
@@ -588,6 +604,8 @@ def video_frames_thumbnail(inp, s, out_dir):
         args += ["-vf", ",".join(vf_parts)]
     args += ["-frames:v", "1", out]
     _run(args)
+    if not os.path.isfile(out):
+        raise ValueError(f"no frame at {t}s; the video is {_probe(inp)['duration']:.2f}s long")
     return {"image": {"path": out, "format": "png", "props": _png_props(out)}}
 
 
@@ -641,7 +659,7 @@ def video_timeline_cut_out(inp, s, out_dir):
 
 
 def video_timeline_trim(inp, s, out_dir):
-    start, end = _trim_times(s)
+    start, end = _trim_times(inp, s)
     out = os.path.join(out_dir, "video.mp4")
     args = ["-ss", str(start), "-i", inp]
     if end > start:
@@ -1255,13 +1273,15 @@ def video_color_apply_lut(inp, s, out_dir):
             )
     if not os.path.isfile(lut_path):
         raise FileNotFoundError(f"LUT file not found: {lut_path}")
-    ff_lut = lut_path.replace("\\", "/").replace(":", "\\:")
+    # Escape once for the option value, then again for the filtergraph; quotes can't hold an apostrophe.
+    ff_lut = re.sub(r"([\\':])", r"\\\1", lut_path.replace("\\", "/"))
+    ff_lut = re.sub(r"([\\'\[\],;])", r"\\\1", ff_lut)
     out = os.path.join(out_dir, "graded.mp4")
     if intensity >= 0.999:
-        vf = f"lut3d=file='{ff_lut}'"
+        vf = f"lut3d=file={ff_lut}"
         _run(["-i", inp, "-vf", vf] + _video_encode_args("mp4") + [out])
     else:
-        fc = f"[0:v]split[orig][grade];[grade]lut3d=file='{ff_lut}'[graded];[graded][orig]blend=all_expr='A*{intensity:.3f}+B*{1.0 - intensity:.3f}'[v]"
+        fc = f"[0:v]split[orig][grade];[grade]lut3d=file={ff_lut}[graded];[graded][orig]blend=all_expr='A*{intensity:.3f}+B*{1.0 - intensity:.3f}'[v]"
         args = ["-i", inp, "-filter_complex", fc, "-map", "[v]"]
         if _probe(inp)["has_audio"]:
             args += ["-map", "0:a?"]

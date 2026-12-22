@@ -44,6 +44,35 @@ def _has_alpha(image):
     return image.has_transparency_data
 
 
+def _to_8bit(image):
+    """Scale 16-bit grays to 8-bit; Pillow's own convert() clips them to white."""
+    if not image.mode.startswith("I;16"):
+        return image
+    samples = image.convert("I")
+    transparent = samples.info.pop("transparency", None)
+    image = samples.point(lambda value: (value + 128) / 257).convert("L")
+    if transparent is not None:
+        alpha = [255] * 65536
+        alpha[transparent] = 0
+        image.putalpha(samples.point(alpha, "L"))
+    return image
+
+
+def _to_rgb(image):
+    """Expand palette, 1-bit and CMYK pixels, which many operations and PNG cannot handle."""
+    if image.mode in ("P", "PA"):
+        return image.convert("RGBA" if _has_alpha(image) else "RGB")
+    if image.mode == "1" and not _has_alpha(image):
+        return image.convert("L")
+    if image.mode != "CMYK":
+        return image
+    result = _convert_to_srgb_losslessly(image)
+    if result.mode == "CMYK":  # no usable profile
+        result = result.convert("RGB")
+    result.info.pop("icc_profile", None)
+    return result
+
+
 def _props(image, fmt):
     return {"width": image.width, "height": image.height, "mode": image.mode,
             "has_alpha": _has_alpha(image), "format": fmt}
@@ -162,7 +191,7 @@ def flip(image, s):
 
 
 def _border_mask(image, tolerance):
-    rgb = image.convert("RGB")
+    rgb = _to_8bit(image).convert("RGB")
     border = Image.new("RGB", rgb.size, rgb.getpixel((0, 0)))
     red, green, blue = ImageChops.difference(rgb, border).split()
     return ImageChops.lighter(ImageChops.lighter(red, green), blue).point(
@@ -618,10 +647,17 @@ def analyze_histogram(image, output_dir):
 
 def analyze_palette(image, s, output_dir):
     n_colors = int(s.get("colors", 6))
-    rgb = image.convert("RGB")
+    rgb = image.convert("RGBA" if _has_alpha(image) else "RGB")
     # Downscale very large images for fast median-cut quantisation.
     if max(rgb.size) > 512:
         rgb.thumbnail((512, 512), Image.Resampling.BILINEAR)
+    if rgb.mode == "RGBA":
+        # Fully transparent pixels are not part of the picture, whatever colour they store.
+        data = rgb.tobytes()
+        visible = b"".join(data[i:i + 3] for i in range(0, len(data), 4) if data[i + 3])
+        if not visible:
+            raise ValueError("the image is fully transparent, so it has no colours to extract")
+        rgb = Image.frombytes("RGB", (len(visible) // 3, 1), visible)
     quant = rgb.quantize(colors=n_colors, method=Image.Quantize.MEDIANCUT)
     pal = quant.getpalette() or []
     counts = sorted(quant.getcolors(maxcolors=256) or [], reverse=True)
@@ -649,7 +685,7 @@ def composite_grid(image, s):
     tile_w = max(32, int(s.get("tile_width", 240)))
     bg = _parse_color(s.get("background", "#ffffff"))
     extras = [p.strip() for p in str(s.get("extra_images") or "").split(",") if p.strip()]
-    sources = [image] + [_open({"path": p}) for p in extras]
+    sources = [image] + [_to_8bit(ImageOps.exif_transpose(_open({"path": p}))) for p in extras]
     ratio = image.height / max(1, image.width)
     tile_h = max(16, round(tile_w * ratio))
     canvas_w = cols * tile_w + max(0, cols - 1) * gap
@@ -704,14 +740,7 @@ def geometry_slice(image, s, output_dir):
 
 def web_icon_set(image, s, output_dir):
     ImageOps.exif_transpose(image, in_place=True)
-    if image.mode.startswith("I;16"):
-        samples = image.convert("I")
-        transparent = samples.info.pop("transparency", None)
-        image = samples.point(lambda value: (value + 128) / 257).convert("L")
-        if transparent is not None:
-            alpha = [255] * 65536
-            alpha[transparent] = 0
-            image.putalpha(samples.point(alpha, "L"))
+    image = _to_8bit(image)
     if _has_alpha(image) and image.mode not in ("LA", "RGBA"):
         image = image.convert("LA" if image.mode in ("1", "L") else "RGBA")
     logo = _optimize_color_mode_losslessly(image).convert("RGBA")
@@ -753,7 +782,7 @@ def animated_extract_frames(inp_path, s, output_dir):
         limit = min(total, max_frames) if max_frames > 0 else total
         for idx in range(limit):
             im.seek(idx)
-            frame = im.convert("RGBA")
+            frame = _to_8bit(im).convert("RGBA")
             duration = int(im.info.get("duration", 100))
             buf = io.BytesIO()
             frame.save(buf, fmt.upper())
@@ -778,7 +807,7 @@ def composite_overlay(image, s):
     base = image.convert("RGBA")
     if ov_path:
         with Image.open(ov_path) as ov_im:
-            ov = ov_im.convert("RGBA")
+            ov = _to_8bit(ImageOps.exif_transpose(ov_im)).convert("RGBA")
     else:
         ov = base.copy()
     target_w = max(1, int(round(base.width * scale_frac)))
@@ -802,7 +831,7 @@ def composite_blend(image, s):
     base = image.convert("RGB")
     if top_path:
         with Image.open(top_path) as top_im:
-            layer = top_im.convert("RGBA").resize(base.size, Image.Resampling.LANCZOS)
+            layer = _to_8bit(ImageOps.exif_transpose(top_im)).convert("RGBA").resize(base.size, Image.Resampling.LANCZOS)
             top = layer.convert("RGB")
     else:
         top = base.copy()
@@ -840,7 +869,7 @@ def composite_mask(image, s):
     rgba = image.convert("RGBA")
     if mask_path:
         with Image.open(mask_path) as m_im:
-            mask = m_im.convert("L").resize(rgba.size, Image.Resampling.LANCZOS)
+            mask = _to_8bit(ImageOps.exif_transpose(m_im)).convert("L").resize(rgba.size, Image.Resampling.LANCZOS)
     else:
         mask = Image.new("L", rgba.size, 0)
         pad_x = max(1, rgba.width // 10)
@@ -860,7 +889,7 @@ def _load_frames_from_zip(zip_path):
         for name in names:
             with Image.open(io.BytesIO(zf.read(name))) as im:
                 im.load()
-                frames.append((os.path.basename(name), im.convert("RGBA")))
+                frames.append((os.path.basename(name), _to_8bit(im).convert("RGBA")))
     if not frames:
         raise ValueError("ZIP archive contains no image frames")
     return frames
@@ -997,7 +1026,7 @@ def compress_web_budget(image_ref, s, output_dir):
     with Image.open(file_path) as source:
         img = ImageOps.exif_transpose(source)
     original_dimensions = img.size
-    img = _optimize_color_mode_losslessly(img)
+    img = _optimize_color_mode_losslessly(_to_8bit(img))
 
     # Stage 1: Strict mathematical lossless WebP (exact RGB)
     webp_bytes = _encode_webp_bytes(img, lossless=True, quality=100, method=6, exact=True)
@@ -1091,6 +1120,27 @@ IMAGE_TO_IMAGE = {
     "image.composite.watermark": watermark,
 }
 
+# These only move or resample pixels, or report on the file, so 16-bit input stays 16-bit.
+KEEPS_16_BIT = (
+    "image.geometry.scale",
+    "image.geometry.resize",
+    "image.geometry.rotate",
+    "image.geometry.crop",
+    "image.geometry.flip",
+    "image.geometry.trim",
+    "image.geometry.auto-orient",
+    "image.analyze.properties",
+)
+
+# Resampling and filtering need real pixel values, not palette indexes or single bits.
+NEEDS_PIXELS = (
+    "image.geometry.scale",
+    "image.geometry.resize",
+    "image.geometry.rotate",
+    "image.filter.blur",
+    "image.filter.sharpen",
+)
+
 SPECIAL = (
     "image.compress.web-budget",
     "image.format.convert",
@@ -1133,6 +1183,19 @@ def invoke(params):
     if capability not in IMAGE_TO_IMAGE and capability not in SPECIAL:
         raise LookupError(capability)
     image = _open(params["inputs"]["image"])
+    if capability in IMAGE_TO_IMAGE or capability in ("image.format.convert", "image.geometry.slice"):
+        # The outputs carry no orientation tag, so turn the pixels the way viewers show them.
+        image = ImageOps.exif_transpose(image)
+    keeps_depth = capability in KEEPS_16_BIT or (
+        capability == "image.format.convert" and settings["format"] in ("png", "tiff")) or (
+        capability == "image.geometry.slice" and settings.get("format", "png") == "png")
+    if not keeps_depth:
+        image = _to_8bit(image)
+    if (image.mode in ("P", "PA", "1") and capability in NEEDS_PIXELS) or (image.mode == "CMYK" and (
+            capability in IMAGE_TO_IMAGE and capability != "image.color.convert-profile"
+            or capability == "image.geometry.slice" and settings.get("format", "png") != "jpeg"
+            or capability == "image.format.convert" and settings["format"] == "png")):
+        image = _to_rgb(image)
 
     if capability in IMAGE_TO_IMAGE:
         result = IMAGE_TO_IMAGE[capability](image, settings)

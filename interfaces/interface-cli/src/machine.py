@@ -1,5 +1,6 @@
 """interface@1: the `cw` command line. Five verbs: search · describe · plan · run · inspect."""
 import difflib
+import glob
 import json
 import os
 import shutil
@@ -177,6 +178,9 @@ class CLI:
     def cmd_inspect(self, words, options):
         if len(words) != 1:
             return self._fail({"code": "cli.usage", "message": "inspect takes one file", "fix": "cw inspect photo.png"})
+        if not os.path.isfile(words[0]):
+            message = f"{words[0]} is a folder, not a file" if os.path.isdir(words[0]) else f"no file at {words[0]}"
+            return self._fail({"code": "input.not-found", "message": message, "fix": "check the path"})
         kind = self.registry.type_for_file(words[0])
         home = (self.registry.media_type(kind) or {}).get("home")
         block = self.registry.block(f"{home}.analyze.properties") if home else None
@@ -192,6 +196,8 @@ class CLI:
             print(f"  {key:<14} {value}")
 
     def cmd_add(self, words, options):
+        if not words:
+            return self._fail({"code": "cli.usage", "message": "say which tool to add", "fix": "cw add pillow"})
         providers = {i["machine"]: i for b in self.registry.blocks() for i in b["implementations"] if i["kind"] == "provider"}
         for name in words:
             if name not in providers:
@@ -206,7 +212,10 @@ class CLI:
     def _target(self, words):
         if not words:
             raise _error("cli.usage", "say what to run", "cw run <block|recipe.yaml> <files…>")
-        return words[0], words[1:]
+        files = words[1:]
+        if sys.platform == "win32":   # cmd and PowerShell pass *.png through unexpanded
+            files = [path for word in files for path in _expand(word)]
+        return words[0], files
 
     def _write_all(self, result, target, output, count):
         """One output keeps the recipe's name; several go to a folder, each named after its output."""
@@ -284,6 +293,9 @@ def _parse(args, registry):
     words, options, settings, i = [], {}, {}, 0
     while i < len(args):
         arg = args[i]
+        if arg.startswith("--") and "=" in arg:
+            arg, value = arg.split("=", 1)
+            args = args[:i] + [arg, value] + args[i + 1:]
         if arg == "--explain":
             options["explain"], i = True, i + 1
         elif arg in ("-o", "--output"):
@@ -292,7 +304,7 @@ def _parse(args, registry):
                 raise _error("cli.usage", f"{arg} needs a path",
                              f"add a path after {arg}. Use ./ for a literal filename like ./--explain")
             options["output"], i = path, i + 2
-        elif arg.startswith("--") and i + 1 == len(args):
+        elif arg.startswith("--") and (i + 1 == len(args) or args[i + 1] in ("--explain", "-o", "--output", "--in", "--out")):
             raise _error("cli.usage", f"{arg} needs a value", f"add a value after {arg}")
         elif arg in ("--in", "--out"):
             options[arg[2:]], i = args[i + 1], i + 2
@@ -310,6 +322,12 @@ def _parse(args, registry):
                 raise _error("setting.invalid", f"invalid value for {name}", "check the setting with cw describe")
     options["settings"] = settings
     return words, options
+
+
+def _expand(word):
+    if "*" not in word and "?" not in word:
+        return [word]
+    return sorted(glob.glob(word.replace("[", "[[]"))) or [word]   # [ ] are literal in Windows names
 
 
 def _resolve_output_target(path):

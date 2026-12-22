@@ -5,6 +5,7 @@ import sys
 
 import numpy as np
 import skimage
+from PIL import Image
 from skimage import color, feature, filters, io, measure, metrics, restoration, transform, util
 
 PROVIDER = "scikit-image"
@@ -12,6 +13,10 @@ PROVIDER = "scikit-image"
 
 def _load_rgb(path):
     arr = io.imread(path)
+    if arr.ndim == 3 and arr.shape[2] == 4 and arr.dtype == np.uint8:
+        with Image.open(path) as im:
+            if im.mode == "CMYK":  # four channels, but the last is black ink, not alpha
+                arr = np.asarray(im.convert("RGB"))
     alpha = None
     if arr.ndim == 2:
         rgb = color.gray2rgb(arr)

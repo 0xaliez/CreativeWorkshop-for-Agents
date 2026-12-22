@@ -62,6 +62,11 @@ class Protocol(unittest.TestCase):
         for params in ([1], {"name": []}, {"name": "search", "arguments": []}):
             self.assertEqual(self.mcp.handle(request(4, "tools/call", params))["error"]["code"], -32602)
 
+    def test_workspace_setting_expands_home(self):
+        deps = (self.mcp.pipeline, self.mcp.registry, self.mcp.runtime)
+        server = type(self.mcp)(*deps, workspace=os.path.join("~", "project"))
+        self.assertEqual(server.workspace, os.path.realpath(os.path.expanduser(os.path.join("~", "project"))))
+
 
 class Tools(unittest.TestCase):
     @classmethod
@@ -88,6 +93,13 @@ class Tools(unittest.TestCase):
         self.assertTrue(all(b["output"] == "Vector" for b in data["blocks"]))
         data, _ = self.call("search", query="PNG to JPG", limit=1)
         self.assertEqual([b["id"] for b in data["blocks"]], ["image.format.convert"])
+
+    def test_search_types_ignore_case_and_reject_unknown_names(self):
+        self.assertEqual(self.call("search", in_type="image", out_type="VECTOR"),
+                         self.call("search", in_type="Image", out_type="Vector"))
+        data, error = self.call("search", in_type="png")
+        self.assertEqual((error, data["code"]), (True, "argument.invalid"))
+        self.assertIn("Image", data["fix"])
 
     def test_describe_shows_settings_and_hides_tools_by_default(self):
         data, error = self.call("describe", block="image.filter.blur")
@@ -244,6 +256,15 @@ class RealStdio(unittest.TestCase):
             self.assertTrue(os.path.isfile(replies[2]["result"]["structuredContent"]["results"][0]["output"]))
         finally:
             shutil.rmtree(work)
+
+    def test_lone_surrogate_does_not_stop_the_server(self):
+        script = [request(1, "tools/call", {"name": "describe", "arguments": {"block": "\ud800"}}), request(2, "ping")]
+        done = subprocess.run([sys.executable, os.path.join(ROOT, "assembly", "compose.py")],
+                              env={**os.environ, "CW_ASSEMBLY": ASSEMBLY}, capture_output=True, text=True,
+                              input="\n".join(json.dumps(m) for m in script) + "\n", encoding="utf-8", timeout=300)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        replies = [json.loads(line) for line in done.stdout.splitlines()]
+        self.assertEqual([r["id"] for r in replies], [1, 2])
 
 
 if __name__ == "__main__":
