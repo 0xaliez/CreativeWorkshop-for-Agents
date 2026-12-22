@@ -41,6 +41,23 @@ class PandocTests(unittest.TestCase):
         }})[0]["result"]["outputs"]["document"]
         self.assertGreater(os.path.getsize(docx["path"]), 1000)
 
+    def test_docx_pictures_are_embedded_in_html(self):
+        picture = os.path.join(self.tmp, "dot.svg")
+        with open(picture, "w", encoding="utf-8") as f:
+            f.write('<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8"/></svg>')
+        source = os.path.join(self.tmp, "picture.md")
+        with open(source, "w", encoding="utf-8") as f:
+            f.write(f"![dot]({picture.replace(os.sep, '/')})\n")
+
+        def convert(path, fmt):
+            return self.call({"method": "invoke", "params": {
+                "capability": "document.convert.markup@1", "settings": {"format": fmt, "standalone": True},
+                "inputs": {"document": {"path": path, "format": "md"}}, "output_dir": self.tmp,
+            }})[0]["result"]["outputs"]["document"]["path"]
+
+        with open(convert(convert(source, "docx"), "html"), encoding="utf-8") as f:
+            self.assertIn('src="data:image/', f.read())
+
 
 if __name__ == "__main__":
     unittest.main()
