@@ -267,6 +267,9 @@ def _parse(args, registry):
     words, options, settings, i = [], {}, {}, 0
     while i < len(args):
         arg = args[i]
+        if arg.startswith("--") and "=" in arg:
+            arg, value = arg.split("=", 1)
+            args = args[:i] + [arg, value] + args[i + 1:]
         if arg == "--explain":
             options["explain"], i = True, i + 1
         elif arg in ("-o", "--output"):
