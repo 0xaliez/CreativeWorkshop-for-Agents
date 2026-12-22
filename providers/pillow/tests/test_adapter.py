@@ -52,6 +52,19 @@ class Adapter(unittest.TestCase):
                           "inputs": {"image": {"path": path or self.rgba, "format": "png"}},
                           "output_dir": self.dir}})[0]
 
+    def test_exif_orientation_is_applied_before_editing(self):
+        exif = Image.Exif()
+        exif[274] = 6  # stored 40x20, shown 20x40
+        photo = os.path.join(self.dir, "photo.jpg")
+        Image.new("RGB", (40, 20), "red").save(photo, exif=exif)
+        for capability, settings, size in (
+                ("image.format.convert@1", {"format": "jpeg", "quality": 90}, (20, 40)),
+                ("image.geometry.resize@1", {"width": 10}, (10, 20)),
+                ("image.composite.blend@1", {"top_path": photo}, (20, 40))):
+            with self.subTest(capability=capability):
+                out = self.invoke(capability, settings, path=photo)["result"]["outputs"]["image"]
+                self.assertEqual(_open_copy(out["path"]).size, size)
+
     def test_describe_lists_bindings(self):
         result = self.call({"method": "describe"})[0]["result"]
         self.assertEqual(result["provider"], "pillow")
