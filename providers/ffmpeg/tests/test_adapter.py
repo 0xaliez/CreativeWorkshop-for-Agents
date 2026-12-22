@@ -454,6 +454,14 @@ class FFmpegAdapterTests(unittest.TestCase):
         res = self.invoke("audio.master.normalize@1", "audio", self.audio)
         self.assertEqual(res["result"]["outputs"]["audio"]["props"]["sample_rate"], 16000)
 
+    def test_ogg_from_low_sample_rate_audio(self):
+        for cap, port, path in (("audio.format.convert@1", "audio", self.audio),
+                                ("video.audio.extract@1", "video", self.video)):
+            res = self.invoke(cap, port, path, {"format": "ogg"})
+            props = res["result"]["outputs"]["audio"]["props"]
+            self.assertEqual(props["sample_rate"], 16000)
+            self.assertAlmostEqual(props["duration"], 2, delta=0.1)
+
     def test_subtitle_convert_and_unsupported_error(self):
         vtt = self.invoke("video.subtitle.convert@1", "subtitle", self.srt, {"format": "vtt"})
         with open(vtt["result"]["outputs"]["subtitle"]["path"], encoding="utf-8") as f:
