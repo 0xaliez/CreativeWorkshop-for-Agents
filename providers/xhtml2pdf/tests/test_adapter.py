@@ -35,6 +35,14 @@ class Xhtml2PdfTests(unittest.TestCase):
             self.assertTrue(f.read(5).startswith(b"%PDF-"))
         self.assertGreater(doc["props"]["bytes"], 500)
 
+    def test_names_an_unknown_encoding(self):
+        error = self.call({"method": "invoke", "params": {
+            "capability": "document.convert.html-to-pdf@1", "settings": {"encoding": "utf8x"},
+            "inputs": {"document": {"path": HTML, "format": "html"}}, "output_dir": self.tmp,
+        }})[0]["error"]["data"]
+        self.assertEqual(error["code"], "provider.failed")
+        self.assertIn("unknown encoding 'utf8x'", error["message"])
+
 
 if __name__ == "__main__":
     unittest.main()
