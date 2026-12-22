@@ -18,6 +18,8 @@ import stat
 import subprocess
 import tarfile
 import tempfile
+import threading
+import time
 import unittest
 from unittest import mock
 
@@ -217,6 +219,27 @@ class SparseSourceTests(unittest.TestCase):
                     rt.session({})
                 self.assertEqual(ctx.exception.error["code"], "runtime.invalid-timeout")
                 ensure.assert_not_called()
+
+    def test_concurrent_first_installs_build_the_environment_once(self):
+        with open(os.path.join(self.provider_dir, "requirements.txt"), "w", encoding="utf-8") as f:
+            f.write("example==1.0\n")
+        provider = {"dir": self.provider_dir, "manifest": {"machine": "shared"}}
+        rt = self.mod.VenvRuntime(self.state_dir)
+        builds = []
+
+        def slow_run(command):
+            builds.append(command)
+            os.makedirs(os.path.join(rt.envs, "shared"), exist_ok=True)
+            time.sleep(0.2)
+
+        with mock.patch.object(self.mod, "_run", side_effect=slow_run):
+            threads = [threading.Thread(target=rt.ensure, args=(provider,)) for _ in range(3)]
+            for thread in threads:
+                thread.start()
+            for thread in threads:
+                thread.join()
+
+        self.assertEqual(len(builds), 2)        # one venv and one install, not three of each
 
     def test_rejects_path_traversal_in_sparse_paths(self):
         for path in ("../outside", "D:/outside", "src/D:outside", "first\nsecond"):
