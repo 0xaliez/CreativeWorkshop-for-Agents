@@ -169,6 +169,46 @@ class SparseSourceTests(unittest.TestCase):
         finally:
             session.close()
 
+    def test_next_call_restarts_a_provider_that_crashed_or_timed_out(self):
+        path = os.path.join(self.provider_dir, "src", "adapter.py")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(
+                "import json, os, sys, time\n"
+                "for line in sys.stdin:\n"
+                "    req = json.loads(line)\n"
+                "    mode = req['params']['settings']['mode']\n"
+                "    if mode == 'crash': os._exit(1)\n"
+                "    if mode == 'hang': time.sleep(30)\n"
+                "    out = os.path.join(req['params']['output_dir'], 'out.txt')\n"
+                "    open(out, 'w').close()\n"
+                "    result = {'outputs': {'out': {'path': out}}}\n"
+                "    print(json.dumps({'jsonrpc': '2.0', 'id': req['id'], 'result': result}), flush=True)\n"
+            )
+        spec = importlib.util.spec_from_file_location(
+            "cw_executor_test", os.path.join(ROOT, "modules", "executor-local", "src", "machine.py"))
+        executor_mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(executor_mod)
+        store = mock.Mock()
+        store.workspace.side_effect = lambda: tempfile.mkdtemp(dir=self.tmp)
+        executor = executor_mod.Executor(store, self.mod.VenvRuntime(self.state_dir))
+        impl = {"machine": "flaky", "version": "1", "dir": self.provider_dir,
+                "manifest": {"machine": "flaky", "entry": "src/adapter.py"}}
+
+        def run(mode):
+            step = {"impl": impl, "block_id": "x", "version": "1.0", "settings": {"mode": mode},
+                    "deterministic": False, "out_port": "out", "outputs": {"out": {"type": "Text"}}, "where": "x"}
+            return executor.execute(step, {})
+
+        try:
+            with mock.patch.dict(os.environ, CW_PROVIDER_TIMEOUT="5"):
+                for mode, code in (("crash", "runtime.crashed"), ("hang", "runtime.timeout")):
+                    with self.assertRaises(RuntimeError) as ctx:
+                        run(mode)
+                    self.assertEqual(ctx.exception.error["code"], code)
+                    self.assertFalse(run("ok")["cached"])
+        finally:
+            executor.close()
+
     def test_invalid_timeout_fails_before_installing_the_provider(self):
         rt = self.mod.VenvRuntime(self.state_dir)
         for value in ("-1", "nan", "2 minutes"):
