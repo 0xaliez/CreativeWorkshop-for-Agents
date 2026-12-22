@@ -241,16 +241,19 @@ def audio_edit_tempo(inp, s, out_dir):
     return {"audio": _audio_filter(inp, _atempo_chain(float(s.get("factor", 1.25))), out_dir)}
 
 
-def _trim_times(s):
+def _trim_times(inp, s):
     start = float(s.get("start", 0.0))
     end = float(s.get("end", 1.0))
     if end and end <= start:
         raise ValueError("end must be greater than start or 0 to keep the remainder")
+    duration = _probe(inp)["duration"]
+    if duration and start >= duration:
+        raise ValueError(f"start ({start}s) is past the end of the input ({duration:.2f}s)")
     return start, end
 
 
 def audio_edit_trim(inp, s, out_dir):
-    start, end = _trim_times(s)
+    start, end = _trim_times(inp, s)
     out = os.path.join(out_dir, "audio.wav")
     args = ["-i", inp, "-vn", "-ss", str(start)]
     if end > start:
@@ -599,6 +602,8 @@ def video_frames_thumbnail(inp, s, out_dir):
         args += ["-vf", ",".join(vf_parts)]
     args += ["-frames:v", "1", out]
     _run(args)
+    if not os.path.isfile(out):
+        raise ValueError(f"no frame at {t}s; the video is {_probe(inp)['duration']:.2f}s long")
     return {"image": {"path": out, "format": "png", "props": _png_props(out)}}
 
 
@@ -652,7 +657,7 @@ def video_timeline_cut_out(inp, s, out_dir):
 
 
 def video_timeline_trim(inp, s, out_dir):
-    start, end = _trim_times(s)
+    start, end = _trim_times(inp, s)
     out = os.path.join(out_dir, "video.mp4")
     args = ["-ss", str(start), "-i", inp]
     if end > start:
