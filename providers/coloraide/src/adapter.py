@@ -4,8 +4,10 @@ This file is the whole adapter. It knows ColorAide and the protocol; it knows no
 the rest of CreativeWorkshop.
 """
 import json
+import math
 import os
 import sys
+import xml.etree.ElementTree as ET
 
 import coloraide
 from coloraide import Color
@@ -64,6 +66,13 @@ def _swatch(color, mapping="oklch-chroma", source=None):
     return swatch
 
 
+def _channel(value, maximum):
+    number = float(value)
+    if isinstance(value, bool) or not math.isfinite(number):
+        raise ValueError("palette RGB and alpha channels must be finite numbers")
+    return max(0.0, min(maximum, number)) / maximum
+
+
 def _swatch_color(item):
     if isinstance(item, str):
         return Color(item), None
@@ -72,11 +81,11 @@ def _swatch_color(item):
     if isinstance(item.get("hex"), str):
         color = Color(item["hex"])
     elif isinstance(item.get("rgb"), list) and len(item["rgb"]) == 3:
-        color = Color("srgb", [max(0.0, min(255.0, float(v))) / 255.0 for v in item["rgb"]])
+        color = Color("srgb", [_channel(v, 255.0) for v in item["rgb"]])
     else:
         raise ValueError("palette colours need a 'hex' or a three-number 'rgb' field")
     if "alpha" in item:
-        color = color.set("alpha", max(0.0, min(1.0, float(item["alpha"]))))
+        color = color.set("alpha", _channel(item["alpha"], 1.0))
     return color, item
 
 
@@ -182,12 +191,75 @@ def palette_scale(params):
     return {"outputs": {"palette": out}}
 
 
+def palette_swatches(params):
+    entries = _load_palette(params["inputs"]["palette"]["path"])
+    size = params["settings"]["size"]
+    columns = min(params["settings"]["columns"], len(entries))
+    rows = (len(entries) + columns - 1) // columns
+    width, height = columns * size, rows * size
+    svg = ET.Element("svg", xmlns="http://www.w3.org/2000/svg", width=str(width), height=str(height),
+                     viewBox=f"0 0 {width} {height}", attrib={"font-family": "DejaVu Sans Mono, Consolas, monospace"})
+    ET.SubElement(svg, "title").text = f"Palette of {len(entries)} colours"
+    ET.SubElement(svg, "rect", width="100%", height="100%", fill="#ffffff")
+    for i, (color, item) in enumerate(entries):
+        rgb = _rgb8(_to_srgb(color))
+        code = _hex(rgb)
+        alpha = color.alpha(nans=False)
+        label = code if alpha == 1 else f"{code}{round(alpha * 255):02x}"
+        visible = Color.layer([Color(code).set("alpha", alpha), "white"])
+        ink = max(("#000000", "#ffffff"), key=visible.contrast)
+        x, y = (i % columns) * size, (i // columns) * size
+        tile = ET.SubElement(svg, "g", id=f"swatch-{i + 1}", fill=ink,
+                             transform=f"translate({x} {y}) scale({size / 200})")
+        ET.SubElement(tile, "rect", x="4", y="4", width="192", height="192", rx="10", fill=code,
+                      stroke="#000000", attrib={"stroke-opacity": "0.1", "fill-opacity": str(alpha)})
+        ET.SubElement(tile, "text", x="20", y="33", attrib={"font-size": "14"}).text = f"{i + 1:02d}"
+        share = item.get("share") if item else None
+        if type(share) in (int, float) and 0 <= share <= 1:
+            ET.SubElement(tile, "text", x="180", y="33",
+                          attrib={"font-size": "14", "text-anchor": "end"}).text = f"{share:.1%}"
+        ET.SubElement(tile, "text", x="20", y="150",
+                      attrib={"font-size": "30" if alpha == 1 else "26", "font-weight": "bold"}).text = label.upper()
+        ET.SubElement(tile, "text", x="20", y="176",
+                      attrib={"font-size": "14"}).text = f"RGB {rgb[0]} {rgb[1]} {rgb[2]}"
+
+    path = os.path.join(params["output_dir"], "swatches.svg")
+    ET.indent(svg)
+    ET.ElementTree(svg).write(path, encoding="utf-8")
+    props = {"width": width, "height": height, "count": len(entries), "columns": columns, "rows": rows}
+    return {"outputs": {"vector": {"path": path, "format": "svg", "props": props}}}
+
+
+def palette_export_tokens(params):
+    entries = _load_palette(params["inputs"]["palette"]["path"])
+    prefix = params["settings"]["prefix"].strip()
+    if not prefix or prefix.startswith("$") or any(c in prefix for c in "{}."):
+        raise ValueError("token prefix must be non-empty, cannot start with $ or contain braces or dots")
+    tokens = {}
+    for i, (color, item) in enumerate(entries, start=1):
+        srgb = _to_srgb(color)
+        value = {
+            "colorSpace": "srgb",
+            "components": [round(max(0.0, min(1.0, v)), 8) for v in srgb.coords(nans=False)],
+            "alpha": round(srgb.alpha(nans=False), 8),
+            "hex": _hex(_rgb8(srgb)),
+        }
+        token = {"$type": "color", "$value": value}
+        if item and isinstance(item.get("name"), str) and item["name"].strip():
+            token["$description"] = item["name"]
+        tokens[f"{prefix}-{i}"] = token
+    out = _write_json(params["output_dir"], "palette.tokens", tokens, {"count": len(tokens)})
+    return {"outputs": {"tokens": out}}
+
+
 CAPABILITIES = {
     "color.convert.values": convert_values,
     "color.accessibility.contrast": accessibility_contrast,
     "color.accessibility.simulate-cvd": accessibility_simulate_cvd,
     "color.palette.harmony": palette_harmony,
     "color.palette.scale": palette_scale,
+    "color.palette.swatches": palette_swatches,
+    "color.palette.export-tokens": palette_export_tokens,
 }
 
 

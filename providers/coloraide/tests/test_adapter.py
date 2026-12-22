@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 
 ADAPTER = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src", "adapter.py")
 
@@ -59,7 +60,7 @@ class Adapter(unittest.TestCase):
         self.assertEqual(result["upstream_version"], "8.17.2")
         for binding in ("color.convert.values@1", "color.accessibility.contrast@1",
                         "color.accessibility.simulate-cvd@1", "color.palette.harmony@1",
-                        "color.palette.scale@1"):
+                        "color.palette.scale@1", "color.palette.swatches@1", "color.palette.export-tokens@1"):
             self.assertIn(binding, result["bindings"])
 
     def test_unsupported_capability_is_an_error_not_a_crash(self):
@@ -237,6 +238,89 @@ class Adapter(unittest.TestCase):
         response = self.invoke("color.palette.scale@1", {"steps": 5, "space": "oklch"}, path, "palette")
         self.assertEqual(response["error"]["data"]["code"], "provider.failed")
         self.assertIn("at least two", response["error"]["message"])
+
+    def swatches(self, colors, columns=6, size=200):
+        ref = self.output("color.palette.swatches@1", {"columns": columns, "size": size},
+                          self.palette_file(colors), "palette", "vector")
+        self.assertEqual(ref["format"], "svg")
+        svg = ET.parse(ref["path"]).getroot()
+        self.assertEqual(svg.tag, "{http://www.w3.org/2000/svg}svg")
+        self.assertEqual(int(svg.get("width")), ref["props"]["width"])
+        self.assertEqual(int(svg.get("height")), ref["props"]["height"])
+        tiles = svg.findall("{*}g")
+        self.assertEqual(len(tiles), len(colors))
+        return ref["props"], tiles
+
+    def test_swatches_wrap_in_order_and_map_colours_to_srgb(self):
+        colors = ["#fff", {"rgb": [0, 102, 255]}, {"hex": "#123"}, "hsl(120 100% 50%)",
+                  "color(display-p3 1 0 0)"]
+        props, tiles = self.swatches(colors, columns=3, size=240)
+        self.assertEqual(props, {"width": 720, "height": 480, "count": 5, "columns": 3, "rows": 2})
+        self.assertIn("translate(0 240)", tiles[3].get("transform"))
+        expected = ["#ffffff", "#0066ff", "#112233", "#00ff00", "#ff0b0c"]
+        self.assertEqual([t.find("{*}rect").get("fill") for t in tiles], expected)
+        for tile, code in zip(tiles, expected):
+            self.assertIn(code.upper(), [t.text for t in tile.findall("{*}text")])
+
+    def test_swatches_choose_text_contrast_against_the_visible_colour(self):
+        props, tiles = self.swatches(["white", "#000", {"hex": "#000", "alpha": 0.2}])
+        self.assertEqual((props["width"], props["height"]), (600, 200))
+        self.assertEqual([t.get("fill") for t in tiles], ["#000000", "#ffffff", "#000000"])
+        self.assertEqual(float(tiles[2].find("{*}rect").get("fill-opacity")), 0.2)
+        self.assertIn("#00000033", [t.text for t in tiles[2].findall("{*}text")])
+
+    def test_single_swatch_shows_coverage_without_inserting_input_markup(self):
+        props, tiles = self.swatches([{"hex": "#abc", "name": "<script>bad()</script>", "share": 0.375}])
+        self.assertEqual((props["width"], props["height"]), (200, 200))
+        self.assertIn("37.5%", [t.text for t in tiles[0].findall("{*}text")])
+        self.assertNotIn("script", ET.tostring(tiles[0], encoding="unicode"))
+
+    def test_swatches_ignore_boolean_coverage(self):
+        _, tiles = self.swatches([{"hex": "#abc", "share": True}])
+        self.assertNotIn("%", "".join(tiles[0].itertext()))
+
+    def test_swatches_reject_empty_and_malformed_palettes(self):
+        for colors in ([], ["not-a-colour"], [{"rgb": [1, 2]}], [{"rgb": [True, 0, 0]}],
+                       [{"rgb": ["Infinity", "NaN", "-Infinity"]}], [{"hex": "#123", "alpha": "NaN"}],
+                       [{"hex": "#123", "alpha": False}]):
+            with self.subTest(colors=colors):
+                response = self.invoke("color.palette.swatches@1", {"columns": 2, "size": 200},
+                                       self.palette_file(colors), "palette")
+                self.assertEqual(response["error"]["data"]["code"], "provider.failed")
+
+    def test_tokens_preserve_order_duplicates_names_and_alpha(self):
+        path = self.palette_file([{"hex": "#f60", "name": "Sunset"}, {"rgb": [255, 102, 0], "alpha": 0.25},
+                                  "#ff660080", "hsl(120 100% 50%)"])
+        ref = self.output("color.palette.export-tokens@1", {"prefix": "brand"}, path, "palette", "tokens")
+        self.assertEqual(ref["format"], "json")
+        self.assertEqual(ref["props"]["count"], 4)
+        tokens = self.read(ref)
+        self.assertEqual(list(tokens), ["brand-1", "brand-2", "brand-3", "brand-4"])
+        self.assertEqual(tokens["brand-1"], {"$type": "color", "$description": "Sunset",
+                                             "$value": {"colorSpace": "srgb", "components": [1, 0.4, 0],
+                                                        "alpha": 1, "hex": "#ff6600"}})
+        self.assertNotIn("$description", tokens["brand-2"])
+        self.assertEqual(tokens["brand-2"]["$value"]["alpha"], 0.25)
+        self.assertAlmostEqual(tokens["brand-3"]["$value"]["alpha"], 128 / 255)
+        self.assertEqual(tokens["brand-4"]["$value"]["hex"], "#00ff00")
+
+    def test_tokens_match_swatch_card_after_gamut_mapping(self):
+        colors = ["color(display-p3 1 0 0)", "oklch(65% 0.15 240)", "#123"]
+        _, tiles = self.swatches(colors)
+        ref = self.output("color.palette.export-tokens@1", {"prefix": "color"},
+                          self.palette_file(colors), "palette", "tokens")
+        for tile, token in zip(tiles, self.read(ref).values()):
+            value = token["$value"]
+            self.assertEqual(value["hex"], tile.find("{*}rect").get("fill"))
+            self.assertTrue(all(0 <= channel <= 1 for channel in value["components"]))
+
+    def test_tokens_reject_reserved_names_and_empty_palettes(self):
+        for prefix, colors in [("", ["red"]), ("$type", ["red"]), ("a.b", ["red"]),
+                               ("{ref}", ["red"]), ("accent", [])]:
+            with self.subTest(prefix=prefix):
+                response = self.invoke("color.palette.export-tokens@1", {"prefix": prefix},
+                                       self.palette_file(colors), "palette")
+                self.assertEqual(response["error"]["data"]["code"], "provider.failed")
 
     # ------------------------------------------------------------ accessibility.simulate-cvd
 

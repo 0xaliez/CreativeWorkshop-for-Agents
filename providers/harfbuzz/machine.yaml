@@ -1,7 +1,7 @@
 machine: harfbuzz
 kind: provider
 implements: provider-protocol@1
-summary: OpenType text shaping and layout measurement powered by HarfBuzz (uharfbuzz).
+summary: OpenType font previews, text shaping and layout measurement powered by HarfBuzz (uharfbuzz).
 
 upstream:
   repo: https://github.com/harfbuzz/harfbuzz
@@ -20,10 +20,11 @@ entry: src/adapter.py
 fusable: false
 
 bindings:
+  - font.render.text@1
   - font.shape.measure@1
   - font.shape.text@1
 
-version: 0.1.1
+version: 0.2.0
 status: experimental
 license: Apache-2.0
 maintainers: []

@@ -1,0 +1,11 @@
+recipe: font.preview.specimen
+version: 1.0.0
+title: Make a font specimen for sharing
+summary: Set “Hi” in a font, centre it on an indigo card and export a 1200 by 630 WebP for a link preview.
+input: Font
+output: Image
+steps:
+  - font.render.text:          { text: Hi, font_size: 480, color: "#FFEFAC", background: "#302063", padding: 104 }
+  - image.geometry.pad:        { aspect: "40:21", color: "#302063" }
+  - image.geometry.resize:     { width: 1200, height: 630 }
+  - image.compress.web-budget: { max_size_kb: 150 }

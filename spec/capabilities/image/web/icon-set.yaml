@@ -1,0 +1,12 @@
+capability: image.web.icon-set
+version: 1.0.0
+title: Create a website icon set
+summary: Turn a logo into a ZIP of website favicons, an Apple touch icon and Android app icons. Includes a multi-size ICO and 16, 32, 180, 192 and 512 pixel PNGs.
+inputs:
+  image: { type: Image, primary: true }
+outputs:
+  archive: { type: Archive, primary: true }
+settings:
+  background: { type: string, default: transparent, description: "canvas colour as hex (e.g. #ffffff) or transparent" }
+  padding: { type: integer, minimum: 0, maximum: 40, default: 0, description: "margin on each side as a percentage of the icon width" }
+deterministic: true

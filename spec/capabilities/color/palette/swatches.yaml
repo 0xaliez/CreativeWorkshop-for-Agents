@@ -1,0 +1,22 @@
+capability: color.palette.swatches
+version: 1.0.0
+title: Draw a palette of SVG swatches
+summary: Turn a colour palette into an editable SVG swatch grid with hex codes, RGB values and coverage when available.
+inputs:
+  palette: { type: Palette, primary: true }
+outputs:
+  vector: { type: Vector, primary: true }
+settings:
+  columns:
+    type: integer
+    minimum: 1
+    maximum: 16
+    default: 6
+    description: maximum number of swatches per row
+  size:
+    type: integer
+    minimum: 128
+    maximum: 1024
+    default: 200
+    description: width and height of each square in pixels, including its margin
+deterministic: true

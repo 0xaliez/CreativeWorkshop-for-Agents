@@ -8,7 +8,7 @@ license: MIT-Modern-Variant
 forms:
 - cli
 - library
-integration: cli
+integration: library
 install: brew install harfbuzz (hb-view, hb-shape) / pip install uharfbuzz
 activity:
   stars: 6305
@@ -20,6 +20,5 @@ selected_for:
 - font.render.text
 - font.shape.measure
 - font.shape.text
-notes: 'vector-design-font: The text-shaping engine used by browsers and OSes; hb-view and hb-shape cover
-  rendering and measuring.'
+notes: The Python bindings shape and measure text and render font outlines to PNG.
 risks: License is 'Old MIT' per COPYING (API shows NOASSERTION). hb-view needs a cairo-enabled build.

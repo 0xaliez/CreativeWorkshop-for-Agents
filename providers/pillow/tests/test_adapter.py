@@ -2,6 +2,7 @@
 
     .cw/envs/pillow/bin/python -I providers/pillow/tests/test_adapter.py
 """
+import io
 import json
 import os
 import shutil
@@ -54,6 +55,73 @@ class Adapter(unittest.TestCase):
         result = self.call({"method": "describe"})[0]["result"]
         self.assertEqual(result["provider"], "pillow")
         self.assertIn("image.adjust.invert@1", result["bindings"])
+        self.assertIn("image.web.icon-set@1", result["bindings"])
+
+    def test_icon_set_centers_the_logo_at_every_size(self):
+        pixel = (255, 0, 0, 128)
+        path = self.png("logo.png", Image.new("RGBA", (40, 20), pixel))
+        out = self.invoke("image.web.icon-set@1", path=path)["result"]["outputs"]["archive"]
+        self.assertEqual(out["format"], "zip")
+        sizes = {"favicon-16x16.png": 16, "favicon-32x32.png": 32, "apple-touch-icon.png": 180,
+                 "android-chrome-192x192.png": 192, "android-chrome-512x512.png": 512}
+        with zipfile.ZipFile(out["path"]) as archive:
+            self.assertCountEqual(archive.namelist(), [*sizes, "favicon.ico"])
+            for name, size in sizes.items():
+                with self.subTest(name=name), Image.open(io.BytesIO(archive.read(name))) as icon:
+                    self.assertEqual(icon.format, "PNG")
+                    self.assertEqual(icon.size, (size, size))
+                    self.assertEqual(icon.getbbox(), (0, size // 4, size, 3 * size // 4))
+                    self.assertEqual(icon.getpixel((size // 2, size // 2)), pixel)
+            with Image.open(io.BytesIO(archive.read("favicon.ico"))) as ico:
+                self.assertEqual(ico.format, "ICO")
+                self.assertEqual(ico.info["sizes"], {(16, 16), (32, 32), (48, 48)})
+                for size in (16, 32, 48):
+                    ico.size = (size, size)
+                    self.assertEqual(ico.getbbox(), (0, size // 4, size, 3 * size // 4))
+                    self.assertEqual(ico.getpixel((size // 2, size // 2)), pixel)
+
+    def test_icon_set_pads_and_blends_the_logo_once(self):
+        path = self.png("tall.png", Image.new("RGBA", (4, 8), (255, 0, 0, 128)))
+        settings = {"background": "#0000ff", "padding": 25}
+        out = self.invoke("image.web.icon-set@1", settings, path)["result"]["outputs"]["archive"]
+        with zipfile.ZipFile(out["path"]) as archive:
+            with Image.open(io.BytesIO(archive.read("favicon-32x32.png"))) as icon:
+                self.assertEqual(icon.getpixel((12, 7)), (0, 0, 255, 255))
+                self.assertEqual(icon.getpixel((11, 8)), (0, 0, 255, 255))
+                self.assertEqual(icon.getpixel((12, 8)), (128, 0, 127, 255))
+                self.assertEqual(icon.getpixel((19, 23)), (128, 0, 127, 255))
+                self.assertEqual(icon.getpixel((20, 24)), (0, 0, 255, 255))
+
+    def test_icon_set_scales_16_bit_grays_after_matching_transparency(self):
+        logo = Image.new("I;16", (32, 32), 32768)
+        logo.putpixel((0, 0), 32769)
+        logo.putpixel((1, 0), 16384)
+        logo.putpixel((2, 0), 0)
+        path = os.path.join(self.dir, "gray.png")
+        for transparent in (None, 32769):
+            with self.subTest(transparent=transparent):
+                logo.save(path, transparency=transparent)
+                out = self.invoke("image.web.icon-set@1", path=path)["result"]["outputs"]["archive"]
+                with zipfile.ZipFile(out["path"]) as archive:
+                    with Image.open(io.BytesIO(archive.read("favicon-32x32.png"))) as icon:
+                        self.assertEqual(icon.getpixel((0, 0))[3], 255 if transparent is None else 0)
+                        self.assertEqual(icon.getpixel((1, 0)), (64, 64, 64, 255))
+                        self.assertEqual(icon.getpixel((2, 0)), (0, 0, 0, 255))
+                        self.assertEqual(icon.getpixel((16, 16)), (128, 128, 128, 255))
+
+    def test_icon_set_is_reproducible(self):
+        def generate():
+            out = self.invoke("image.web.icon-set@1")["result"]["outputs"]["archive"]
+            with open(out["path"], "rb") as f:
+                return f.read()
+        self.assertEqual(generate(), generate())
+
+    def test_icon_set_rejects_invalid_input(self):
+        with open(self.rgba, "wb") as f:
+            f.write(b"not an image")
+        result = self.invoke("image.web.icon-set@1")
+        self.assertEqual(result["error"]["data"]["code"], "provider.failed")
+        self.assertFalse(any(name.endswith(".zip") for name in os.listdir(self.dir)))
 
     def test_invert_keeps_transparency(self):
         out = self.invoke("image.adjust.invert@1")["result"]["outputs"]["image"]

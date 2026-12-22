@@ -1,0 +1,9 @@
+recipe: vector.web.favicon-pack
+version: 1.0.0
+title: Create favicons from an SVG logo
+summary: Render an SVG logo and bundle a multi-size favicon.ico, browser PNGs, an Apple touch icon and Android icons in one ZIP.
+input: Vector
+output: Archive
+steps:
+  - vector.render.raster: { width: 1024 }
+  - image.web.icon-set:   { padding: 0 }

@@ -1,0 +1,9 @@
+recipe: image.palette.swatch-card
+version: 1.0.0
+title: Make a swatch card from a photo
+summary: Extract up to six dominant colours from a photo and label each with its hex code, RGB values and share of the image in an editable SVG.
+input: Image
+output: Vector
+steps:
+  - image.analyze.palette:  { colors: 6 }
+  - color.palette.swatches: { columns: 3, size: 280 }

@@ -21,12 +21,16 @@ claims:
 - color.convert.values
 - color.palette.harmony
 - color.palette.scale
+- color.palette.swatches
+- color.palette.export-tokens
 adds:
 - color.accessibility.contrast
 - color.accessibility.simulate-cvd
 - color.convert.values
 - color.palette.harmony
 - color.palette.scale
+- color.palette.swatches
+- color.palette.export-tokens
 could_add:
 - color.convert.name
 notes: 'document-media-color: Covers colour maths in one pure-Python library: many spaces incl. OKLCH,
