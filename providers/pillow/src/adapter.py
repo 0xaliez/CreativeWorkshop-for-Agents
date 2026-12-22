@@ -618,10 +618,17 @@ def analyze_histogram(image, output_dir):
 
 def analyze_palette(image, s, output_dir):
     n_colors = int(s.get("colors", 6))
-    rgb = image.convert("RGB")
+    rgb = image.convert("RGBA" if _has_alpha(image) else "RGB")
     # Downscale very large images for fast median-cut quantisation.
     if max(rgb.size) > 512:
         rgb.thumbnail((512, 512), Image.Resampling.BILINEAR)
+    if rgb.mode == "RGBA":
+        # Fully transparent pixels are not part of the picture, whatever colour they store.
+        data = rgb.tobytes()
+        visible = b"".join(data[i:i + 3] for i in range(0, len(data), 4) if data[i + 3])
+        if not visible:
+            raise ValueError("the image is fully transparent, so it has no colours to extract")
+        rgb = Image.frombytes("RGB", (len(visible) // 3, 1), visible)
     quant = rgb.quantize(colors=n_colors, method=Image.Quantize.MEDIANCUT)
     pal = quant.getpalette() or []
     counts = sorted(quant.getcolors(maxcolors=256) or [], reverse=True)
