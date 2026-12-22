@@ -85,6 +85,8 @@ FFmpeg is the anchor: it covers format, editing, mixing, mastering, classic rest
 
 ### transcribe
 
+*Built 2026-12-22 with faster-whisper, the engine inside WhisperX, to avoid PyTorch. See [ADR 0002](../adr/0002-one-file-in-several-out.md). WhisperX stays the pick for diarization.*
+
 | Utility | Priority | Covered by | How |
 |---|---|---|---|
 | `audio.transcribe.speech` | P0 | WhisperX | whisperx in.wav --model large-v3-turbo --output_format json (faster-whisper backend + wav2vec2 alignment; Whisper weights MIT) |

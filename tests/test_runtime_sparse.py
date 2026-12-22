@@ -70,6 +70,30 @@ def _make_git_repo(path):
     return head.stdout.strip()
 
 
+class PinnedFileTests(unittest.TestCase):
+    """`runtime.files`: model weights and fonts, checked and kept by checksum."""
+    def test_files_are_verified_placed_and_downloaded_once(self):
+        mod, body, calls = _load_runtime(), b"weights", []
+
+        def fetch(url, sha256, dest):
+            calls.append(url)
+            with open(dest, "wb") as f:
+                f.write(body)
+
+        with tempfile.TemporaryDirectory() as folder:
+            runtime = mod.VenvRuntime(folder)
+            good = {"url": "https://example.com/m", "sha256": hashlib.sha256(body).hexdigest(), "path": "model/m.bin"}
+            with mock.patch.object(mod, "_download_verified", side_effect=fetch):
+                for env in ("one", "two"):
+                    runtime._install_file(good, os.path.join(folder, env))
+                    with open(os.path.join(folder, env, "model", "m.bin"), "rb") as f:
+                        self.assertEqual(f.read(), body)
+            self.assertEqual(len(calls), 1)
+            for bad in ({**good, "path": "../escape"}, {**good, "sha256": ""}, {**good, "sha256": "../../x"}):
+                with self.assertRaises(RuntimeError):
+                    runtime._install_file(bad, os.path.join(folder, "three"))
+
+
 class SparseSourceTests(unittest.TestCase):
     def setUp(self):
         self.mod = _load_runtime()

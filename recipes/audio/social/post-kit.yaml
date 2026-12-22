@@ -1,0 +1,25 @@
+recipe: audio.social.post-kit
+version: 1.0.0
+summary: "One recording in, everything you need to post out: a clean episode, captioned waveform videos, captions, a waveform image and a platform check."
+inputs: { recording: Audio }
+outputs:
+  episode:  { type: Audio,    from: $episode }
+  reel:     { type: Video,    from: $reel }
+  square:   { type: Video,    from: $square }
+  captions: { type: Subtitle, from: $captions }
+  waveform: { type: Image,    from: $waveform }
+  check:    { type: Data,     from: $check }
+steps:
+  clean:    { use: audio.podcast.clean-and-loud, in: $inputs.recording }
+  episode:  { use: audio.format.convert,      in: $clean, with: { format: mp3, bitrate: 192k } }
+  words:    { use: audio.transcribe.subtitles, in: $clean }
+  captions: { use: video.subtitle.convert,    in: $words, with: { format: srt } }
+  waveform: { use: audio.preview.waveform-webp, in: $clean }
+
+  tall:     { use: video.generate.audiogram,  in: $clean, with: { aspect: "9:16", width: 1080 } }
+  reel:     { use: video.subtitle.burn-in,    in: { video: $tall, subtitle: $words }, with: { style: highlight, font_size: 0, words: 4, margin: 24 } }
+
+  wide:     { use: video.generate.audiogram,  in: $clean, with: { aspect: "1:1", width: 1080 } }
+  square:   { use: video.subtitle.burn-in,    in: { video: $wide, subtitle: $words }, with: { style: highlight, font_size: 0, words: 4, margin: 10 } }
+
+  check:    { use: video.analyze.social-ready, in: $reel }

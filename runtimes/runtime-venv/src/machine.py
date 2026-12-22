@@ -10,6 +10,8 @@ Minimal-fetch provisioning (never clone full upstream history or unused files):
                     fetching only declared `paths` at a pinned `ref`, with `.git` stripped.
   - `binary`:       single OS/arch prebuilt binary or archive entry, SHA256-verified, extracted
                     directly into `<env>/bin` with no repository clone.
+  - `files`:        single files the tool reads (model weights, fonts), SHA256-verified, placed in
+                    `<env>/files`. Downloads are kept by checksum, so upgrading a tool reuses them.
 """
 import glob
 import hashlib
@@ -193,6 +195,7 @@ class VenvRuntime:
     def __init__(self, state_dir):
         self.envs = os.path.join(state_dir, "envs")
         self.logs = os.path.join(state_dir, "logs")
+        self.downloads = os.path.join(state_dir, "downloads")
         os.makedirs(self.envs, exist_ok=True)
         os.makedirs(self.logs, exist_ok=True)
 
@@ -228,6 +231,9 @@ class VenvRuntime:
             + python.encode()
             + json.dumps({"source": source, "binary": binary_spec}, sort_keys=True).encode()
         )
+        files = runtime.get("files") or []
+        if files:
+            stamp_payload += json.dumps(files, sort_keys=True).encode()
         stamp = hashlib.sha256(stamp_payload).hexdigest()
         stamp_file = os.path.join(env, ".cw-stamp")
         if os.path.exists(stamp_file):
@@ -253,6 +259,9 @@ class VenvRuntime:
         if binary_spec:
             self._install_binary(binary_spec, os.path.join(env, "bin"))
 
+        for spec in files:
+            self._install_file(spec, os.path.join(env, "files"))
+
         with open(stamp_file, "w", encoding="utf-8") as f:
             f.write(stamp)
         return env
@@ -275,6 +284,26 @@ class VenvRuntime:
         finally:
             if os.path.exists(tmp):
                 os.remove(tmp)
+
+    def _install_file(self, spec, files_dir):
+        dest = os.path.join(files_dir, *_safe_relpath(spec.get("path")).split("/"))
+        sha256 = str(spec.get("sha256") or "").strip().lower()
+        kept = os.path.join(self.downloads, _safe_filename(sha256))
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        os.makedirs(self.downloads, exist_ok=True)
+        if not os.path.exists(kept):
+            fd, tmp = tempfile.mkstemp(dir=self.downloads, prefix="cw-part-")
+            os.close(fd)
+            try:
+                _download_verified(spec.get("url") or "", sha256, tmp)
+                os.replace(tmp, kept)
+            finally:
+                if os.path.exists(tmp):
+                    os.remove(tmp)
+        try:
+            os.link(kept, dest)
+        except OSError:            # another disk, or a filesystem without links
+            shutil.copyfile(kept, dest)
 
     def session(self, provider):
         try:
@@ -302,6 +331,9 @@ class VenvRuntime:
         source_dir = os.path.join(env, "source")
         if os.path.isdir(source_dir):
             proc_env["CW_SOURCE_DIR"] = source_dir
+        files_dir = os.path.join(env, "files")
+        if os.path.isdir(files_dir):
+            proc_env["CW_FILES_DIR"] = files_dir
         log = open(os.path.join(self.logs, f"{manifest['machine']}.log"), "a", encoding="utf-8")
         try:
             process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=log,

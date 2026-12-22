@@ -1,0 +1,12 @@
+capability: audio.transcribe.subtitles
+version: 1.0.0
+summary: Turn speech into timed captions, with the exact moment of every word (99 languages).
+inputs:
+  audio: { type: Audio, primary: true }
+outputs:
+  subtitle: { type: Subtitle, primary: true }
+settings:
+  language:  { type: string, default: auto, description: "spoken language as a code such as en, ur or es; auto detects it" }
+  max_chars: { type: integer, minimum: 10, maximum: 120, default: 42, description: "longest caption line, in characters" }
+  words:     { type: boolean, default: true, description: "keep the time of every word inside each caption, so words can light up as they are said" }
+deterministic: true

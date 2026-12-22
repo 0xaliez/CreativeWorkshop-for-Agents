@@ -9,6 +9,10 @@ upstream:
   version: "9.0"
   license: LGPL-2.1-or-later
   forms: [cli]
+  also:
+    - repo: https://github.com/itfoundry/Poppins
+      version: ExtraBold, caption font
+      license: OFL-1.1
 integration: cli
 
 runtime:
@@ -16,6 +20,10 @@ runtime:
   python: "3.12"
   requirements: requirements.txt
   network: none
+  files:       # the caption font, so captions look the same on every machine
+    - path: Poppins-ExtraBold.ttf
+      url: https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/poppins/Poppins-ExtraBold.ttf
+      sha256: f2ab17c1a63a0ecc12c2461848fc8a469395e3cd2d641803e889c643d9f958e1
 entry: src/adapter.py
 fusable: false
 
@@ -49,8 +57,10 @@ bindings:
   - audio.restore.denoise@1
   - audio.synthesize.tone@1
   - video.analyze.detect-scenes@1
+  - video.analyze.social-ready@1
   - video.audio.extract@1
   - video.audio.mute@1
+  - video.audio.replace@1
   - video.color.adjust@1
   - video.color.apply-lut@1
   - video.composite.overlay@1
@@ -65,6 +75,7 @@ bindings:
   - video.frames.contact-sheet@1
   - video.frames.extract@1
   - video.frames.thumbnail@1
+  - video.generate.audiogram@1
   - video.stabilize.deshake@1
   - video.subtitle.burn-in@1
   - video.subtitle.convert@1
@@ -78,7 +89,7 @@ bindings:
   - video.transform.rotate@1
   - video.transform.scale@1
 
-version: 0.2.2
+version: 0.3.0
 status: experimental
 license: Apache-2.0
 maintainers: []

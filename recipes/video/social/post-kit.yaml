@@ -1,0 +1,26 @@
+recipe: video.social.post-kit
+version: 1.0.0
+summary: "One clip in, everything you need to post out: a captioned vertical reel, a captioned square cut, captions, a cover and a platform check."
+inputs: { clip: Video }
+outputs:
+  reel:     { type: Video,    from: $reel }
+  square:   { type: Video,    from: $square }
+  captions: { type: Subtitle, from: $captions }
+  cover:    { type: Image,    from: $cover }
+  check:    { type: Data,     from: $check }
+steps:
+  voice:    { use: video.audio.extract,       in: $inputs.clip }
+  loud:     { use: audio.master.normalize,    in: $voice, with: { target_lufs: -14, true_peak_db: -1.5 } }
+  words:    { use: audio.transcribe.subtitles, in: $voice }
+  captions: { use: video.subtitle.convert,    in: $words, with: { format: srt } }
+
+  tall:     { use: video.transform.reframe,   in: $inputs.clip, with: { aspect: "9:16", mode: blur, width: 1080 } }
+  tall-mix: { use: video.audio.replace,       in: { video: $tall, audio: $loud } }
+  reel:     { use: video.subtitle.burn-in,    in: { video: $tall-mix, subtitle: $words }, with: { style: highlight, font_size: 0, words: 4, margin: 22 } }
+
+  wide:     { use: video.transform.reframe,   in: $inputs.clip, with: { aspect: "1:1", mode: blur, width: 1080 } }
+  wide-mix: { use: video.audio.replace,       in: { video: $wide, audio: $loud } }
+  square:   { use: video.subtitle.burn-in,    in: { video: $wide-mix, subtitle: $words }, with: { style: highlight, font_size: 0, words: 4, margin: 6 } }
+
+  cover:    { use: video.frames.thumbnail,    in: $tall }
+  check:    { use: video.analyze.social-ready, in: $reel }

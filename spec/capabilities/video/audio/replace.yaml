@@ -1,0 +1,11 @@
+capability: video.audio.replace
+version: 1.0.0
+summary: Replace a video's sound with another audio file, without touching the picture.
+inputs:
+  video: { type: Video, primary: true }
+  audio: { type: Audio }
+outputs:
+  video: { type: Video, primary: true }
+settings:
+  bitrate: { type: string, default: 192k, description: "sound quality of the new track, such as 128k or 192k" }
+deterministic: true

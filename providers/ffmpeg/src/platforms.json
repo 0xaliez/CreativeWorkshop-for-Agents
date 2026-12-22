@@ -1,0 +1,78 @@
+{
+  "instagram-reels": {
+    "source": "https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-user/media",
+    "must": {
+      "min_seconds": 3,
+      "max_seconds": 900,
+      "min_fps": 23,
+      "max_fps": 60,
+      "max_width": 1920,
+      "max_megabytes": 300,
+      "containers": [
+        "mp4",
+        "mov"
+      ],
+      "video_codecs": [
+        "h264",
+        "hevc"
+      ],
+      "audio_codecs": [
+        "aac"
+      ],
+      "max_sample_rate": 48000,
+      "max_channels": 2,
+      "chroma": "4:2:0",
+      "fast_start": true
+    },
+    "best": {
+      "aspect": "9:16"
+    }
+  },
+  "youtube-shorts": {
+    "source": "https://support.google.com/youtube/answer/15424877",
+    "must": {
+      "max_seconds": 180,
+      "max_aspect": 1.0
+    },
+    "best": {
+      "video_codecs": [
+        "h264"
+      ],
+      "audio_codecs": [
+        "aac",
+        "opus"
+      ],
+      "fast_start": true
+    }
+  },
+  "tiktok": {
+    "source": "https://developers.tiktok.com/doc/content-posting-api-media-requirements",
+    "must": {
+      "max_seconds": 600,
+      "min_fps": 23,
+      "max_fps": 60,
+      "min_side": 360,
+      "max_side": 4096,
+      "max_megabytes": 4096,
+      "containers": [
+        "mp4",
+        "webm",
+        "mov"
+      ],
+      "video_codecs": [
+        "h264",
+        "hevc",
+        "vp8",
+        "vp9"
+      ]
+    },
+    "best": {
+      "containers": [
+        "mp4"
+      ],
+      "video_codecs": [
+        "h264"
+      ]
+    }
+  }
+}

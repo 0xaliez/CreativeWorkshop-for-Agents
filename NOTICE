@@ -22,3 +22,11 @@ from https://github.com/Inochi2D/example-models, licensed CC-BY 4.0
 (https://creativecommons.org/licenses/by/4.0/). Changes: resized to 10%, groups merged per part.
 docs/assets/rig-joints-ai.png shows "Aka" and "Midori" by seagetch from the same repository,
 also CC-BY 4.0, with the rig's joints drawn over them.
+
+The captions utility (audio.transcribe.subtitles) downloads OpenAI's Whisper large-v3-turbo model
+(MIT), converted to 8-bit by the Hugging Face user Zoont, the first time it is used. Captions are
+drawn with Poppins ExtraBold by the Poppins Project Authors (SIL Open Font License 1.1). Both are
+checked by SHA-256, kept in the local .cw folder, and never stored in this repository.
+
+Test speech: conformance/fixtures/audio/speech.flac is an excerpt of President John F. Kennedy's
+inaugural address, January 20, 1961, a work of the United States government in the public domain.

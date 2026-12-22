@@ -165,7 +165,10 @@ def main():
                            old.get("priority", "P0"), "working", c.get("title"))
     for path in glob.glob(os.path.join(ROOT, "recipes", "**", "*.yaml"), recursive=True):
         r = load(path)
-        items[r["recipe"]] = {**entry(r["recipe"], r.get("summary"), r.get("input"), r.get("output"), "P1", "working",
+        # a graph names its ports; the first input and output are the main ones
+        takes = r.get("input") or next(iter(r["inputs"].values()))
+        makes = r.get("output") or next(iter(r["outputs"].values()))["type"]
+        items[r["recipe"]] = {**entry(r["recipe"], r.get("summary"), takes, makes, "P1", "working",
                                       r.get("title"), recipe=True),
                               "recipe": True}
     out = sorted(items.values(), key=lambda e: ({"working": 0, "mapped": 1, "gap": 2}[e["status"]], e["id"]))
