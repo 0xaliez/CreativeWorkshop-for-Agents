@@ -1,5 +1,6 @@
 """interface@1: the `cw` command line. Five verbs: search · describe · plan · run · inspect."""
 import difflib
+import glob
 import json
 import os
 import shutil
@@ -200,7 +201,10 @@ class CLI:
     def _target(self, words):
         if not words:
             raise _error("cli.usage", "say what to run", "cw run <block|recipe.yaml> <files…>")
-        return words[0], words[1:]
+        files = words[1:]
+        if sys.platform == "win32":   # cmd and PowerShell pass *.png through unexpanded
+            files = [path for word in files for path in _expand(word)]
+        return words[0], files
 
     def _write(self, result, target, output, count):
         ref, source = result["output"], result["input"]
@@ -293,6 +297,12 @@ def _parse(args, registry):
                 raise _error("setting.invalid", f"invalid value for {name}", "check the setting with cw describe")
     options["settings"] = settings
     return words, options
+
+
+def _expand(word):
+    if "*" not in word and "?" not in word:
+        return [word]
+    return sorted(glob.glob(word.replace("[", "[[]"))) or [word]   # [ ] are literal in Windows names
 
 
 def _resolve_output_target(path):
