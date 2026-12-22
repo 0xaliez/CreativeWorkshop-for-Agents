@@ -384,7 +384,7 @@ class Adapter(unittest.TestCase):
             ("RGB", (10, 20, 30), (40, 50, 60), srgb),
             ("L", 0, 40, None),
             ("1", 0, 255, None),
-            ("I;16", 300, 400, None),
+            ("I;16", 300, 0, None),  # 0 means the same at 8 and 16 bits
         ):
             with self.subTest(mode=mode, has_profile=bool(profile)):
                 image = Image.new(mode, (2, 1), key)
@@ -436,6 +436,18 @@ class Adapter(unittest.TestCase):
         # Real transparency is preserved
         alpha_out = self.invoke("image.compress.web-budget@1", {"max_size_kb": 150, "strict_lossless": False})
         self.assertTrue(alpha_out["result"]["outputs"]["image"]["props"]["has_alpha"])
+
+    def test_16_bit_grays_are_scaled_not_clipped_to_white(self):
+        path = self.png("deep.png", Image.new("I;16", (8, 8), 20000))  # 78 in 8-bit
+        for capability, settings in (("image.format.convert@1", {"format": "jpeg", "quality": 90}),
+                                     ("image.adjust.grayscale@1", {}),
+                                     ("image.filter.blur@1", {"radius": 1}),
+                                     ("image.compress.web-budget@1", {})):
+            with self.subTest(capability=capability):
+                out = self.invoke(capability, settings, path=path)["result"]["outputs"]["image"]
+                self.assertEqual(_open_copy(out["path"]).convert("L").getpixel((4, 4)), 78)
+        out = self.invoke("image.geometry.crop@1", {"box": "0,0,4,4"}, path=path)["result"]["outputs"]["image"]
+        self.assertEqual(_open_copy(out["path"]).getpixel((0, 0)), 20000)
 
 
 if __name__ == "__main__":
