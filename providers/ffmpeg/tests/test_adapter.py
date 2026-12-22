@@ -178,6 +178,14 @@ class FFmpegAdapterTests(unittest.TestCase):
         muted = self.invoke("video.audio.mute@1", "video", self.video)
         self.assertFalse(muted["result"]["outputs"]["video"]["props"]["has_audio"])
 
+    def test_lut_path_with_apostrophe(self):
+        lut = os.path.join(self.tmp, "Sam's look, v2.cube")
+        with open(lut, "w", encoding="utf-8") as f:
+            f.write("LUT_3D_SIZE 2\n" + "".join(f"{r} {g} {b}\n" for b in (0, 1) for g in (0, 1) for r in (0, 1)))
+        for intensity in (1.0, 0.5):
+            res = self.invoke("video.color.apply-lut@1", "video", self.video, {"lut_path": lut, "intensity": intensity})
+            self.assertIn("result", res)
+
     def test_video_reframe_and_trim_and_rotate(self):
         reframed = self.invoke("video.transform.reframe@1", "video", self.video,
                                {"aspect": "9:16", "mode": "blur", "width": 180})

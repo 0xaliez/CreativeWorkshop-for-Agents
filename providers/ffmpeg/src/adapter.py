@@ -1256,13 +1256,15 @@ def video_color_apply_lut(inp, s, out_dir):
             )
     if not os.path.isfile(lut_path):
         raise FileNotFoundError(f"LUT file not found: {lut_path}")
-    ff_lut = lut_path.replace("\\", "/").replace(":", "\\:")
+    # Escape once for the option value, then again for the filtergraph; quotes can't hold an apostrophe.
+    ff_lut = re.sub(r"([\\':])", r"\\\1", lut_path.replace("\\", "/"))
+    ff_lut = re.sub(r"([\\'\[\],;])", r"\\\1", ff_lut)
     out = os.path.join(out_dir, "graded.mp4")
     if intensity >= 0.999:
-        vf = f"lut3d=file='{ff_lut}'"
+        vf = f"lut3d=file={ff_lut}"
         _run(["-i", inp, "-vf", vf] + _video_encode_args("mp4") + [out])
     else:
-        fc = f"[0:v]split[orig][grade];[grade]lut3d=file='{ff_lut}'[graded];[graded][orig]blend=all_expr='A*{intensity:.3f}+B*{1.0 - intensity:.3f}'[v]"
+        fc = f"[0:v]split[orig][grade];[grade]lut3d=file={ff_lut}[graded];[graded][orig]blend=all_expr='A*{intensity:.3f}+B*{1.0 - intensity:.3f}'[v]"
         args = ["-i", inp, "-filter_complex", fc, "-map", "[v]"]
         if _probe(inp)["has_audio"]:
             args += ["-map", "0:a?"]
