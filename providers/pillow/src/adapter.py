@@ -44,6 +44,21 @@ def _has_alpha(image):
     return image.has_transparency_data
 
 
+def _to_rgb(image):
+    """Expand palette, 1-bit and CMYK pixels, which many operations and PNG cannot handle."""
+    if image.mode in ("P", "PA"):
+        return image.convert("RGBA" if _has_alpha(image) else "RGB")
+    if image.mode == "1" and not _has_alpha(image):
+        return image.convert("L")
+    if image.mode != "CMYK":
+        return image
+    result = _convert_to_srgb_losslessly(image)
+    if result.mode == "CMYK":  # no usable profile
+        result = result.convert("RGB")
+    result.info.pop("icc_profile", None)
+    return result
+
+
 def _props(image, fmt):
     return {"width": image.width, "height": image.height, "mode": image.mode,
             "has_alpha": _has_alpha(image), "format": fmt}
@@ -1091,6 +1106,15 @@ IMAGE_TO_IMAGE = {
     "image.composite.watermark": watermark,
 }
 
+# Resampling and filtering need real pixel values, not palette indexes or single bits.
+NEEDS_PIXELS = (
+    "image.geometry.scale",
+    "image.geometry.resize",
+    "image.geometry.rotate",
+    "image.filter.blur",
+    "image.filter.sharpen",
+)
+
 SPECIAL = (
     "image.compress.web-budget",
     "image.format.convert",
@@ -1133,6 +1157,11 @@ def invoke(params):
     if capability not in IMAGE_TO_IMAGE and capability not in SPECIAL:
         raise LookupError(capability)
     image = _open(params["inputs"]["image"])
+    if (image.mode in ("P", "PA", "1") and capability in NEEDS_PIXELS) or (image.mode == "CMYK" and (
+            capability in IMAGE_TO_IMAGE and capability != "image.color.convert-profile"
+            or capability == "image.geometry.slice" and settings.get("format", "png") != "jpeg"
+            or capability == "image.format.convert" and settings["format"] == "png")):
+        image = _to_rgb(image)
 
     if capability in IMAGE_TO_IMAGE:
         result = IMAGE_TO_IMAGE[capability](image, settings)
