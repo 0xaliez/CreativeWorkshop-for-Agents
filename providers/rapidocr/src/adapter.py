@@ -75,9 +75,13 @@ def invoke(params):
                     x0 = min(xs) * scale
                     y1 = max(ys) * scale
                     box_h = max(4.0, (max(ys) - min(ys)) * scale)
+                    # OCR boxes are in the displayed page; insert_text wants unrotated coordinates.
                     page.insert_text(
-                        fitz.Point(x0, y1),
+                        fitz.Point(x0, y1) * page.derotation_matrix,
                         item["text"],
+                        rotate=page.rotation,
+                        # Helvetica stores anything beyond Latin-1 as dots.
+                        fontname="helv" if all(ord(c) < 256 for c in item["text"]) else "china-s",
                         fontsize=max(4.0, min(72.0, box_h * 0.85)),
                         render_mode=3,
                     )
