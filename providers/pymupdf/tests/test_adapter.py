@@ -92,6 +92,16 @@ class PyMuPdfTests(unittest.TestCase):
         with open(svg["path"], encoding="utf-8") as f:
             self.assertIn("<svg", f.read())
 
+    def test_fill_reads_short_hex_and_rejects_other_text(self):
+        short, named = self.call(*({"method": "invoke", "params": {
+            "capability": "document.pdf.redact@1",
+            "settings": {"terms": "", "box": "0,0,20,20", "page": 1, "fill": fill},
+            "inputs": {"document": {"path": PDF}}, "output_dir": tempfile.mkdtemp(dir=self.tmp),
+        }} for fill in ("#fff", "white")))
+        with fitz.open(short["result"]["outputs"]["document"]["path"]) as doc:
+            self.assertEqual(doc[0].get_pixmap().pixel(10, 10), (255, 255, 255))
+        self.assertIn("hex colour", named["error"]["message"])
+
 
 if __name__ == "__main__":
     unittest.main()
