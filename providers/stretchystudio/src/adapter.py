@@ -92,11 +92,15 @@ def _parts(psd):
                 continue
             if r <= l or b <= t:
                 continue
-            image = layer.composite() if layer.is_group() else (layer.topil() or layer.composite())
+            # topil() is the raw pixels: only composite() applies the layer's mask and opacity
+            raw = not (layer.is_group() or layer.has_mask() or layer.opacity < 255)
+            image = (layer.topil() if raw else None) or layer.composite()
             if image is None:
                 continue
-            out.append({"name": layer.name, "x": l, "y": t, "width": r - l, "height": b - t,
-                        "image": image.convert("RGBA")})
+            image = image.convert("RGBA")
+            if not image.getchannel("A").getbbox():          # masked out or at 0% opacity: nothing to rig
+                continue
+            out.append({"name": layer.name, "x": l, "y": t, "width": r - l, "height": b - t, "image": image})
     walk(psd)
     return out
 
