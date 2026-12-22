@@ -148,10 +148,20 @@ class Errors(unittest.TestCase):
         cli = self.s["interface"]
         with mock.patch.object(cli.pipeline, "run", return_value=[]) as run:
             for flag in ("-o", "--output"):
-                with contextlib.redirect_stderr(io.StringIO()) as err:
-                    self.assertEqual(cli.main(["run", "image.adjust.invert", FIXTURE, flag, "--explain"]), 1)
-                    self.assertIn("cli.usage", err.getvalue())
+                for value in ("--explain", "-o", "--output", "-h", ""):
+                    with self.subTest(flag=flag, value=value), contextlib.redirect_stderr(io.StringIO()) as err:
+                        self.assertEqual(cli.main(["run", "image.adjust.invert", FIXTURE, flag, value]), 1)
+                        self.assertIn("cli.usage", err.getvalue())
             run.assert_not_called()
+
+    def test_cli_accepts_explicit_paths_to_flag_like_filenames(self):
+        with tempfile.TemporaryDirectory() as folder, contextlib.chdir(folder), contextlib.redirect_stdout(io.StringIO()):
+            with open("copy.yaml", "w", encoding="utf-8") as f:
+                f.write("input: Image\nsteps: []\n")
+            cli = self.s["interface"]
+            self.assertEqual(cli.main(["run", "copy.yaml", FIXTURE, "-o", "./--explain"]), 0)
+            with open("--explain", "rb") as dest, open(FIXTURE, "rb") as source:
+                self.assertEqual(dest.read(), source.read())
 
     def test_cli_handles_missing_values_and_literal_strings(self):
         cli = self.s["interface"]
