@@ -38,6 +38,21 @@ class TestPiexifAdapter(unittest.TestCase):
                     if ext == "jpg":
                         self.assertEqual(result.info["dpi"], (300, 240))
 
+    def test_strip_keeps_jpeg_quality_and_lossless_webp_pixels(self):
+        image = Image.effect_noise((64, 64), 60).convert("RGB")
+        jpg = os.path.join(self.tmp.name, "fine.jpg")
+        webp = os.path.join(self.tmp.name, "exact.webp")
+        image.save(jpg, quality=97, subsampling=0)
+        image.save(webp, lossless=True)
+        for src in (jpg, webp):
+            with self.subTest(src=src):
+                stripped, _, _ = adapter._strip_metadata(src, self.tmp.name, True, True)
+                with Image.open(src) as original, Image.open(stripped) as result:
+                    if src == jpg:
+                        self.assertEqual(result.quantization, original.quantization)
+                    else:
+                        self.assertEqual(result.tobytes(), original.tobytes())
+
     def test_cmyk_jpeg_replaces_existing_exif(self):
         src = os.path.join(self.tmp.name, "print.jpeg")
         exif = Image.Exif()
