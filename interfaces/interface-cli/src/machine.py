@@ -304,7 +304,7 @@ def _parse(args, registry):
                 raise _error("cli.usage", f"{arg} needs a path",
                              f"add a path after {arg}. Use ./ for a literal filename like ./--explain")
             options["output"], i = path, i + 2
-        elif arg.startswith("--") and i + 1 == len(args):
+        elif arg.startswith("--") and (i + 1 == len(args) or args[i + 1] in ("--explain", "-o", "--output", "--in", "--out")):
             raise _error("cli.usage", f"{arg} needs a value", f"add a value after {arg}")
         elif arg in ("--in", "--out"):
             options[arg[2:]], i = args[i + 1], i + 2
