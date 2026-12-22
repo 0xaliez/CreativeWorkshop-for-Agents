@@ -271,6 +271,8 @@ def _parse(args, registry):
         elif (arg == "-o" or arg.startswith("--")) and i + 1 == len(args):
             raise _error("cli.usage", f"{arg} needs a value", f"add a value after {arg}")
         elif arg in ("-o", "--output"):
+            if args[i + 1] == "-o" or args[i + 1].startswith("--"):
+                raise _error("cli.usage", f"{arg} needs a path", "prefix literal flag-like filenames with ./")
             options["output"], i = args[i + 1], i + 2
         elif arg in ("--in", "--out"):
             options[arg[2:]], i = args[i + 1], i + 2

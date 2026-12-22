@@ -144,6 +144,15 @@ class Errors(unittest.TestCase):
                     f.write(content)
                 self.assertEqual(error_code(lambda: self.s["pipeline"].plan(path, [FIXTURE])), "recipe.invalid", content)
 
+    def test_output_requires_a_path_before_another_flag(self):
+        cli = self.s["interface"]
+        with mock.patch.object(cli.pipeline, "run", return_value=[]) as run:
+            for flag in ("-o", "--output"):
+                with contextlib.redirect_stderr(io.StringIO()) as err:
+                    self.assertEqual(cli.main(["run", "image.adjust.invert", FIXTURE, flag, "--explain"]), 1)
+                    self.assertIn("cli.usage", err.getvalue())
+            run.assert_not_called()
+
     def test_cli_handles_missing_values_and_literal_strings(self):
         cli = self.s["interface"]
         with contextlib.redirect_stderr(io.StringIO()) as err, contextlib.redirect_stdout(io.StringIO()) as out:
