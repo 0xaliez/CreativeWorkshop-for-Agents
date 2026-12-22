@@ -131,6 +131,15 @@ class Errors(unittest.TestCase):
     def compile(self, steps, output="Image"):
         return lambda: self.s["pipeline"].compile({"name": "t", "input": "Image", "output": output, "steps": steps})
 
+    def test_cli_inspect_names_a_missing_file_or_folder(self):
+        with tempfile.TemporaryDirectory() as folder:
+            cases = [(os.path.join(folder, "missing.xyz"), "no file at"), (folder, "is a folder")]
+            for path, message in cases:
+                with self.subTest(path=path), contextlib.redirect_stderr(io.StringIO()) as err:
+                    self.assertEqual(self.s["interface"].main(["inspect", path]), 1)
+                    self.assertIn("input.not-found", err.getvalue())
+                    self.assertIn(message, err.getvalue())
+
     def test_direct_target_honors_major_version(self):
         plan = self.s["pipeline"].plan
         self.assertEqual(error_code(lambda: plan("image.filter.blur@2", [FIXTURE])), "block.version")
