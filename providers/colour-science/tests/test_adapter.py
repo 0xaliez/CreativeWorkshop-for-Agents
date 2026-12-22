@@ -7,6 +7,8 @@ import sys
 import tempfile
 import unittest
 
+from PIL import Image
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 ADAPTER = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src", "adapter.py")
 IMG = os.path.join(ROOT, "conformance", "fixtures", "image", "landscape.png")
@@ -64,6 +66,18 @@ class ColourScienceTests(unittest.TestCase):
         for response in responses:
             self.assertIn("error", response)
         self.assertFalse(any(name.endswith(".cube") for name in os.listdir(self.tmp)))
+
+    def test_apply_lut_keeps_exif_orientation(self):
+        photo = os.path.join(self.tmp, "sideways.jpg")
+        source = Image.new("RGB", (40, 20), (200, 100, 50))
+        exif = source.getexif()
+        exif[274] = 6  # rotate 90 degrees to display
+        source.save(photo, exif=exif)
+        out = self.call({"method": "invoke", "params": {
+            "capability": "image.adjust.apply-lut@1", "settings": {"preset": "identity"},
+            "inputs": {"image": {"path": photo, "format": "jpeg"}}, "output_dir": self.tmp,
+        }})[0]["result"]["outputs"]["image"]
+        self.assertEqual((out["props"]["width"], out["props"]["height"]), (20, 40))
 
 
 if __name__ == "__main__":
