@@ -14,8 +14,10 @@ PROVIDER = "pymupdf"
 
 def _parse_rgb(hex_color):
     h = str(hex_color or "#000000").strip().lstrip("#")
-    if len(h) != 6:
-        return (0.0, 0.0, 0.0)
+    if len(h) == 3:
+        h = "".join(c * 2 for c in h)
+    if not re.fullmatch(r"[0-9a-fA-F]{6}", h):
+        raise ValueError(f"fill must be a hex colour such as #000000, got {hex_color!r}")
     return tuple(int(h[i:i + 2], 16) / 255.0 for i in (0, 2, 4))
 
 
