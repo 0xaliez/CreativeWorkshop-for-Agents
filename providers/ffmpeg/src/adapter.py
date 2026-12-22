@@ -373,7 +373,8 @@ def audio_master_normalize(inp, s, out_dir):
     target = float(s.get("target_lufs", -16.0))
     tp = float(s.get("true_peak_db", -1.5))
     lra = float(s.get("lra", 11.0))
-    af = f"loudnorm=I={target}:TP={tp}:LRA={lra}"
+    # loudnorm resamples to 192 kHz internally, so put the input rate back.
+    af = f"loudnorm=I={target}:TP={tp}:LRA={lra},aresample={_probe(inp)['sample_rate']}"
     return {"audio": _audio_filter(inp, af, out_dir)}
 
 
