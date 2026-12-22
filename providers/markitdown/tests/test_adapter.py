@@ -6,6 +6,7 @@ import tempfile
 import unittest
 
 import openpyxl
+import openpyxl.chart
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 import adapter  # noqa: E402
@@ -119,6 +120,19 @@ class TestMarkitdownAdapter(unittest.TestCase):
         with open(r_json["outputs"]["document"]["path"], encoding="utf-8") as f:
             parsed = json.load(f)
         self.assertEqual(len(parsed["rows"]), 2)
+
+    def test_skips_chart_sheets(self):
+        path = os.path.join(self.tmp.name, "chart.xlsx")
+        wb = openpyxl.load_workbook(self.xlsx)
+        chart = openpyxl.chart.BarChart()
+        chart.add_data(openpyxl.chart.Reference(wb["Items"], min_col=2, min_row=2, max_row=3))
+        wb.create_chartsheet("Chart", 0).add_chart(chart)
+        wb.save(path)
+        self.assertIn("Banner", adapter._extract_markdown(path))
+        with open(self.convert(path, "csv"), encoding="utf-8") as f:
+            self.assertIn("Banner", f.read())
+        with self.assertRaisesRegex(ValueError, "chart sheet"):
+            self.convert(path, "csv", "Chart")
 
 
 if __name__ == "__main__":
