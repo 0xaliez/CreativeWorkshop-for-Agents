@@ -54,6 +54,17 @@ class TestScourAdapter(unittest.TestCase):
         })
         self.assertEqual(r3["outputs"]["vector"]["props"]["viewBox"], "35 45 70 50")
 
+    def test_crop_covers_the_whole_arc(self):
+        with open(self.svg, "w", encoding="utf-8") as f:
+            f.write('<svg xmlns="http://www.w3.org/2000/svg"><path d="M10 50a40 40 0 1080 0a40 40 0 10-80 0z"/></svg>')
+        result = adapter.invoke({
+            "capability": "vector.svg.crop-to-content@1",
+            "inputs": {"vector": {"path": self.svg, "format": "svg"}},
+            "settings": {},
+            "output_dir": self.tmp.name,
+        })
+        self.assertEqual(result["outputs"]["vector"]["props"]["viewBox"], "10 10 80 80")
+
     def test_properties(self):
         result = adapter.invoke({
             "capability": "vector.analyze.properties@1",

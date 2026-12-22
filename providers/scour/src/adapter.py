@@ -1,5 +1,6 @@
 """scour provider: SVG minification, recoloring, and tight viewBox cropping."""
 import json
+import math
 import os
 import re
 import sys
@@ -80,6 +81,36 @@ def _f(val, default=0.0):
     return float(m.group(0)) if m else default
 
 
+def _arc_points(x1, y1, rx, ry, angle, large, sweep, x2, y2):
+    """Endpoint of an arc, plus the leftmost/rightmost/top/bottom points it passes through."""
+    rx, ry, phi = abs(rx), abs(ry), math.radians(angle)
+    cos, sin = math.cos(phi), math.sin(phi)
+    u = (cos * (x1 - x2) + sin * (y1 - y2)) / 2
+    v = (cos * (y1 - y2) - sin * (x1 - x2)) / 2
+    if not rx or not ry or not (u or v):
+        return [(x2, y2)]
+    grow = max(1.0, math.hypot(u / rx, v / ry))  # radii too small to reach are scaled up, as renderers do
+    rx, ry = rx * grow, ry * grow
+    num = (rx * ry) ** 2 - (rx * v) ** 2 - (ry * u) ** 2
+    k = math.sqrt(max(0.0, num) / ((rx * v) ** 2 + (ry * u) ** 2))
+    if bool(large) == bool(sweep):
+        k = -k
+    cu, cv = k * rx * v / ry, -k * ry * u / rx
+    cx = cos * cu - sin * cv + (x1 + x2) / 2
+    cy = sin * cu + cos * cv + (y1 + y2) / 2
+    start = math.atan2((v - cv) / ry, (u - cu) / rx)
+    span = (math.atan2((-v - cv) / ry, (-u - cu) / rx) - start) % math.tau
+    if not sweep:
+        span -= math.tau
+    pts = []
+    for t in (math.atan2(-ry * sin, rx * cos), math.atan2(ry * cos, rx * sin)):
+        for t in (t, t + math.pi):
+            if (t - start if sweep else start - t) % math.tau <= abs(span):
+                pts.append((cx + rx * cos * math.cos(t) - ry * sin * math.sin(t),
+                            cy + rx * sin * math.cos(t) + ry * cos * math.sin(t)))
+    return pts + [(x2, y2)]
+
+
 def _path_points(d):
     tokens = re.findall(r"[A-Za-z]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?", d or "")
     pts = []
@@ -132,10 +163,16 @@ def _path_points(d):
                     pts.append((px, py))
                 cx, cy = pts[-1]
             elif u == "A":
-                x, y = float(tokens[i + 5]), float(tokens[i + 6])
+                for k in (3, 4):  # minified paths glue the two flags to what follows: "0 011 1"
+                    flag = tokens[i + k]
+                    if len(flag) > 1 and flag[0] in "01":
+                        tokens[i + k:i + k + 1] = [flag[0], flag[1:]]
+                rx, ry, angle, large, sweep, x, y = [float(tokens[i + k]) for k in range(7)]
                 i += 7
-                cx, cy = (cx + x, cy + y) if rel else (x, y)
-                pts.append((cx, cy))
+                if rel:
+                    x, y = cx + x, cy + y
+                pts.extend(_arc_points(cx, cy, rx, ry, angle, large, sweep, x, y))
+                cx, cy = x, y
             else:
                 i += 1
         except (IndexError, ValueError):
