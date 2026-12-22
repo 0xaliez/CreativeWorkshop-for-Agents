@@ -72,8 +72,8 @@ def lut_convert(inp, s, out_dir):
     target_size = int(s.get("size", 0))
     lut = colour.read_LUT(inp)
     if target_size >= 2 and isinstance(lut, colour.LUT3D) and lut.size != target_size:
-        grid = colour.LUT3D.linear_table(target_size)
-        lut = colour.LUT3D(table=lut.apply(grid), name=lut.name)
+        grid = colour.LUT3D.linear_table(target_size, lut.domain)
+        lut = colour.LUT3D(table=lut.apply(grid), name=lut.name, domain=lut.domain)
     out = os.path.join(out_dir, f"converted.{fmt}")
     colour.write_LUT(lut, out)
     size = int(getattr(lut, "size", 0))
