@@ -18,7 +18,9 @@ def generate_barcode(inp, s, out_dir):
         raise ValueError("barcode text input is empty")
     symbology = str(s.get("symbology", "code128")).lower()
     cls = barcode.get_barcode_class(symbology)
-    instance = cls(code_text, writer=SVGWriter())
+    # Code 39 has no mandatory check character, and scanners read one as part of the data
+    extra = {"add_checksum": False} if symbology == "code39" else {}
+    instance = cls(code_text, writer=SVGWriter(), **extra)
     opts = {
         "write_text": bool(s.get("write_text", True)),
         "foreground": str(s.get("foreground", "#000000")),
