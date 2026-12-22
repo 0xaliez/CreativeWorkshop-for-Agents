@@ -15,6 +15,10 @@ def perceptual_hash(inp, s, out_dir):
         raise ValueError("hash_size must be 4, 8, 16 or 32 for wavelet hashing")
     with Image.open(inp) as im:
         im.load()
+        if im.mode in ("RGBA", "LA", "PA") or "transparency" in im.info:
+            # hashing drops alpha, so flatten onto grey to keep black and white artwork visible
+            rgba = im.convert("RGBA")
+            im = Image.alpha_composite(Image.new("RGBA", rgba.size, (128, 128, 128, 255)), rgba)
         data = {
             "hash_size": size,
             "phash": str(imagehash.phash(im, hash_size=size)),
