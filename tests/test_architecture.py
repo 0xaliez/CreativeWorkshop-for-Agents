@@ -120,8 +120,8 @@ class Pyramid(unittest.TestCase):
 
     def test_nested_recipes_flatten_into_one_plan(self):
         steps = self.s["pipeline"].compile(self.s["pipeline"].load(os.path.join(ROOT, "recipes/image/social/retro-avatar.yaml")))
-        self.assertEqual(len(steps), 5)
-        self.assertEqual([s["depth"] for s in steps], [0, 1, 1, 1, 0])
+        self.assertEqual(len(steps), 6)
+        self.assertEqual([s["depth"] for s in steps], [0, 0, 1, 1, 1, 0])
 
 
 class Graphs(unittest.TestCase):
