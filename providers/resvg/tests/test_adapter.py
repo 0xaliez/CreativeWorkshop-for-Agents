@@ -35,6 +35,16 @@ class ResvgTests(unittest.TestCase):
         with open(res["path"], "rb") as f:
             self.assertTrue(f.read(8) == b"\x89PNG\r\n\x1a\n")
 
+    def test_render_svg_sized_in_physical_units(self):
+        svg = os.path.join(self.tmp, "units.svg")
+        with open(svg, "w", encoding="utf-8") as f:
+            f.write('<svg xmlns="http://www.w3.org/2000/svg" width="1in" height="72pt"/>')
+        res = self.call({"method": "invoke", "params": {
+            "capability": "vector.render.raster@1", "settings": {},
+            "inputs": {"vector": {"path": svg, "format": "svg"}}, "output_dir": self.tmp,
+        }})[0]["result"]["outputs"]["image"]
+        self.assertEqual((res["props"]["width"], res["props"]["height"]), (96, 96))
+
 
 if __name__ == "__main__":
     unittest.main()
