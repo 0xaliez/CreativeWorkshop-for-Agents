@@ -9,6 +9,18 @@ import os
 import yaml
 
 
+class _RecipeLoader(yaml.SafeLoader):
+    def construct_mapping(self, node, deep=False):
+        # Check explicit keys before PyYAML expands merge keys and their overrides.
+        seen = set()
+        for key, _ in node.value:
+            if isinstance(key, yaml.ScalarNode):
+                if key.value in seen:
+                    raise yaml.YAMLError(f"duplicate key {key.value!r} on line {key.start_mark.line + 1}")
+                seen.add(key.value)
+        return super().construct_mapping(node, deep=deep)
+
+
 class Pipeline:
     def __init__(self, registry, router, executor, store):
         self.registry, self.router, self.executor, self.store = registry, router, executor, store
@@ -22,7 +34,7 @@ class Pipeline:
                 raise _error("recipe.not-found", f"no recipe file at {target}", "check the path")
             try:
                 with open(target, encoding="utf-8") as f:
-                    recipe = yaml.safe_load(f)
+                    recipe = yaml.load(f, Loader=_RecipeLoader)
             except (OSError, UnicodeError, yaml.YAMLError) as exc:
                 raise _error("recipe.invalid", f"cannot read recipe {target}: {exc}", "check the file and its YAML")
             if not isinstance(recipe, dict) or not isinstance(recipe.get("input"), str) or not isinstance(recipe.get("steps"), list):

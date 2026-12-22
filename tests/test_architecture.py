@@ -135,6 +135,15 @@ class Errors(unittest.TestCase):
         plan = self.s["pipeline"].plan
         self.assertEqual(error_code(lambda: plan("image.filter.blur@2", [FIXTURE])), "block.version")
 
+    def test_recipe_rejects_duplicate_keys(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "duplicate.yaml")
+            for steps in ("steps: [adjust.invert]\nsteps: [geometry.rotate]",
+                          "steps: [{geometry.rotate: {degrees: 45, degrees: 180}}]"):
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write("input: Image\n" + steps)
+                self.assertEqual(error_code(lambda: self.s["pipeline"].plan(path, [FIXTURE])), "recipe.invalid")
+
     def test_bad_recipes_report_structured_errors(self):
         with tempfile.TemporaryDirectory() as folder:
             path = os.path.join(folder, "bad.yaml")
