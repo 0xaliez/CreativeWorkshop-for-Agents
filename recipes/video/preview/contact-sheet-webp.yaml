@@ -1,0 +1,8 @@
+recipe: video.preview.contact-sheet-webp
+version: 1.0.0
+summary: Make a compact 3-by-3 WebP contact sheet for reviewing frames across a video at a glance.
+input: Video
+output: Image
+steps:
+  - video.frames.contact-sheet: { columns: 3, rows: 3, tile_width: 320 }
+  - image.format.convert: { format: webp, quality: 90 }
