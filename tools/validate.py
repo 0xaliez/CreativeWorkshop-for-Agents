@@ -18,9 +18,21 @@ REQUIRED = ("machine", "kind", "implements", "entry", "version", "status", "lice
 problems = []
 
 
+class UniqueKeys(yaml.SafeLoader):
+    def construct_mapping(self, node, deep=False):
+        seen = set()
+        for key, _ in node.value:
+            if isinstance(key, yaml.ScalarNode) and key.tag != "tag:yaml.org,2002:merge":
+                if (key.tag, key.value) in seen:
+                    problems.append(f"{os.path.relpath(self.name, ROOT)}: duplicate key {key.value!r} "
+                                    f"on line {key.start_mark.line + 1}")
+                seen.add((key.tag, key.value))
+        return super().construct_mapping(node, deep)
+
+
 def load(path):
     with open(path, encoding="utf-8") as f:
-        return yaml.safe_load(f)
+        return yaml.load(f, Loader=UniqueKeys)
 
 
 # 1. machine manifests
@@ -76,6 +88,8 @@ for path in glob.glob(os.path.join(ROOT, "spec", "capabilities", "**", "*.yaml")
                 or ("maximum" in rule and value > rule["maximum"])):
             problems.append(f"{c['capability']}: default {value!r} of {name} breaks its own type or limits")
 
+load(os.path.join(ROOT, "spec", "media-types", "types.yaml"))
+
 # 4. bindings point at real contracts with the right major version
 for path in glob.glob(os.path.join(ROOT, "providers", "*", "machine.yaml")):
     m = load(path)
@@ -115,7 +129,7 @@ for name in pioneers.stale():
     problems.append(f"{name}: a tool isn't credited yet. Run: .venv/bin/python tools/pioneers.py")
 
 if problems:
-    print("✗ " + "\n✗ ".join(problems))
+    print("✗ " + "\n✗ ".join(dict.fromkeys(problems)))
     sys.exit(1)
 print(f"✓ {len(machines)} machines · {len(capabilities)} capabilities · recipes compile · "
       f"no machine imports another · no contract or recipe names a tool · every pioneer credited")
