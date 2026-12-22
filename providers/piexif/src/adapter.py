@@ -50,14 +50,18 @@ def _read_metadata(src):
                     continue
                 tags[str(k)] = _json_safe(v)
             exif_bytes = im.info.get("exif")
-            if exif_bytes:
+            # TIFF keeps these tags in the file's own header, not in an EXIF block
+            exif_source = exif_bytes or (src if im.format == "TIFF" else None)
+            if exif_source:
                 try:
-                    raw = piexif.load(exif_bytes)
+                    raw = piexif.load(exif_source)
                     exif_out = {}
                     for ifd in ("0th", "Exif", "GPS", "1st"):
                         table = piexif.TAGS.get(ifd, {})
                         for tag_id, val in raw.get(ifd, {}).items():
                             name = table.get(tag_id, {}).get("name", str(tag_id))
+                            if name in ("StripOffsets", "StripByteCounts", "TileOffsets", "TileByteCounts", "ColorMap"):
+                                continue  # pixel layout tables, not metadata
                             exif_out[f"{ifd}.{name}"] = _json_safe(val)
                     if exif_out:
                         tags["exif"] = exif_out
