@@ -54,6 +54,7 @@ def render_pages(inp, s, out_dir):
 
     pdf = pdfium.PdfDocument(inp)
     try:
+        pdf.init_forms()  # without this PDFium leaves filled form fields blank
         total = len(pdf)
         if total == 0:
             raise ValueError("PDF has no pages")
