@@ -37,6 +37,16 @@ class BarcodeTests(unittest.TestCase):
             self.assertIn("<svg", f.read())
         self.assertEqual(vec["props"]["symbology"], "code128")
 
+    def test_code39_encodes_only_the_input(self):
+        path = os.path.join(self.tmp, "code39.txt")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write("ABC123")
+        vec = self.call({"method": "invoke", "params": {
+            "capability": "design.code.barcode@1", "settings": {"symbology": "code39"},
+            "inputs": {"text": {"path": path, "format": "txt"}}, "output_dir": self.tmp,
+        }})[0]["result"]["outputs"]["vector"]
+        self.assertEqual(vec["props"]["code"], "ABC123")
+
     def invoke(self, text):
         path = os.path.join(self.tmp, "input.txt")
         with open(path, "w", encoding="utf-8") as f:
