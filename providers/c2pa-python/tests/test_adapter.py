@@ -1,5 +1,6 @@
 import json
 import os
+import shutil
 import struct
 import sys
 import tempfile

@@ -89,6 +89,8 @@ def apply_lut(inp, s, out_dir):
     with Image.open(inp) as im:
         im.load()
         ImageOps.exif_transpose(im, in_place=True)
+        if im.mode.startswith("I;16"):  # Pillow's convert() clips 16-bit grays to white
+            im = im.convert("I").point(lambda value: (value + 128) / 257).convert("L")
         has_alpha = im.mode in ("RGBA", "LA", "PA") or (im.mode == "P" and "transparency" in im.info)
         rgba = im.convert("RGBA") if has_alpha else None
         rgb_img = rgba.convert("RGB") if has_alpha else im.convert("RGB")
