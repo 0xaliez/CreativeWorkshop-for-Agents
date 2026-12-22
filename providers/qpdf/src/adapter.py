@@ -22,6 +22,7 @@ def flatten(inp, s, out_dir):
     out = os.path.join(out_dir, "flattened.pdf")
     with pikepdf.open(inp) as pdf:
         pages = len(pdf.pages)
+        pdf.generate_appearance_streams()  # draw values that have no appearance yet
         pdf.flatten_annotations("all")
         pdf.save(out)
     return {"document": {"path": out, "format": "pdf",
