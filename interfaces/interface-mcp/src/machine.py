@@ -94,7 +94,7 @@ class MCP:
         """Serve MCP on stdin/stdout until stdin closes."""
         for stream in (sys.stdin, sys.stdout, sys.stderr):
             if hasattr(stream, "reconfigure"):
-                stream.reconfigure(encoding="utf-8")
+                stream.reconfigure(encoding="utf-8", errors="backslashreplace")  # lone surrogates stay JSON escapes
         out = sys.stdout
         sys.stdout = sys.stderr        # stray prints from any machine must never corrupt the protocol
         for line in sys.stdin:
