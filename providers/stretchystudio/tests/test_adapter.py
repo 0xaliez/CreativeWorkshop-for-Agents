@@ -128,6 +128,23 @@ class StretchyStudioTests(unittest.TestCase):
         self.assertEqual(error["code"], "input.invalid")
         self.assertIn("hand L", error["message"])
 
+    def test_joints_between_large_pieces(self):
+        from PIL import Image
+        from psd_tools import PSDImage
+        from psd_tools.api.layers import PixelLayer
+        psd = PSDImage.new("RGBA", (1200, 2000))
+        for name, x, y, w, h in (("head", 800, 0, 200, 200), ("torso", 800, 200, 200, 600),
+                                 ("upper arm L", 100, 100, 600, 900), ("forearm L", 200, 980, 400, 500),
+                                 ("hand L", 300, 1470, 200, 200)):
+            psd.append(PixelLayer.frompil(Image.new("RGBA", (w, h), (255, 0, 0, 255)), psd, name, y, x))
+        path = os.path.join(self.tmp, "large.psd")
+        psd.save(path)
+        rig = self.invoke(path)["result"]["outputs"]["rig"]
+        with zipfile.ZipFile(rig["path"]) as z:
+            doc = json.loads(z.read("rig.json"))
+        elbow = next(b for b in doc["bones"] if b["name"] == "forearm_l")
+        self.assertAlmostEqual(elbow["y"], 990, delta=3)   # the pieces overlap from y 980 to 1000
+
 
 if __name__ == "__main__":
     unittest.main()

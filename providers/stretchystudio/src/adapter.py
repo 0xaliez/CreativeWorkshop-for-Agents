@@ -159,10 +159,11 @@ def _grow(m, r):
 def _contact(a, b):
     """Centre of where two pieces touch or overlap: the pivot an animator would set."""
     import numpy as np
-    box = (min(a["x"], b["x"]) - 8, min(a["y"], b["y"]) - 8,
-           max(a["x"] + a["width"], b["x"] + b["width"]) + 8, max(a["y"] + a["height"], b["y"] + b["height"]) + 8)
-    ma, mb = _alpha(a, box), _alpha(b, box)
     r = max(2, int(0.04 * min(a["width"], a["height"], b["width"], b["height"])))
+    pad = r + 1                                      # np.roll wraps around: keep the grown art off the edges
+    box = (min(a["x"], b["x"]) - pad, min(a["y"], b["y"]) - pad,
+           max(a["x"] + a["width"], b["x"] + b["width"]) + pad, max(a["y"] + a["height"], b["y"] + b["height"]) + pad)
+    ma, mb = _alpha(a, box), _alpha(b, box)
     touch = _grow(ma, r) & _grow(mb, r)
     ys, xs = np.nonzero(touch)
     if not len(xs):
