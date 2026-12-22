@@ -630,12 +630,17 @@ def video_subtitle_add_track(inp, s, out_dir, subtitle):
     if not re.fullmatch("[a-z]{3}", language):
         raise ValueError(f"language must be a three-letter code such as eng, not {language!r}")
     codec = {"mp4": "mov_text", "mkv": "srt"}[fmt]
-    if fmt == "mkv" and subtitle.lower().endswith(".ass"):
+    if fmt == "mkv" and subtitle.lower().endswith((".ass", ".ssa")):
         codec = "ass"
     out = os.path.join(out_dir, f"video.{fmt}")
     # the new track goes first, so its language tag is always subtitle stream 0
-    _run(["-i", inp, "-i", subtitle, "-map", "0:v", "-map", "0:a?", "-map", "1:s:0", "-map", "0:s?",
-          "-c:v", "copy", "-c:a", "copy", "-c:s", codec, "-metadata:s:s:0", f"language={language}", out])
+    args = ["-i", inp, "-i", subtitle, "-map", "0:v", "-map", "0:a?", "-map", "1:s:0", "-map", "0:s?"]
+    if fmt == "mkv" and inp.lower().endswith(".mkv"):
+        # Keep existing subtitle styles and attached fonts. Only encode the new track.
+        args += ["-map", "0:t?", "-c", "copy", "-c:s:0", codec]
+    else:
+        args += ["-c", "copy", "-c:s", codec]
+    _run(args + ["-metadata:s:s:0", f"language={language}", out])
     return {"video": _video_out(out, fmt)}
 
 

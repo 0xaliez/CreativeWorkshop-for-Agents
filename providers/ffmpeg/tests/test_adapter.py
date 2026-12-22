@@ -289,6 +289,24 @@ class FFmpegAdapterTests(unittest.TestCase):
                 info = subprocess.run([FFMPEG, "-hide_banner", "-i", out], capture_output=True, text=True).stderr
                 self.assertRegex(info, rf"\(eng\).*Subtitle: {codec}")
 
+    def test_add_subtitle_track_preserves_mkv_subtitles_and_fonts(self):
+        source = os.path.join(self.tmp, "styled.mkv")
+        files = os.environ.get("CW_FILES_DIR") or os.path.join(sys.prefix, "files")
+        font = os.path.join(files, "Poppins-ExtraBold.ttf")
+        subprocess.run([FFMPEG, "-i", self.video, "-i", self.srt, "-map", "0", "-map", "1:s",
+                        "-c", "copy", "-c:s", "ass", "-metadata:s:s:0", "language=fra",
+                        "-attach", font, "-metadata:s:t:0", "mimetype=application/x-truetype-font", source],
+                       check=True, capture_output=True)
+
+        res = self.run_with("video.subtitle.add-track@1", {"video": source, "subtitle": self.srt},
+                            {"language": "eng", "format": "mkv"})
+        out = res["result"]["outputs"]["video"]["path"]
+        info = subprocess.run([FFMPEG, "-hide_banner", "-i", out], capture_output=True, text=True).stderr
+        self.assertRegex(info, r"\(eng\).*Subtitle: subrip")
+        self.assertRegex(info, r"\(fra\).*Subtitle: ass")
+        self.assertIn("Attachment: ttf", info)
+        self.assertIn("Poppins-ExtraBold.ttf", info)
+
     def run_with(self, cap, inputs, settings=None):
         return self.call({"method": "invoke", "params": {
             "capability": cap, "settings": settings or {}, "output_dir": tempfile.mkdtemp(dir=self.tmp),
