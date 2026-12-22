@@ -41,6 +41,20 @@ class TrimeshTests(unittest.TestCase):
         result = self.invoke("3d.mesh.repair@1", mesh_path=broken)
         self.assertTrue(result["result"]["outputs"]["mesh"]["props"]["watertight"])
 
+    def test_gltf_and_3mf_reopen_without_sidecar_files(self):
+        for fmt in ("gltf", "3mf"):
+            with self.subTest(fmt=fmt):
+                converted = self.invoke("3d.format.convert@1", {"format": fmt})
+                self.assertNotIn("error", converted)
+                mesh = converted["result"]["outputs"]["mesh"]
+                path = os.path.join(tempfile.mkdtemp(dir=self.tmp), f"cube.{fmt}")
+                shutil.copyfile(mesh["path"], path)
+                reopened = self.invoke("3d.analyze.inspect@1", mesh_path=path)
+                self.assertNotIn("error", reopened)
+                props = reopened["result"]["outputs"]["report"]["props"]
+                self.assertEqual(props["faces"], 12)
+                self.assertTrue(props["is_watertight"])
+
     def test_inspect_measure_repair_transform(self):
         ins = self.invoke("3d.analyze.inspect@1")["result"]["outputs"]["report"]
         self.assertEqual(ins["props"]["vertices"], 8)

@@ -21,7 +21,8 @@ def _load_mesh(path):
 
 def _export_mesh(mesh, out_dir, fmt):
     out = os.path.join(out_dir, f"mesh.{fmt}")
-    mesh.export(out, file_type=fmt)
+    options = {"embed_buffers": True} if fmt == "gltf" else {}
+    mesh.export(out, file_type=fmt, **options)
     return {"mesh": {"path": out, "format": fmt,
                      "props": {"vertices": int(len(mesh.vertices)), "faces": int(len(mesh.faces)),
                                "watertight": bool(mesh.is_watertight), "format": fmt,

@@ -39,7 +39,7 @@ types:
   Mesh:
     home: 3d
     interchange: [glb, obj]
-    extensions: [glb, gltf, obj, stl, ply, off, 3mf, dae]
+    extensions: [glb, gltf, obj, stl, ply, "off", 3mf, dae]
   Palette:
     home: color
     interchange: [json]
