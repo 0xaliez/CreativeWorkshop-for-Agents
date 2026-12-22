@@ -187,6 +187,26 @@ def _crop_svg(svg_text, padding):
     return ET.tostring(root, encoding="unicode", xml_declaration=False), root.attrib.get("viewBox", "")
 
 
+def _properties(svg_text):
+    root = ET.fromstring(svg_text)
+    if root.tag.split("}")[-1] != "svg":
+        raise ValueError("not an SVG file")
+    elements, colors = 0, set()
+    for elem in root.iter():
+        elements += 1
+        values = [elem.get(k) for k in ("fill", "stroke", "stop-color")]
+        for item in (elem.get("style") or "").split(";"):
+            key, _, value = item.partition(":")
+            if key.strip().lower() in ("fill", "stroke", "stop-color"):
+                values.append(value)
+        for value in values:
+            color = _norm_hex(value)
+            if color and color not in ("none", "transparent", "currentcolor", "inherit") and not color.startswith("url("):
+                colors.add(color)
+    return {"width": root.get("width"), "height": root.get("height"), "view_box": root.get("viewBox"),
+            "elements": elements, "colors": len(colors), "source_format": "svg"}
+
+
 def invoke(params):
     cap = params["capability"]
     src = params["inputs"]["vector"]["path"]
@@ -194,6 +214,13 @@ def invoke(params):
     out_dir = params["output_dir"]
     with open(src, encoding="utf-8", errors="replace") as f:
         svg_text = f.read()
+
+    if cap == "vector.analyze.properties@1":
+        props = _properties(svg_text)
+        out = os.path.join(out_dir, "properties.json")
+        with open(out, "w", encoding="utf-8", newline="\n") as f:
+            json.dump(props, f, indent=2)
+        return {"outputs": {"properties": {"path": out, "format": "json", "props": props}}}
 
     if cap == "vector.svg.optimize@1":
         opts = scour_mod.generateDefaultOptions()
@@ -239,7 +266,7 @@ def main():
         try:
             method = req.get("method")
             if method == "describe":
-                res = {"provider": 'scour', "upstream_version": '0.38.2', "bindings": ['vector.svg.optimize@1', 'vector.svg.recolor@1', 'vector.svg.crop-to-content@1']}
+                res = {"provider": 'scour', "upstream_version": '0.38.2', "bindings": ['vector.svg.optimize@1', 'vector.svg.recolor@1', 'vector.svg.crop-to-content@1', 'vector.analyze.properties@1']}
             elif method == "invoke":
                 res = invoke(req.get("params") or {})
             elif method == "shutdown":

@@ -1,0 +1,9 @@
+capability: vector.analyze.properties
+version: 1.0.0
+summary: Read a vector drawing's properties - size, view box, element and color counts.
+inputs:
+  vector: { type: Vector, primary: true }
+outputs:
+  properties: { type: Data, primary: true }
+settings: {}
+deterministic: true

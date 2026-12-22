@@ -54,6 +54,16 @@ class TestScourAdapter(unittest.TestCase):
         })
         self.assertEqual(r3["outputs"]["vector"]["props"]["viewBox"], "35 45 70 50")
 
+    def test_properties(self):
+        result = adapter.invoke({
+            "capability": "vector.analyze.properties@1",
+            "inputs": {"vector": {"path": self.svg, "format": "svg"}},
+            "settings": {},
+            "output_dir": self.tmp.name,
+        })
+        props = result["outputs"]["properties"]["props"]
+        self.assertEqual((props["width"], props["elements"], props["colors"]), ("200", 2, 2))
+
 
 if __name__ == "__main__":
     unittest.main()
