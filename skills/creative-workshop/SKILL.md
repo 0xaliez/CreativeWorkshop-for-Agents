@@ -67,7 +67,8 @@ Never guess capability names or flags. Always discover, inspect, plan, and run:
 | Speech to timed captions, 99 languages | `audio.transcribe.subtitles` |
 | Captions where each word lights up | `video.subtitle.burn-in --subtitle words.vtt --style highlight --font-size 0` |
 | Will Reels, Shorts and TikTok accept this video? | `video.analyze.social-ready` |
-| 9:16 vertical Reel / TikTok / Shorts reframe | `recipes/video/social/vertical-reel.yaml` |
+| Vertical 9:16 crop that follows people's faces | `video.transform.reframe-smart` |
+| 9:16 vertical Reel / TikTok / Shorts, whole picture over blur | `recipes/video/social/vertical-reel.yaml` |
 | Video compression with web fast-start | `video.encode.compress` |
 | Broadcast podcast cleanup & LUFS loudness | `recipes/audio/podcast/clean-and-loud.yaml` |
 | Scanned PDF OCR to Markdown | `recipes/document/ocr/scan-to-markdown.yaml` |

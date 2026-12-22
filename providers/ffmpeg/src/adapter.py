@@ -16,6 +16,9 @@ import zipfile
 
 import imageio_ffmpeg
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))      # tools run isolated: name our own folder
+import camera  # noqa: E402
+
 PROVIDER = "ffmpeg"
 FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
 FILES = os.environ.get("CW_FILES_DIR") or os.path.join(sys.prefix, "files")
@@ -669,7 +672,7 @@ def _ratio(aspect):
     return ratio
 
 
-def video_transform_reframe(inp, s, out_dir):
+def video_transform_reframe(inp, s, out_dir, faces=None):
     ratio = _ratio(s.get("aspect", "9:16"))
     sdr = HDR_TO_SDR if _probe(inp)["hdr"] else ""
     tw = _even(int(s.get("width", 360)))
@@ -680,19 +683,75 @@ def video_transform_reframe(inp, s, out_dir):
         vf = f"{sdr}scale={tw}:{th}:force_original_aspect_ratio=decrease:flags=lanczos,pad={tw}:{th}:(ow-iw)/2:(oh-ih)/2:black"
         _run(["-i", inp, "-vf", vf] + _video_encode_args() + [out])
     elif mode == "blur":
-        # blur a quarter-size copy: the same soft look, many times faster
-        bw, bh = _even(tw / 4), _even(th / 4)
-        fc = (f"[0:v]{sdr}split[a][b];"
-              f"[a]scale={bw}:{bh}:force_original_aspect_ratio=increase,crop={bw}:{bh},gblur=sigma={tw / 90:.2f},"
-              f"scale={tw}:{th}:flags=bicubic,setsar=1[bg];"
-              f"[b]scale={tw}:{th}:force_original_aspect_ratio=decrease:flags=lanczos,setsar=1[fg];"
-              f"[bg][fg]overlay=(W-w)/2:(H-h)/2[v]")
-        args = ["-i", inp, "-filter_complex", fc, "-map", "[v]", "-map", "0:a:0?"] + _video_encode_args(crf=19) + [out]
-        _run(args)
+        _run(["-i", inp, "-filter_complex", f"[0:v]{sdr}{_blur_fill(tw, th)}[v]", "-map", "[v]", "-map", "0:a:0?"]
+             + _video_encode_args(crf=19) + [out])
+    elif mode == "follow":
+        _follow(inp, faces, sdr, tw, th, out, out_dir)
     else:
         vf = f"{sdr}scale={tw}:{th}:force_original_aspect_ratio=increase:flags=lanczos,crop={tw}:{th},setsar=1"
         _run(["-i", inp, "-vf", vf] + _video_encode_args(crf=19) + [out])
     return {"video": _video_out(out, "mp4")}
+
+
+def _blur_fill(tw, th):
+    """The whole picture over a blurred copy of itself. The copy is blurred at quarter size: same look, far faster."""
+    bw, bh = _even(tw / 4), _even(th / 4)
+    return (f"split[a][b];"
+            f"[a]scale={bw}:{bh}:force_original_aspect_ratio=increase,crop={bw}:{bh},gblur=sigma={tw / 90:.2f},"
+            f"scale={tw}:{th}:flags=bicubic,setsar=1[bg];"
+            f"[b]scale={tw}:{th}:force_original_aspect_ratio=decrease:flags=lanczos,setsar=1[fg];"
+            f"[bg][fg]overlay=(W-w)/2:(H-h)/2")
+
+
+def _follow(inp, faces, sdr, tw, th, out, out_dir):
+    """Crop around the faces shot by shot; shots that cannot be framed show the whole picture over blur."""
+    try:
+        with open(faces or "", encoding="utf-8") as f:
+            seen = json.load(f)
+        tracks = [face["boxes"] for face in seen["faces"]]
+        duration = float(seen["duration"])
+    except (OSError, ValueError, KeyError, TypeError):
+        raise Stop("video.no-faces-given", "following faces needs to know where they are",
+                   "give it the result of video.analyze.track-faces as faces, "
+                   "or use video.transform.reframe-smart, which does both") from None
+    picture = _probe(inp)
+    width, height = picture["width"], picture["height"]
+    scale = max(tw / width, th / height)
+    sw, sh = max(tw, _even(width * scale)), max(th, _even(height * scale))      # the picture, just covering the frame
+    sideways = sw - tw >= sh - th
+    size, frame, low, span = (sw, tw, 1, 3) if sideways else (sh, th, 2, 4)
+    moves = [[(b[0], b[low] * size, (b[low] + b[span]) * size) for b in track] for track in tracks]
+
+    with open(video_analyze_detect_scenes(inp, {}, out_dir)["cuts"]["path"], encoding="utf-8") as f:
+        edges = [0.0] + [c for c in json.load(f)["cuts_seconds"] if 0 < c < duration] + [duration + 1]
+    shots = list(zip(edges, edges[1:]))
+    paths = camera.plan(moves, shots, size, frame, centre=0.5 if sideways else 0.42)
+    whole = ["-map", "[v]", "-map", "0:a:0?"] + _video_encode_args(crf=19) + [os.path.abspath(out)]
+    if not any(paths):
+        _run(["-i", inp, "-filter_complex", f"[0:v]{sdr}{_blur_fill(tw, th)}[v]"] + whole)
+        return
+
+    # one line per straight camera move; times are shifted to the clock of a file that does not start at zero
+    first = re.search(r"pts_time:(-?[\d.]+)", _run(["-i", inp, "-map", "0:V:0", "-vf", "showinfo", "-frames:v", "1",
+                                                    "-f", "null", "-"]))
+    zero = (float(first.group(1)) if first else 0.0) - 0.004
+    axis, lines = "x" if sideways else "y", []
+    for path in filter(None, paths):
+        for (t0, a), (t1, b) in zip(path, path[1:]):
+            lines.append(f"{t0 + zero:.4f}-{t1 + zero:.4f} [expr] crop@camera {axis} '{a:.2f}+({b - a:.2f})*TI';")
+    with tempfile.TemporaryDirectory() as stage:
+        with open(os.path.join(stage, "camera.txt"), "w", encoding="utf-8") as f:
+            f.write("\n".join(lines) + "\n")
+        # full colour detail while cropping, so slow moves glide by single pixels
+        close = (f"scale={sw}:{sh}:flags=lanczos,format=yuv444p,sendcmd=f=camera.txt,"
+                 f"crop@camera={tw}:{th}:0:0:exact=1,format=yuv420p,setsar=1")
+        if all(paths):
+            graph = f"[0:v]{sdr}{close}[v]"
+        else:
+            when = "+".join(f"gte(t,{s + zero:.4f})*lt(t,{e + zero:.4f})" for (s, e), p in zip(shots, paths) if p)
+            graph = (f"[0:v]{sdr}split[near][far];[near]{close}[close];[far]{_blur_fill(tw, th)}[wide];"
+                     f"[wide][close]overlay=enable='{when}'[v]")
+        _run(["-i", os.path.abspath(inp), "-filter_complex", graph] + whole, cwd=stage)
 
 
 def video_transform_rotate(inp, s, out_dir):
