@@ -87,6 +87,13 @@ class PdfcpuTests(unittest.TestCase):
             self.assertEqual(props["pages"], 2 * count)
             self.assertEqual(props["merged_files"], count)
 
+    def test_rotate_outside_document_fails(self):
+        res = self.invoke("document.pdf.rotate@1", settings={"pages": "5"})
+        self.assertIn("matches no page", res.get("error", {}).get("message", ""), res)
+        out = self.invoke("document.pdf.rotate@1", settings={"pages": "2,5"})["result"]["outputs"]["document"]
+        self.assertEqual(out["props"]["pages"], 2)
+        self.assertEqual(os.listdir(os.path.dirname(out["path"])).count("selection.pdf"), 0)
+
     def test_read_form_does_not_hide_pdf_errors(self):
         malformed = os.path.join(self.tmp, "broken.pdf")
         with open(malformed, "wb") as f:

@@ -89,6 +89,13 @@ def rotate(inp, s, out_dir):
     out = os.path.join(out_dir, "document.pdf")
     args = ["rotate"]
     if pages:
+        # rotate exits 0 when no page matches; trim writes an empty file for the same selection
+        probe = os.path.join(out_dir, "selection.pdf")
+        _run(["trim", "--pages", pages, "--", inp, probe], out_dir)
+        matched = os.path.getsize(probe)
+        os.remove(probe)
+        if not matched:
+            raise ValueError(f"page selection {pages!r} matches no page in this PDF")
         args += ["--pages", pages]
     args += ["--", inp, deg, out]
     _run(args, out_dir)
