@@ -69,6 +69,12 @@ class PdfcpuTests(unittest.TestCase):
         frm = self.invoke("document.pdf.read-form@1")
         self.assertEqual(frm["result"]["outputs"]["fields"]["props"]["field_count"], 0)
 
+    def test_text_the_font_cannot_draw_is_rejected(self):
+        for cap, key in (("document.pdf.watermark@1", "text"), ("document.pdf.page-numbers@1", "format")):
+            res = self.invoke(cap, settings={key: "Secret 机密"})
+            self.assertIn("机密", res.get("error", {}).get("message", ""), (cap, res))
+            self.assertIn("result", self.invoke(cap, settings={key: "Café “50 €”"}), cap)
+
     def test_merge_includes_only_requested_files(self):
         for extras, count in (("", 1), (SAMPLE_PDF, 2)):
             merged = self.invoke("document.pdf.merge@1", settings={"extra_pdfs": extras})
