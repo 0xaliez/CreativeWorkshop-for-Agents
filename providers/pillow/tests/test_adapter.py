@@ -11,7 +11,7 @@ import tempfile
 import unittest
 import zipfile
 
-from PIL import Image
+from PIL import Image, ImageCms
 
 ADAPTER = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src", "adapter.py")
 
@@ -287,6 +287,26 @@ class Adapter(unittest.TestCase):
         im = _open_copy(res["result"]["outputs"]["image"]["path"])
         self.assertGreater(im.width, 32)
         self.assertGreater(im.height, 32)
+
+    def test_compress_web_budget_preserves_png_transparent_colors(self):
+        settings = {"max_size_kb": 150, "strict_lossless": True}
+        srgb = ImageCms.ImageCmsProfile(ImageCms.createProfile("sRGB")).tobytes()
+        for mode, key, opaque, profile in (
+            ("RGB", (10, 20, 30), (40, 50, 60), None),
+            ("RGB", (10, 20, 30), (40, 50, 60), srgb),
+            ("L", 0, 40, None),
+            ("1", 0, 255, None),
+            ("I;16", 300, 400, None),
+        ):
+            with self.subTest(mode=mode, has_profile=bool(profile)):
+                image = Image.new(mode, (2, 1), key)
+                image.putpixel((1, 0), opaque)
+                image.save(self.rgba, transparency=key, icc_profile=profile)
+                out = self.invoke("image.compress.web-budget@1", settings)["result"]["outputs"]["image"]
+                result = _open_copy(out["path"]).convert("RGBA")
+                self.assertEqual(result.getchannel("A").tobytes(), bytes([0, 255]))
+                self.assertEqual(result.getpixel((1, 0)), image.convert("RGBA").getpixel((1, 0)))
+                self.assertTrue(out["props"]["has_alpha"])
 
     def test_compress_web_budget_stages_and_cap(self):
         import random
