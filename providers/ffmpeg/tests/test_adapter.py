@@ -13,8 +13,65 @@ import wave
 
 import imageio_ffmpeg
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src"))
+import camera  # noqa: E402
+
 ADAPTER = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src", "adapter.py")
 FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
+
+
+def face(path, start=0.0, end=4.0, size=60):
+    """A face whose middle is at path(t), seen eight times a second."""
+    times = [start + n / 8 for n in range(int((end - start) * 8) + 1)]
+    return [(t, path(t) - size / 2, path(t) + size / 2) for t in times]
+
+
+class CameraTests(unittest.TestCase):
+    """The picture is 1000 wide and the crop 300, so its left edge runs from 0 to 700."""
+
+    def plan(self, faces, shots=((0, 4),)):
+        return camera.plan(faces, list(shots), 1000, 300)
+
+    def at(self, path, t):
+        return next(a + (b - a) * (t - t0) / (t1 - t0) for (t0, a), (t1, b) in zip(path, path[1:]) if t0 <= t <= t1)
+
+    def test_a_person_who_sits_still_gets_a_still_camera(self):
+        path, = self.plan([face(lambda t: 500 + 8 * (-1) ** int(t * 8))])
+        self.assertEqual(len(path), 2)
+        self.assertEqual(path[0][1], path[1][1])
+        self.assertAlmostEqual(path[0][1], 350, delta=10)
+
+    def test_a_walker_stays_in_frame_and_the_camera_never_jerks(self):
+        path, = self.plan([face(lambda t: 200 + 150 * t)])
+        for n in range(1, 40):
+            left = self.at(path, n / 10)
+            self.assertTrue(left <= 200 + 15 * n - 30 and left + 300 >= 200 + 15 * n + 30, n / 10)
+            self.assertLess(abs(left - self.at(path, n / 10 - 0.1)), 25)
+
+    def test_the_camera_never_leaves_the_picture(self):
+        path, = self.plan([face(lambda t: 20 + 240 * t)])
+        self.assertTrue(all(0 <= x <= 700 for _, x in path))
+
+    def test_it_cuts_when_the_video_cuts(self):
+        first, second = self.plan([face(lambda t: 200, 0, 1.9), face(lambda t: 800, 2, 4)], [(0, 2), (2, 4)])
+        self.assertAlmostEqual(first[-1][1], 50, delta=1)
+        self.assertAlmostEqual(second[0][1], 650, delta=1)
+
+    def test_a_cut_that_changes_nothing_does_not_nudge_the_framing(self):
+        first, second = self.plan([face(lambda t: 500 if t < 2 else 510)], [(0, 2), (2, 4)])
+        self.assertEqual(first[-1][1], second[0][1])
+
+    def test_people_who_fit_share_the_frame(self):
+        path, = self.plan([face(lambda t: 420), face(lambda t: 580)])
+        self.assertAlmostEqual(path[0][1], 350, delta=1)
+
+    def test_people_who_do_not_fit_or_nobody_shows_the_whole_picture(self):
+        self.assertEqual(self.plan([face(lambda t: 100), face(lambda t: 900)]), [None])
+        self.assertEqual(self.plan([]), [None])
+
+    def test_someone_small_in_the_background_is_ignored(self):
+        path, = self.plan([face(lambda t: 300), face(lambda t: 900, size=20)])
+        self.assertAlmostEqual(path[0][1], 150, delta=1)
 
 
 class FFmpegAdapterTests(unittest.TestCase):
@@ -246,6 +303,34 @@ class FFmpegAdapterTests(unittest.TestCase):
             f.write("WEBVTT\n")
         res = self.run_with("video.subtitle.burn-in@1", {"video": self.video, "subtitle": empty})
         self.assertAlmostEqual(res["result"]["outputs"]["video"]["props"]["duration"], 2, delta=0.1)
+
+    def test_following_needs_to_know_where_the_faces_are(self):
+        for given in ({}, {"faces": self.srt}):
+            error = self.run_with("video.transform.reframe@1", {"video": self.video, **given}, {"mode": "follow"})
+            self.assertEqual(error["error"]["data"]["code"], "video.no-faces-given")
+
+    def test_following_points_the_crop_at_the_face_shot_by_shot(self):
+        """Left, then right, then nobody: a white square stands in for the face."""
+        clip, faces = os.path.join(self.tmp, "cuts.mp4"), os.path.join(self.tmp, "faces.json")
+        shot = "color={}:s=320x180:r=10:d=1,drawbox=x={}:y=80:w=20:h=20:c=white:t=fill"
+        subprocess.run([FFMPEG, "-y", "-f", "lavfi", "-i", shot.format("red", 40), "-f", "lavfi", "-i",
+                        shot.format("blue", 260), "-f", "lavfi", "-i", "color=green:s=320x180:r=10:d=1",
+                        "-filter_complex", "concat=n=3", "-pix_fmt", "yuv420p", clip], check=True, capture_output=True)
+        with open(faces, "w", encoding="utf-8") as f:
+            json.dump({"width": 320, "height": 180, "duration": 3.0, "faces": [
+                {"boxes": [[n / 10, 40 / 320, 80 / 180, 20 / 320, 20 / 180] for n in range(10)]},
+                {"boxes": [[1 + n / 10, 260 / 320, 80 / 180, 20 / 320, 20 / 180] for n in range(10)]}]}, f)
+        out = self.run_with("video.transform.reframe@1", {"video": clip, "faces": faces},
+                            {"mode": "follow", "width": 180})["result"]["outputs"]["video"]["path"]
+        raw = subprocess.run([FFMPEG, "-i", out, "-f", "rawvideo", "-pix_fmt", "gray", "-"], check=True,
+                             capture_output=True).stdout
+        frame = 180 * 320
+        self.assertEqual(len(raw), 30 * frame)
+        for n in list(range(20)):                                             # every frame, cuts included
+            row = raw[n * frame + 160 * 180:n * frame + 161 * 180]
+            lit = [x for x, v in enumerate(row) if v > 200]
+            self.assertAlmostEqual((lit[0] + lit[-1]) / 2, 89, delta=4, msg=f"frame {n}")
+        self.assertLess(max(raw[25 * frame:26 * frame]), 200)                 # nobody there: whole picture
 
     def test_a_silent_clip_gets_a_useful_answer(self):
         silent = os.path.join(self.tmp, "silent.mp4")
