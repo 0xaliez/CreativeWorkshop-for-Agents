@@ -331,6 +331,12 @@ class Adapter(unittest.TestCase):
         })
         self.assertIn("result", wm)
 
+    def test_palette_ignores_transparent_pixels(self):
+        image = Image.new("RGBA", (40, 20), (0, 0, 0, 0))
+        image.paste((220, 30, 30, 255), (0, 0, 10, 10))
+        out = self.invoke("image.analyze.palette@1", path=self.png("logo.png", image))
+        self.assertEqual(out["result"]["outputs"]["palette"]["props"]["colors"], ["#dc1e1e"])
+
     def test_histogram_palette_and_typeset_text(self):
         hist_out = self.invoke("image.analyze.histogram@1")["result"]["outputs"]["histogram"]
         with open(hist_out["path"], encoding="utf-8") as f:
