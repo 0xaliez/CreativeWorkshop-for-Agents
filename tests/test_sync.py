@@ -246,5 +246,59 @@ class SyncToolTests(unittest.TestCase):
         self.assertIn("/bin/echo hi", removed)
 
 
+@unittest.skipUnless(sys.platform.startswith("linux"), "Linux cron scheduler")
+class CronTests(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.run = self.enterContext(patch.object(sync.subprocess, "run"))
+        self.update = self.enterContext(patch.object(sync, "cmd_update"))
+        self.message = self.enterContext(patch("builtins.print"))
+        self.job = sync.build_cron_line(self.root) + "\n"
+
+    def test_read_errors_never_replace_the_schedule(self):
+        for command in (sync.cmd_install, sync.cmd_uninstall):
+            for error in (FileNotFoundError("crontab"), subprocess.CompletedProcess([], 1, "", "permission denied"),
+                          subprocess.CompletedProcess([], 1, "partial", "no crontab for user")):
+                with self.subTest(command=command.__name__, error=error):
+                    self.run.reset_mock()
+                    self.run.side_effect = [error]
+                    self.assertEqual(command(self.root), 1)
+                    self.run.assert_called_once()
+        self.update.assert_not_called()
+
+    def test_install_when_user_has_no_crontab(self):
+        self.run.side_effect = [subprocess.CompletedProcess([], 1, "", "no crontab for user\n"),
+                                subprocess.CompletedProcess([], 0, "", "")]
+        self.assertEqual(sync.cmd_install(self.root), 0)
+        self.assertEqual(self.run.call_args.kwargs["input"], self.job)
+
+    def test_unchanged_schedule_is_not_rewritten(self):
+        for command, current in ((sync.cmd_install, self.job), (sync.cmd_uninstall, "# unrelated job\n")):
+            with self.subTest(command=command.__name__):
+                self.run.reset_mock()
+                self.run.return_value = subprocess.CompletedProcess([], 0, current, "")
+                self.assertEqual(command(self.root), 0)
+                self.run.assert_called_once()
+                self.assertEqual(self.run.call_args.args[0], ["crontab", "-l"])
+
+    def test_write_errors_fail_install_and_uninstall(self):
+        for command in (sync.cmd_install, sync.cmd_uninstall):
+            with self.subTest(command=command.__name__):
+                old = sync.build_cron_line(self.root, interval_hours=4) + "\n"
+                self.run.side_effect = [subprocess.CompletedProcess([], 0, old, ""),
+                                        subprocess.CompletedProcess([], 1, "", "write failed")]
+                self.assertEqual(command(self.root), 1)
+                self.message.assert_called_with("Could not update crontab: write failed", file=sys.stderr)
+        self.update.assert_not_called()
+
+    def test_uninstall_keeps_other_jobs_and_comments(self):
+        other = "\n# creative-workshop-sync\n0 1 * * * /bin/echo hi # creative-workshop-sync\n"
+        other += self.job.rstrip() + "-other\n\n"
+        self.run.side_effect = [subprocess.CompletedProcess([], 0, other + self.job, ""),
+                                subprocess.CompletedProcess([], 0, "", "")]
+        self.assertEqual(sync.cmd_uninstall(self.root), 0)
+        self.assertEqual(self.run.call_args.kwargs["input"], other)
+
+
 if __name__ == "__main__":
     unittest.main()

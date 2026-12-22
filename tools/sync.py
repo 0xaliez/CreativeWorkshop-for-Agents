@@ -222,11 +222,50 @@ def build_cron_line(root=ROOT, interval_hours=6):
     return f'0 */{hours} * * * "{root / "bin" / "cw-sync"}" update --quiet {CRON_TAG}'
 
 
+def _is_sync_job(line):
+    pattern = r'0 \*/\d+ \* \* \* "[^"]*[/\\]bin[/\\]cw-sync" update --quiet ' + re.escape(CRON_TAG)
+    return re.fullmatch(pattern, line.strip()) is not None
+
+
 def update_crontab_text(existing_text, new_line=None):
-    lines = [ln for ln in (existing_text or "").splitlines() if CRON_TAG not in ln]
+    kept = "".join(line for line in existing_text.splitlines(keepends=True) if not _is_sync_job(line))
     if new_line:
-        lines.append(new_line)
-    return ("\n".join(lines).strip() + "\n") if lines else ""
+        if kept and not kept.endswith("\n"):
+            kept += "\n"
+        kept += new_line + "\n"
+    return kept
+
+
+def _crontab(root, text=None):
+    reading = text is None
+    result = subprocess.run(["crontab", "-l" if reading else "-"], cwd=root, input=text,
+                            capture_output=True, encoding="utf-8", errors="surrogateescape",
+                            env={**os.environ, "LC_ALL": "C"})
+    if result.returncode == 0:
+        return result.stdout
+    if reading and result.returncode == 1 and not result.stdout and re.fullmatch(
+            r"no crontab for \S+", result.stderr.strip()):
+        return ""
+    raise OSError(result.stderr.strip() or f"crontab exited with status {result.returncode}")
+
+
+def _update_cron_job(root, interval_hours=None):
+    try:
+        current = _crontab(root)
+        line = build_cron_line(root, interval_hours) if interval_hours else None
+        updated = update_crontab_text(current, line)
+        if updated != current:
+            _crontab(root, updated)
+    except OSError as exc:
+        print(f"Could not update crontab: {exc}", file=sys.stderr)
+        return 1
+    if line:
+        print(f"Installed cron job to check every {interval_hours} hours.")
+    elif updated != current:
+        print("Removed CreativeWorkshop cron sync job.")
+    else:
+        print("Background sync is not installed.")
+    return 0
 
 
 def _is_scheduled(root=ROOT):
@@ -235,8 +274,7 @@ def _is_scheduled(root=ROOT):
     if os.name == "nt":
         res = _run(["schtasks", "/Query", "/TN", WIN_TASK_NAME], cwd=root)
         return res.returncode == 0
-    res = _run(["crontab", "-l"], cwd=root)
-    return res.returncode == 0 and CRON_TAG in res.stdout
+    return any(_is_sync_job(line) for line in _crontab(root).splitlines())
 
 
 def cmd_install(root=ROOT, interval_hours=6):
@@ -271,15 +309,8 @@ def cmd_install(root=ROOT, interval_hours=6):
             print(f"Failed to register Scheduled Task: {(res.stderr or res.stdout).strip()}", file=sys.stderr)
             return 1
         print(f"Installed Windows Scheduled Task ({WIN_TASK_NAME}) to check every {interval_hours} hours.")
-    else:
-        existing = _run(["crontab", "-l"], cwd=root)
-        current = existing.stdout if existing.returncode == 0 else ""
-        updated = update_crontab_text(current, build_cron_line(root, interval_hours))
-        proc = subprocess.run(["crontab", "-"], input=updated, text=True, capture_output=True)
-        if proc.returncode != 0:
-            print(f"Failed to install cron job: {proc.stderr.strip()}", file=sys.stderr)
-            return 1
-        print(f"Installed cron job to check every {interval_hours} hours.")
+    elif _update_cron_job(root, min(23, interval_hours)):
+        return 1
 
     cmd_update(root=root, quiet=False)
     return 0
@@ -301,13 +332,7 @@ def cmd_uninstall(root=ROOT):
         else:
             print("Background sync is not installed.")
     else:
-        existing = _run(["crontab", "-l"], cwd=root)
-        if existing.returncode == 0 and CRON_TAG in existing.stdout:
-            updated = update_crontab_text(existing.stdout, None)
-            subprocess.run(["crontab", "-"], input=updated, text=True, capture_output=True)
-            print("Removed CreativeWorkshop cron sync job.")
-        else:
-            print("Background sync is not installed.")
+        return _update_cron_job(root)
     return 0
 
 
@@ -317,7 +342,10 @@ def cmd_status(root=ROOT):
     root = Path(root).resolve()
     branch = _git_branch(root)
     head = _git_head(root)
-    scheduled = _is_scheduled(root)
+    try:
+        scheduled = "installed" if _is_scheduled(root) else "not installed (run: bin/cw-sync install)"
+    except OSError as exc:
+        scheduled = f"unavailable ({exc})"
     gh_ok, gh_info = _gh_status(root)
     pending = find_pending_utility_files(root)
     last_log = "none yet"
@@ -328,7 +356,7 @@ def cmd_status(root=ROOT):
             last_log = lines[-1]
 
     print(f"Repo          : {branch} @ {head}")
-    print(f"Auto-sync     : {'installed (every 6h)' if scheduled else 'not installed (run: bin/cw-sync install)'}")
+    print(f"Auto-sync     : {scheduled}")
     print(f"Last sync log : {last_log}")
     print(f"GitHub CLI    : {'logged in (' + gh_info + ')' if gh_ok else gh_info}")
     print(f"New utilities : {len(pending)} file(s)" + (f" ({', '.join(pending[:5])})" if pending else ""))
