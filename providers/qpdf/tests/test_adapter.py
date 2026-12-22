@@ -7,6 +7,8 @@ import sys
 import tempfile
 import unittest
 
+import pikepdf
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 ADAPTER = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src", "adapter.py")
 SAMPLE_PDF = os.path.join(ROOT, "conformance", "fixtures", "document", "sample.pdf")
@@ -38,6 +40,30 @@ class QpdfTests(unittest.TestCase):
             "inputs": {"document": {"path": SAMPLE_PDF, "format": "pdf"}}, "output_dir": self.tmp,
         }})[0]["result"]["outputs"]["document"]
         self.assertEqual(flt["props"]["pages"], 2)
+
+    def test_flatten_keeps_values_without_appearance(self):
+        source = os.path.join(self.tmp, "form.pdf")
+        with pikepdf.new() as pdf:
+            pdf.add_blank_page()
+            font = pdf.make_indirect(pikepdf.Dictionary(
+                Type=pikepdf.Name.Font, Subtype=pikepdf.Name.Type1, BaseFont=pikepdf.Name.Helvetica))
+            widget = pdf.make_indirect(pikepdf.Dictionary(
+                Type=pikepdf.Name.Annot, Subtype=pikepdf.Name.Widget, FT=pikepdf.Name.Tx, F=4,
+                T=pikepdf.String("name"), V=pikepdf.String("Jane Doe"), Rect=[50, 700, 300, 720],
+                DA=pikepdf.String("/Helv 12 Tf 0 g")))
+            pdf.pages[0].obj.Annots = [widget]
+            pdf.Root.AcroForm = pikepdf.Dictionary(
+                Fields=[widget], NeedAppearances=True,
+                DR=pikepdf.Dictionary(Font=pikepdf.Dictionary(Helv=font)))
+            pdf.save(source)
+
+        flt = self.call({"method": "invoke", "params": {
+            "capability": "document.pdf.flatten@1", "settings": {},
+            "inputs": {"document": {"path": source, "format": "pdf"}}, "output_dir": self.tmp,
+        }})[0]["result"]["outputs"]["document"]
+        with pikepdf.open(flt["path"]) as pdf:
+            drawn = b"".join(x.read_bytes() for x in pdf.pages[0].obj.Resources.XObject.values())
+        self.assertIn(b"Jane Doe", drawn)
 
 
 if __name__ == "__main__":
