@@ -1,0 +1,9 @@
+recipe: font.preview.dark-banner-webp
+version: 1.0.0
+title: Make a dark background font preview banner
+summary: Render a line of white text in a font on a near-black background and save it as WebP.
+input: Font
+output: Image
+steps:
+  - font.render.text:     { text: "The quick brown fox jumps over the lazy dog", font_size: 72, color: "#ffffff", background: "#070707", padding: 40 }
+  - image.format.convert: { format: webp, quality: 90 }
