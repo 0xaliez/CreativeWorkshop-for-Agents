@@ -93,6 +93,28 @@ class StretchyStudioTests(unittest.TestCase):
             self.assertLess(abs(tip["x"] - hand["x"]) + abs(tip["y"] - hand["y"]), 0.15 * H)
         self.assertTrue(any(b["limb"] == "tail" for b in doc["bones"]))
 
+    def test_layer_masks_and_opacity_are_applied(self):
+        from PIL import Image
+        from psd_tools import PSDImage
+        from psd_tools.api.layers import PixelLayer
+        psd = PSDImage.new("RGBA", (64, 64))
+        for i, name in enumerate(("foot L", "hips", "torso", "head", "guide")):
+            psd.append(PixelLayer.frompil(Image.new("RGBA", (8, 8), (255, 0, 0, 255)), psd, name, 48 - 10 * i, 8))
+        mask = Image.new("L", (8, 8), 0)
+        mask.paste(255, (0, 0, 4, 8))
+        psd[3].create_mask(mask, top=psd[3].top, left=psd[3].left)    # head: right half masked out
+        psd[2].opacity = 128                                          # torso
+        psd[4].opacity = 0                                            # guide
+        path = os.path.join(self.tmp, "masked.psd")
+        psd.save(path)
+        rig = self.invoke(path)["result"]["outputs"]["rig"]
+        with zipfile.ZipFile(rig["path"]) as z:
+            doc = json.loads(z.read("rig.json"))
+            alpha = {layer["name"]: Image.open(z.open(layer["file"])).getchannel("A") for layer in doc["layers"]}
+        self.assertNotIn("guide", alpha)
+        self.assertEqual(alpha["head"].getbbox(), (0, 0, 4, 8))
+        self.assertEqual(alpha["torso"].getextrema(), (128, 128))
+
     def test_unnamed_layers_teach_the_fix(self):
         from PIL import Image
         from psd_tools import PSDImage
