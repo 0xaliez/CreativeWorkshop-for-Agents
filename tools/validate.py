@@ -65,6 +65,16 @@ for path in glob.glob(os.path.join(ROOT, "spec", "capabilities", "**", "*.yaml")
     for side in ("inputs", "outputs"):
         if sum(bool(p.get("primary")) for p in c[side].values()) != 1:
             problems.append(f"{c['capability']}: needs exactly one primary {side[:-1]}")
+    for name, rule in (c.get("settings") or {}).items():
+        if "default" not in rule:
+            continue
+        value, kind = rule["default"], rule.get("type")
+        types = {"number": (int, float), "integer": int, "boolean": bool, "string": str}.get(kind, object)
+        if (not isinstance(value, types) or (kind in ("number", "integer") and isinstance(value, bool))
+                or ("enum" in rule and value not in rule["enum"])
+                or ("minimum" in rule and value < rule["minimum"])
+                or ("maximum" in rule and value > rule["maximum"])):
+            problems.append(f"{c['capability']}: default {value!r} of {name} breaks its own type or limits")
 
 # 4. bindings point at real contracts with the right major version
 for path in glob.glob(os.path.join(ROOT, "providers", "*", "machine.yaml")):

@@ -496,6 +496,22 @@ class Credit(unittest.TestCase):
         self.assertIn("isn't credited yet", result.stdout)
 
 
+class Defaults(unittest.TestCase):
+    def test_validate_rejects_a_default_outside_the_settings_own_rules(self):
+        with validation_checkout() as root:
+            path = os.path.join(root, "spec", "capabilities", "image", "adjust", "apply-lut.yaml")
+            with open(path, encoding="utf-8") as f:
+                contract = yaml.safe_load(f)
+            for name, value in (("strength", 5.0), ("preset", "sepia"), ("lut_path", 1)):
+                contract["settings"][name]["default"] = value
+            with open(path, "w", encoding="utf-8") as f:
+                yaml.safe_dump(contract, f)
+            result = validate(root)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            for name in ("strength", "preset", "lut_path"):
+                self.assertIn(f"of {name} breaks", result.stdout)
+
+
 class Cache(unittest.TestCase):
     def test_failed_write_preserves_cached_results(self):
         with tempfile.TemporaryDirectory() as folder:
