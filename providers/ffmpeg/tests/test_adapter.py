@@ -479,6 +479,26 @@ class FFmpegAdapterTests(unittest.TestCase):
         bad = self.invoke("video.nope@1", "video", self.video)
         self.assertEqual(bad["error"]["data"]["code"], "provider.unsupported")
 
+    def test_mute_vp8_webm_copies_video_without_audio(self):
+        clip = os.path.join(self.tmp, "with audio.webm")
+        subprocess.run([
+            FFMPEG, "-v", "error", "-i", self.video, "-c:v", "libvpx", "-c:a", "libopus", clip,
+        ], check=True, capture_output=True)
+
+        res = self.invoke("video.audio.mute@1", "video", clip)
+        self.assertIn("result", res)
+        video = res["result"]["outputs"]["video"]
+        self.assertEqual(video["format"], "webm")
+        self.assertTrue(video["path"].endswith(".webm"))
+        self.assertFalse(video["props"]["has_audio"])
+
+        def picture_hash(path):
+            return subprocess.check_output([
+                FFMPEG, "-v", "error", "-i", path, "-map", "0:v:0", "-c:v", "copy", "-f", "hash", "-",
+            ])
+
+        self.assertEqual(picture_hash(video["path"]), picture_hash(clip))
+
 
 if __name__ == "__main__":
     unittest.main()
