@@ -36,7 +36,7 @@ def render_raster(inp, s, out_dir):
     height = int(s.get("height") or 0)
     zoom = float(s.get("zoom", 1.0))
 
-    kwargs = {"svg_path": inp}
+    kwargs = {"svg_path": inp, "dpi": 96}  # without it, sizes in mm/in/pt are rejected
     if width > 0:
         kwargs["width"] = width
     if height > 0:
