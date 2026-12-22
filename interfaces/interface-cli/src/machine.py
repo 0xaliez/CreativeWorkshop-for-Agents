@@ -186,6 +186,8 @@ class CLI:
             print(f"  {key:<14} {value}")
 
     def cmd_add(self, words, options):
+        if not words:
+            return self._fail({"code": "cli.usage", "message": "say which tool to add", "fix": "cw add pillow"})
         providers = {i["machine"]: i for b in self.registry.blocks() for i in b["implementations"] if i["kind"] == "provider"}
         for name in words:
             if name not in providers:
