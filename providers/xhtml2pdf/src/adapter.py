@@ -14,8 +14,11 @@ PROVIDER = "xhtml2pdf"
 
 def html_to_pdf(inp, s, out_dir):
     enc = str(s.get("encoding", "utf-8")).strip() or "utf-8"
-    with open(inp, encoding=enc, errors="replace") as f:
-        html_text = f.read()
+    try:
+        with open(inp, encoding=enc, errors="replace") as f:
+            html_text = f.read()
+    except LookupError:  # would otherwise be reported as an unimplemented capability
+        raise ValueError(f"unknown encoding {enc!r}, use a name such as utf-8, utf-16 or latin-1") from None
     out = os.path.join(out_dir, "document.pdf")
     with open(out, "wb") as dst:
         status = pisa.CreatePDF(html_text, dest=dst, encoding=enc)
