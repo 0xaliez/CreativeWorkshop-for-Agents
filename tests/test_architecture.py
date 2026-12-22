@@ -154,6 +154,11 @@ class Errors(unittest.TestCase):
                     self.assertEqual(error["code"], "recipe.invalid")
                     self.assertIn(f"duplicate key {key!r} on line {line}", error["message"])
 
+    def test_cli_add_without_a_tool_is_a_usage_error(self):
+        with contextlib.redirect_stderr(io.StringIO()) as err:
+            self.assertEqual(self.s["interface"].main(["add"]), 1)
+        self.assertIn("cli.usage", err.getvalue())
+
     def test_recipe_allows_merge_overrides_and_repeated_steps(self):
         with tempfile.TemporaryDirectory() as folder:
             path = os.path.join(folder, "overrides.yaml")
