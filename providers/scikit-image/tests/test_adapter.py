@@ -51,6 +51,16 @@ class ScikitImageTests(unittest.TestCase):
         pw = self.invoke("image.geometry.perspective@1", {"corners": "", "width": 120, "height": 80})["result"]["outputs"]["image"]
         self.assertEqual((pw["props"]["width"], pw["props"]["height"]), (120, 80))
 
+    def test_cmyk_jpeg_is_not_read_as_transparent(self):
+        path = os.path.join(self.tmp, "cmyk.jpg")
+        Image.new("RGB", (32, 32), (200, 40, 40)).convert("CMYK").save(path)
+        out = self.invoke("image.filter.denoise@1", path=path)["result"]["outputs"]["image"]["path"]
+        with Image.open(out) as im:
+            self.assertEqual(im.mode, "RGB")
+            red, green, blue = im.getpixel((16, 16))
+        self.assertGreater(red, 150)
+        self.assertLess(max(green, blue), 90)
+
     def test_flat_image_reports_finite_blur_score(self):
         path = os.path.join(self.tmp, "flat.png")
         Image.new("RGB", (32, 32)).save(path)
