@@ -38,6 +38,15 @@ class TestPiexifAdapter(unittest.TestCase):
                     if ext == "jpg":
                         self.assertEqual(result.info["dpi"], (300, 240))
 
+    def test_tiff_text_keeps_non_ascii_characters(self):
+        src = os.path.join(self.tmp.name, "scan.tif")
+        Image.new("RGB", (8, 8)).save(src)
+        tagged, _, _ = adapter._write_metadata(src, self.tmp.name, {"title": "Café 日本", "author": "José"})
+        with Image.open(tagged) as result:
+            tags = result.getexif()
+            for tag, expected in ((ExifTags.Base.DocumentName, "Café 日本"), (ExifTags.Base.Artist, "José")):
+                self.assertEqual(tags[tag].encode("latin-1").decode("utf-8"), expected)
+
     def test_cmyk_jpeg_replaces_existing_exif(self):
         src = os.path.join(self.tmp.name, "print.jpeg")
         exif = Image.Exif()
