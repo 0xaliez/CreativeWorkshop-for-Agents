@@ -1,5 +1,6 @@
 """scour provider: SVG minification, recoloring, and tight viewBox cropping."""
 import json
+import math
 import os
 import re
 import sys
@@ -143,39 +144,80 @@ def _path_points(d):
     return pts
 
 
+def _transform(value):
+    """A transform attribute as one (a, b, c, d, e, f) matrix."""
+    total = (1.0, 0.0, 0.0, 1.0, 0.0, 0.0)
+    for name, args in re.findall(r"(\w+)\s*\(([^)]*)\)", value or ""):
+        v = [float(n) for n in _NUM_RE.findall(args)]
+        if not v:
+            continue
+        m = (1.0, 0.0, 0.0, 1.0, 0.0, 0.0)
+        if name == "matrix" and len(v) == 6:
+            m = tuple(v)
+        elif name == "translate":
+            m = (1.0, 0.0, 0.0, 1.0, v[0], v[1] if len(v) > 1 else 0.0)
+        elif name == "scale":
+            m = (v[0], 0.0, 0.0, v[1] if len(v) > 1 else v[0], 0.0, 0.0)
+        elif name == "rotate":
+            cos, sin = math.cos(math.radians(v[0])), math.sin(math.radians(v[0]))
+            cx, cy = v[1:3] if len(v) > 2 else (0.0, 0.0)
+            m = (cos, sin, -sin, cos, cx - cos * cx + sin * cy, cy - sin * cx - cos * cy)
+        elif name == "skewX":
+            m = (1.0, 0.0, math.tan(math.radians(v[0])), 1.0, 0.0, 0.0)
+        elif name == "skewY":
+            m = (1.0, math.tan(math.radians(v[0])), 0.0, 1.0, 0.0, 0.0)
+        total = _compose(total, m)
+    return total
+
+
+def _compose(outer, inner):
+    a, b, c, d, e, f = outer
+    g, h, i, j, k, l = inner
+    return (a * g + c * h, b * g + d * h, a * i + c * j, b * i + d * j, a * k + c * l + e, b * k + d * l + f)
+
+
+def _walk(elem, matrix=(1.0, 0.0, 0.0, 1.0, 0.0, 0.0)):
+    matrix = _compose(matrix, _transform(elem.get("transform")))
+    yield elem, matrix
+    for child in elem:
+        yield from _walk(child, matrix)
+
+
+def _box(x0, y0, x1, y1):
+    return [(x0, y0), (x1, y0), (x0, y1), (x1, y1)]
+
+
 def _crop_svg(svg_text, padding):
     root = ET.fromstring(svg_text)
     xs, ys = [], []
-    for elem in root.iter():
+    for elem, (a, b, c, d, e, f) in _walk(root):
         tag = elem.tag.split("}")[-1].lower()
+        pts = []
         if tag == "rect":
             x, y = _f(elem.attrib.get("x")), _f(elem.attrib.get("y"))
             w, h = _f(elem.attrib.get("width")), _f(elem.attrib.get("height"))
             if w > 0 and h > 0:
-                xs.extend([x, x + w])
-                ys.extend([y, y + h])
+                pts = _box(x, y, x + w, y + h)
         elif tag == "circle":
             cx, cy, r = _f(elem.attrib.get("cx")), _f(elem.attrib.get("cy")), _f(elem.attrib.get("r"))
             if r > 0:
-                xs.extend([cx - r, cx + r])
-                ys.extend([cy - r, cy + r])
+                pts = _box(cx - r, cy - r, cx + r, cy + r)
         elif tag == "ellipse":
             cx, cy = _f(elem.attrib.get("cx")), _f(elem.attrib.get("cy"))
             rx, ry = _f(elem.attrib.get("rx")), _f(elem.attrib.get("ry"))
             if rx > 0 and ry > 0:
-                xs.extend([cx - rx, cx + rx])
-                ys.extend([cy - ry, cy + ry])
+                pts = _box(cx - rx, cy - ry, cx + rx, cy + ry)
         elif tag == "line":
-            xs.extend([_f(elem.attrib.get("x1")), _f(elem.attrib.get("x2"))])
-            ys.extend([_f(elem.attrib.get("y1")), _f(elem.attrib.get("y2"))])
+            pts = [(_f(elem.attrib.get("x1")), _f(elem.attrib.get("y1"))),
+                   (_f(elem.attrib.get("x2")), _f(elem.attrib.get("y2")))]
         elif tag in ("polygon", "polyline"):
             nums = [float(n) for n in _NUM_RE.findall(elem.attrib.get("points", ""))]
-            xs.extend(nums[0::2])
-            ys.extend(nums[1::2])
+            pts = list(zip(nums[0::2], nums[1::2]))
         elif tag == "path":
-            for px, py in _path_points(elem.attrib.get("d", "")):
-                xs.append(px)
-                ys.append(py)
+            pts = _path_points(elem.attrib.get("d", ""))
+        for px, py in pts:
+            xs.append(round(a * px + c * py + e, 9) + 0.0)  # no "-3e-16" after a rotate
+            ys.append(round(b * px + d * py + f, 9) + 0.0)
     if xs and ys:
         min_x, max_x = min(xs) - padding, max(xs) + padding
         min_y, max_y = min(ys) - padding, max(ys) + padding
