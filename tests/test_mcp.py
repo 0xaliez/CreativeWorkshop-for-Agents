@@ -58,6 +58,11 @@ class Protocol(unittest.TestCase):
         for params in ([1], {"name": []}, {"name": "search", "arguments": []}):
             self.assertEqual(self.mcp.handle(request(4, "tools/call", params))["error"]["code"], -32602)
 
+    def test_workspace_setting_expands_home(self):
+        deps = (self.mcp.pipeline, self.mcp.registry, self.mcp.runtime)
+        server = type(self.mcp)(*deps, workspace=os.path.join("~", "project"))
+        self.assertEqual(server.workspace, os.path.realpath(os.path.expanduser(os.path.join("~", "project"))))
+
 
 class Tools(unittest.TestCase):
     @classmethod
