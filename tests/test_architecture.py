@@ -95,6 +95,15 @@ class Pyramid(unittest.TestCase):
                          ["image.adjust.invert", "image.filter.blur", "image.analyze.properties"])
         self.assertEqual(steps[-1]["out_type"], "Data")
 
+    def test_cli_search_ranks_format_conversions_first(self):
+        for query, expected in (("PNG to JPG", "image.format.convert"), ("tif to webp", "image.format.convert"),
+                                ("wav to mp3", "audio.format.convert"), ("pdf to png", "document.render.pages"),
+                                ("mp4 to gif", "video.format.to-animation"), ("convert MP4 into WebP", "video.format.to-animation"),
+                                ("SVG to PNG", "vector.render.raster"), ("MP4 to MP3", "video.audio.extract")):
+            with self.subTest(query=query), contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(self.s["interface"].main(["search", query]), 0)
+                self.assertIn(expected, out.getvalue().splitlines()[0])
+
     def test_cli_chain_examples_compile(self):
         for block in self.s["registry"].blocks():
             with self.subTest(block=block["id"]), contextlib.redirect_stdout(io.StringIO()) as out:

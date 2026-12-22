@@ -82,6 +82,8 @@ class Tools(unittest.TestCase):
         data, _ = self.call("search", out_type="Vector")
         self.assertTrue(data["blocks"])
         self.assertTrue(all(b["output"] == "Vector" for b in data["blocks"]))
+        data, _ = self.call("search", query="PNG to JPG", limit=1)
+        self.assertEqual([b["id"] for b in data["blocks"]], ["image.format.convert"])
 
     def test_describe_shows_settings_and_hides_tools_by_default(self):
         data, error = self.call("describe", block="image.filter.blur")

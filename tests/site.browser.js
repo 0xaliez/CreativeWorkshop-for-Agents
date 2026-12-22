@@ -17,6 +17,17 @@ async function check() {
     const ids = await page.locator("details").evaluateAll(rows => rows.map(row => row.dataset.id));
     assert.deepEqual(ids.sort(), utilities.map(item => item.id).sort());
 
+    const working = page.locator("details:has(.working)");
+    await working.evaluateAll(rows => rows.forEach(row => row.open = true));
+    await page.waitForFunction(n => document.querySelectorAll("details pre").length === n, await working.count());
+    for (const mode of ["first", "windows", "local"]) {
+      await page.locator(`[data-mode="${mode}"]`).first().click();
+      for (const code of await working.locator("pre").allTextContents()) {
+        assert.match(code, / (run [\w.-]+ [\w.-]+\.\w+|describe document\.pdf\.(en|de)crypt)$/, code);
+      }
+    }
+    await working.evaluateAll(rows => rows.forEach(row => row.open = false));
+
     await page.setViewportSize({ width: 375, height: 800 });
     await page.click('[data-status="working"]');
     await page.selectOption("#task", "edit");
@@ -39,6 +50,12 @@ async function check() {
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
     }
     for (const [id, file] of Object.entries({
+      "animation.character.rig-after-effects": "character.psd",
+      "animation.rig-2d.from-layers": "character.psd",
+      "animation.rig-2d.after-effects": "character.rig",
+      "animation.rig-2d.find-joints": "character.rig",
+      "image.layers.to-psd": "character.ai",
+      "image.format.convert": "photo.png",
       "document.convert.markdown-to-pdf": "article.md",
       "document.convert.html-to-pdf": "page.html",
       "document.convert.office-format": "sheet.xlsx",
@@ -49,6 +66,20 @@ async function check() {
       const code = await page.textContent(`details[data-id="${id}"][open] pre`);
       assert.ok(code.endsWith(`run ${id} ${file}`), code);
     }
+
+    await page.click("#clear-filters");
+    await page.getByRole("button", { name: "PNG to JPG" }).click();
+    await page.locator("summary").first().click();
+    const convert = page.locator('details[data-id="image.format.convert"][open]');
+    for (const mode of ["first", "windows", "local", "ai"]) {
+      await convert.locator(`[data-mode="${mode}"]`).click();
+      const code = await convert.locator("pre").textContent();
+      assert.match(code, mode === "ai" ? /--format jpeg/ : /run image\.format\.convert photo\.png --format jpeg$/);
+    }
+    await page.fill("#q", "convert PNG into JPG");
+    await page.press("#q", "Enter");
+    await convert.locator('[data-mode="local"]').click();
+    assert.match(await convert.locator("pre").textContent(), /run image\.format\.convert photo\.png --format jpeg$/);
 
     let failOnce = true;
     await page.route("**/data/utilities.json", route => {
