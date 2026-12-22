@@ -52,6 +52,23 @@ class Adapter(unittest.TestCase):
                           "inputs": {"image": {"path": path or self.rgba, "format": "png"}},
                           "output_dir": self.dir}})[0]
 
+    def test_palette_and_cmyk_images_can_be_edited(self):
+        stripes = Image.new("L", (8, 8), 0)
+        stripes.paste(255, (0, 0, 8, 1))
+        stripes.paste(255, (0, 2, 8, 3))
+        palette = self.png("palette.png", stripes.convert("P"))
+        cmyk = os.path.join(self.dir, "print.jpg")
+        Image.new("CMYK", (8, 8), (0, 255, 255, 0)).save(cmyk)
+        for path in (palette, cmyk):
+            for capability, settings in (("image.filter.blur@1", {"radius": 1}),
+                                         ("image.filter.sharpen@1", {}),
+                                         ("image.geometry.crop@1", {"box": "0,0,4,4"}),
+                                         ("image.format.convert@1", {"format": "png", "quality": 90})):
+                with self.subTest(path=os.path.basename(path), capability=capability):
+                    self.assertIn("result", self.invoke(capability, settings, path=path))
+        out = self.invoke("image.geometry.resize@1", {"width": 3}, path=palette)["result"]["outputs"]["image"]
+        self.assertNotIn(_open_copy(out["path"]).convert("L").getpixel((1, 0)), (0, 255))
+
     def test_describe_lists_bindings(self):
         result = self.call({"method": "describe"})[0]["result"]
         self.assertEqual(result["provider"], "pillow")
