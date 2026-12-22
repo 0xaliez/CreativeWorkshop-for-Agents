@@ -253,6 +253,15 @@ class RealStdio(unittest.TestCase):
         finally:
             shutil.rmtree(work)
 
+    def test_lone_surrogate_does_not_stop_the_server(self):
+        script = [request(1, "tools/call", {"name": "describe", "arguments": {"block": "\ud800"}}), request(2, "ping")]
+        done = subprocess.run([sys.executable, os.path.join(ROOT, "assembly", "compose.py")],
+                              env={**os.environ, "CW_ASSEMBLY": ASSEMBLY}, capture_output=True, text=True,
+                              input="\n".join(json.dumps(m) for m in script) + "\n", encoding="utf-8", timeout=300)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        replies = [json.loads(line) for line in done.stdout.splitlines()]
+        self.assertEqual([r["id"] for r in replies], [1, 2])
+
 
 if __name__ == "__main__":
     unittest.main()
