@@ -70,6 +70,8 @@ def extract_pages(inp, s, out_dir):
     pages = str(s.get("pages", "1")).strip()
     out = os.path.join(out_dir, "document.pdf")
     _run(["trim", "--pages", pages, "--", inp, out], out_dir)
+    if os.path.getsize(out) == 0:  # pdfcpu exits 0 when no page matches
+        raise ValueError(f"page selection {pages!r} matches no page in this PDF")
     return _doc_out(out, out_dir)
 
 
