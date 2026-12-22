@@ -125,7 +125,7 @@ def convert_values(params):
         "input": text,
         "space": s["space"],
         "values": values,
-        "css": target.to_string(),
+        "css": target.to_string(fit=s["mapping"]),
         "hex": _hex(rgb),
         "rgb": rgb,
         "in_srgb_gamut": source.in_gamut("srgb"),

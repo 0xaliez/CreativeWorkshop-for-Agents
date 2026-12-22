@@ -54,6 +54,14 @@ class Adapter(unittest.TestCase):
 
     # ------------------------------------------------------------ protocol
 
+    def test_css_follows_the_gamut_mapping(self):
+        path = self.write("color.json", {"color": "oklch(70% 0.4 150)"})
+        for mapping, green in (("clip", "213.86"), ("oklch-chroma", "193.")):
+            with self.subTest(mapping=mapping):
+                out = self.output("color.convert.values@1", {"space": "srgb", "mapping": mapping},
+                                  path, "color", "converted")
+                self.assertIn(f"rgb(0 {green}", self.read(out)["css"])
+
     def test_describe_lists_bindings(self):
         result = self.call({"method": "describe"})[0]["result"]
         self.assertEqual(result["provider"], "coloraide")
