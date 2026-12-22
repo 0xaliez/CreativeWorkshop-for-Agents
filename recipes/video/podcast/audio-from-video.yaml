@@ -1,0 +1,8 @@
+recipe: video.podcast.audio-from-video
+version: 1.0.0
+summary: Extract a video's audio to WAV, reduce background noise, trim silence, and normalize loudness for podcast listening.
+input: Video
+output: Audio
+steps:
+  - video.audio.extract: { format: wav }
+  - audio.podcast.clean-and-loud: {}
