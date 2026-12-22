@@ -4,6 +4,7 @@ import os
 import sys
 import tempfile
 import unittest
+import zipfile
 
 import openpyxl
 
@@ -50,6 +51,18 @@ class TestMarkitdownAdapter(unittest.TestCase):
         with self.assertRaisesRegex(KeyError, "Missing"):
             self.convert(self.xlsx, "csv", "Missing")
         self.assertIn("Private", adapter._extract_markdown(self.xlsx))
+
+    def test_reads_cells_outside_a_stale_sheet_size(self):
+        path = os.path.join(self.tmp.name, "stale.xlsx")
+        with zipfile.ZipFile(self.xlsx) as source, zipfile.ZipFile(path, "w") as target:
+            for name in source.namelist():
+                data = source.read(name)
+                if name.endswith("sheet1.xml"):
+                    data = data.replace(b'<dimension ref="A1:B3"', b'<dimension ref="A1"')
+                target.writestr(name, data)
+        _, rows = adapter._load_tabular(path)
+        self.assertEqual(rows, [["Name", "Cost"], ["Banner", 25], ["Icon", 5]])
+        self.assertIn("| Banner | 25 |", adapter._extract_markdown(path))
 
     def test_tabular_conversion_does_not_change_or_drop_cells(self):
         path = os.path.join(self.tmp.name, "table.csv")
