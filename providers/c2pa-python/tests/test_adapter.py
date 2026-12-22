@@ -93,6 +93,17 @@ class TestC2paAdapter(unittest.TestCase):
         self.assertTrue(rep1["has_manifest"])
         self.assertEqual(rep1["title"], "Studio Render")
 
+    def test_sign_follows_the_content_not_the_extension(self):
+        mislabeled = os.path.join(self.tmp.name, "photo.jpg")
+        shutil.copyfile(self.png, mislabeled)
+        signed = adapter.invoke({
+            "capability": "media.provenance.sign@1",
+            "inputs": {"file": {"path": mislabeled}},
+            "settings": {},
+            "output_dir": self.tmp.name,
+        })["outputs"]["file"]
+        self.assertEqual((signed["format"], signed["props"]["width"]), ("png", 16))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -37,6 +37,18 @@ def _mime_for(path):
     return guessed or "application/octet-stream", ext or "bin"
 
 
+def _actual_ext(path):
+    with open(path, "rb") as f:
+        head = f.read(12)
+    if head.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "png"
+    if head.startswith(b"\xff\xd8\xff"):
+        return "jpg"
+    if head[:4] == b"RIFF" and head[8:12] == b"WEBP":
+        return "webp"
+    return None
+
+
 def _ephemeral_cert_and_key():
     now = datetime.datetime.now(datetime.timezone.utc)
     ca_key = ec.generate_private_key(ec.SECP256R1())
@@ -149,6 +161,9 @@ def invoke(params):
                                        "props": {"has_manifest": payload["has_manifest"]}}}}
 
     if cap == "media.provenance.sign@1":
+        actual = _actual_ext(src)
+        if actual and _MIME_MAP[actual] != mime:  # e.g. a JPEG saved as .png
+            mime, ext = _MIME_MAP[actual], actual
         cert_path = str(s.get("cert_path", "")).strip()
         key_path = str(s.get("key_path", "")).strip()
         if bool(cert_path) != bool(key_path):
