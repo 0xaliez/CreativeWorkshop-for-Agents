@@ -1,4 +1,5 @@
 """fontTools provider: speaks provider-protocol@1 for font conversion, subsetting, inspection, and SVG export."""
+import io
 import json
 import os
 import sys
@@ -183,16 +184,22 @@ def convert_outlines(inp, s, out_dir):
             return {"font": {"path": out, "format": target,
                              "props": {"format": target, "glyphs": glyphs, "converted": False,
                                        "bytes": os.path.getsize(out)}}}
+        if "fvar" in font:
+            from fontTools.varLib import instancer
+            instancer.instantiateVariableFont(font, {}, inplace=True, static=True)
+        if target == "otf" and font.getGlyphOrder()[0] != ".notdef":
+            # CFF requires the first glyph to be named .notdef; reload without names to get it.
+            font["post"].formatType = 3.0
+            buf = io.BytesIO()
+            font.flavor = None
+            font.save(buf)
+            font = TTFont(buf)
         gs = font.getGlyphSet()
         order = font.getGlyphOrder()
-        upm = int(font["head"].unitsPerEm) if "head" in font else 1000
-        cmap = font.getBestCmap() or {}
-        hmtx = dict(font["hmtx"].metrics)
-        asc = int(font["hhea"].ascent) if "hhea" in font else round(upm * 0.8)
-        desc = int(font["hhea"].descent) if "hhea" in font else -round(upm * 0.2)
-        family = _name(font, 1) or "Font"
-        style = _name(font, 2) or "Regular"
-        ps_name = "".join(c for c in f"{family}-{style}" if c.isalnum() or c == "-")[:63] or "Font-Regular"
+        upm = int(font["head"].unitsPerEm)
+        hmtx = font["hmtx"]
+        # Only the outline tables are replaced, so layout, naming and metrics survive.
+        fb = FontBuilder(font=font)
 
         if target == "otf":
             charstrings = {}
@@ -201,11 +208,18 @@ def convert_outlines(inp, s, out_dir):
                 pen = Qu2CuPen(t2, max_err=tol, all_cubic=True)
                 gs[gname].draw(pen)
                 charstrings[gname] = t2.getCharString()
-            fb = FontBuilder(upm, isTTF=False)
-            fb.setupGlyphOrder(order)
-            fb.setupCharacterMap(cmap)
-            fb.setupCFF(psName=ps_name, fontInfo={"FullName": f"{family} {style}"},
+            family = _name(font, 1) or "Font"
+            style = _name(font, 2) or "Regular"
+            ps_name = "".join(c for c in f"{family}-{style}" if c.isalnum() or c == "-")[:63] or "Font-Regular"
+            for tag in ("glyf", "loca", "fpgm", "prep", "cvt ", "gasp", "hdmx", "LTSH", "VDMX", "DSIG"):
+                if tag in font:
+                    del font[tag]
+            fb.isTTF = False
+            font.sfntVersion = "OTTO"
+            fb.setupCFF(psName=ps_name, fontInfo={"FullName": f"{family} {style}",
+                                                  "FontMatrix": [1 / upm, 0, 0, 1 / upm, 0, 0]},
                         charStringsDict=charstrings, privateDict={})
+            fb.setupMaxp()
         else:
             glyf = {}
             for gname in order:
@@ -213,17 +227,20 @@ def convert_outlines(inp, s, out_dir):
                 pen = Cu2QuPen(tt, max_err=tol, reverse_direction=True)
                 gs[gname].draw(pen)
                 glyf[gname] = tt.glyph()
-            fb = FontBuilder(upm, isTTF=True)
-            fb.setupGlyphOrder(order)
-            fb.setupCharacterMap(cmap)
+            for tag in ("CFF ", "CFF2", "VORG", "DSIG"):
+                if tag in font:
+                    del font[tag]
+            fb.isTTF = True
+            font.sfntVersion = "\x00\x01\x00\x00"
             fb.setupGlyf(glyf)
+            for gname, glyph in font["glyf"].glyphs.items():
+                hmtx[gname] = (hmtx[gname][0], getattr(glyph, "xMin", 0))
+            fb.setupMaxp()
+            post = font["post"]
+            post.formatType, post.extraNames, post.mapping = 2.0, [], {}
 
-        fb.setupHorizontalMetrics(hmtx)
-        fb.setupHorizontalHeader(ascent=asc, descent=desc)
-        fb.setupNameTable({"familyName": family, "styleName": style})
-        fb.setupOS2()
-        fb.setupPost()
-        fb.save(out)
+        font.flavor = None
+        font.save(out)
         glyphs = len(order)
     return {"font": {"path": out, "format": target,
                      "props": {"format": target, "glyphs": glyphs, "converted": True,
