@@ -18,6 +18,7 @@
 [![skills.sh](https://img.shields.io/badge/skills.sh-npx%20skills%20add-10B981.svg?style=flat-square)](#for-developers-and-ai-agent-power-users)
 [![Discord Community](https://img.shields.io/badge/Discord-Join%20Community-5865F2.svg?style=flat-square&logo=discord&logoColor=white)](https://discord.gg/ETFn9MzWvG)
 [![Open Source Graphics & Creative Tools](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fimagine-art.github.io%2FCreativeWorkshop-for-Agents%2Fdata%2Fstats.json&query=%24.badge&label=Live%20Tools&color=8B6BFF&style=flat-square)](https://imagine-art.github.io/CreativeWorkshop-for-Agents/)
+[![M8ven Score](https://m8ven.ai/badge/mcp/imagine-art/creativeworkshop-for-agents)](https://m8ven.ai/mcp/imagine-art/creativeworkshop-for-agents?s=readme)
 
 <h3><a href="https://imagine-art.github.io/CreativeWorkshop-for-Agents/">Explore the Complete Graphics & Creative Catalog →</a></h3>
 
