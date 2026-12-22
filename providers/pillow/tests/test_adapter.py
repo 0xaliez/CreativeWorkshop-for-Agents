@@ -5,6 +5,7 @@
 import io
 import json
 import os
+import random
 import shutil
 import subprocess
 import sys
@@ -376,9 +377,18 @@ class Adapter(unittest.TestCase):
                 self.assertEqual(result.getpixel((1, 0)), image.convert("RGBA").getpixel((1, 0)))
                 self.assertTrue(out["props"]["has_alpha"])
 
-    def test_compress_web_budget_stages_and_cap(self):
-        import random
+    def test_compress_web_budget_rejects_impossible_target(self):
+        image = Image.new("RGB", (48, 48), "blue")
+        image.putalpha(Image.frombytes("L", image.size, random.Random(42).randbytes(48 * 48)))
+        response = self.invoke("image.compress.web-budget@1", {"max_size_kb": 1}, self.png("noise.png", image))
+        self.assertNotIn("result", response)
+        error = response["error"]["data"]
+        self.assertIn("1 KB", error["message"])
+        self.assertIn("max_size_kb", error["fix"])
+        self.assertIn("dimensions", error["fix"])
+        self.assertFalse(any(name.endswith(".webp") for name in os.listdir(self.dir)))
 
+    def test_compress_web_budget_stages_and_cap(self):
         # Stage 1: small solid image fits losslessly under budget and strips opaque alpha
         opaque_rgba = self.png("opaque.png", Image.new("RGBA", (64, 32), (25, 120, 210, 255)))
         s1 = self.invoke("image.compress.web-budget@1", {"max_size_kb": 150, "strict_lossless": False}, opaque_rgba)
@@ -402,6 +412,7 @@ class Adapter(unittest.TestCase):
         # strict_lossless skips Stage 3 even when over cap
         strict = self.invoke("image.compress.web-budget@1", {"max_size_kb": 1, "strict_lossless": True}, noisy_path)
         self.assertEqual(strict["result"]["outputs"]["image"]["props"]["stage"], 1)
+        self.assertFalse(strict["result"]["outputs"]["image"]["props"]["under_budget"])
 
         # Real transparency is preserved
         alpha_out = self.invoke("image.compress.web-budget@1", {"max_size_kb": 150, "strict_lossless": False})

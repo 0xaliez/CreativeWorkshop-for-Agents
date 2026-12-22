@@ -1,0 +1,8 @@
+recipe: video.preview.poster-webp
+version: 1.0.0
+summary: Pick a representative frame from a video, scale it to 1280 px wide and save it as a WebP poster under 120 KB.
+input: Video
+output: Image
+steps:
+  - video.frames.thumbnail:    { time: -1, width: 1280 }
+  - image.compress.web-budget: { max_size_kb: 120 }

@@ -983,6 +983,10 @@ def _encode_webp_bytes(img, **webp_kwargs):
     return buf.getvalue()
 
 
+class WebPBudgetError(ValueError):
+    pass
+
+
 def compress_web_budget(image_ref, s, output_dir):
     """3-stage hybrid WebP optimizer: exact lossless -> alpha-cleaned lossless -> binary-search KB cap."""
     file_path = image_ref["path"]
@@ -1013,7 +1017,6 @@ def compress_web_budget(image_ref, s, output_dir):
     if len(webp_bytes) > max_size_bytes and not strict_lossless:
         low, high = 1, 100
         best_bytes = None
-        best_q = 1
         while low <= high:
             mid_q = (low + high) // 2
             candidate = _encode_webp_bytes(
@@ -1026,10 +1029,7 @@ def compress_web_budget(image_ref, s, output_dir):
             else:
                 high = mid_q - 1
         if best_bytes is None:
-            best_bytes = _encode_webp_bytes(
-                img, lossless=False, quality=1, method=6, alpha_quality=100
-            )
-            best_q = 1
+            raise WebPBudgetError(f"Could not fit the WebP within {max_size_kb} KB at {img.width}x{img.height}.")
         webp_bytes = best_bytes
         mode_used = f"Stage 3: BinarySearch (Q={best_q})"
         stage_num = 3
@@ -1198,6 +1198,9 @@ def main():
         except LookupError as exc:
             response = _error(request_id, "provider.unsupported",
                               f"pillow does not implement {exc}", "check the bindings in machine.yaml")
+        except WebPBudgetError as exc:
+            response = _error(request_id, "provider.failed", str(exc),
+                              "increase max_size_kb or reduce the image dimensions")
         except Exception as exc:  # the provider must never crash the caller
             response = _error(request_id, "provider.failed", f"{type(exc).__name__}: {exc}",
                               "check that the input file is valid and settings are in range")
