@@ -84,7 +84,7 @@ class ToolError(Exception):
 class MCP:
     def __init__(self, pipeline, registry, runtime, workspace=None):
         self.pipeline, self.registry, self.runtime = pipeline, registry, runtime
-        self.workspace = os.path.realpath(workspace or os.environ.get("CW_WORKSPACE") or os.getcwd())
+        self.workspace = os.path.realpath(os.path.expanduser(workspace or os.environ.get("CW_WORKSPACE") or os.getcwd()))
         self.handlers = {"search": self.search, "describe": self.describe, "plan": self.plan,
                          "run": self.run, "inspect": self.inspect}
 
