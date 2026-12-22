@@ -7,6 +7,8 @@ import sys
 import tempfile
 import unittest
 
+from PIL import Image
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 ADAPTER = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src", "adapter.py")
 IMG = os.path.join(ROOT, "conformance", "fixtures", "image", "landscape.png")
@@ -48,6 +50,16 @@ class ColourScienceTests(unittest.TestCase):
             "inputs": {"image": {"path": IMG, "format": "png"}}, "output_dir": tempfile.mkdtemp(dir=self.tmp),
         }})[0]["result"]["outputs"]["image"]
         self.assertEqual((img["props"]["width"], img["props"]["height"]), (480, 320))
+
+    def test_apply_lut_scales_16_bit_grays(self):
+        photo = os.path.join(self.tmp, "deep.png")
+        Image.new("I;16", (8, 8), 20000).save(photo)  # 78 in 8-bit
+        out = self.call({"method": "invoke", "params": {
+            "capability": "image.adjust.apply-lut@1", "settings": {"preset": "identity"},
+            "inputs": {"image": {"path": photo, "format": "png"}}, "output_dir": self.tmp,
+        }})[0]["result"]["outputs"]["image"]
+        with Image.open(out["path"]) as result:
+            self.assertEqual(result.getpixel((4, 4)), (78, 78, 78))
 
     def test_invalid_spec_cannot_silently_produce_a_lut(self):
         requests = []
