@@ -285,6 +285,16 @@ AUDIO_CODECS = {
 }
 
 
+def _encode_lossy(args, codec, bitrate, out):
+    try:
+        _run(args + ["-b:a", bitrate, out])
+    except RuntimeError:
+        # libvorbis refuses bitrates that are too high for the sample rate and channel count: step down.
+        if codec != "libvorbis" or not bitrate.endswith("k") or float(bitrate[:-1]) <= 32:
+            raise
+        _encode_lossy(args, codec, f"{int(float(bitrate[:-1]) * 0.75)}k", out)
+
+
 def audio_format_convert(inp, s, out_dir):
     fmt = s.get("format", "mp3")
     bitrate = str(s.get("bitrate", "192k"))
@@ -292,9 +302,9 @@ def audio_format_convert(inp, s, out_dir):
     out = os.path.join(out_dir, f"audio.{fmt}")
     args = ["-i", inp, "-vn", "-c:a", codec]
     if lossy:
-        args += ["-b:a", bitrate]
-    args.append(out)
-    _run(args)
+        _encode_lossy(args, codec, bitrate, out)
+    else:
+        _run(args + [out])
     return {"audio": _audio_out(out, fmt)}
 
 
@@ -429,9 +439,9 @@ def video_audio_extract(inp, s, out_dir):
     out = os.path.join(out_dir, f"audio.{fmt}")
     args = ["-i", inp, "-vn", "-c:a", codec]
     if lossy:
-        args += ["-b:a", "192k"]
-    args.append(out)
-    _run(args)
+        _encode_lossy(args, codec, "192k", out)
+    else:
+        _run(args + [out])
     return {"audio": _audio_out(out, fmt)}
 
 
