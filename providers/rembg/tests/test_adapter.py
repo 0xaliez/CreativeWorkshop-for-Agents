@@ -56,6 +56,19 @@ class TestRembgAdapter(unittest.TestCase):
             self.assertGreater(crop.width, 0)
             self.assertAlmostEqual(crop.width / crop.height, 1.0, delta=0.05)
 
+    def test_exif_rotation_is_applied(self):
+        path = os.path.join(self.tmp.name, "phone.jpg")
+        exif = Image.Exif()
+        exif[0x0112] = 6  # stored landscape, displayed portrait
+        Image.new("RGB", (80, 40), (200, 200, 200)).save(path, exif=exif)
+        for cap, key in (("image.background.remove@1", "image"), ("image.segment.subject@1", "mask"),
+                         ("image.geometry.crop-to-subject@1", "image")):
+            with self.subTest(cap=cap):
+                res = adapter.invoke({"capability": cap, "inputs": {"image": {"path": path, "format": "jpeg"}},
+                                      "settings": {"padding": 0.5}, "output_dir": self.tmp.name})
+                with Image.open(res["outputs"][key]["path"]) as out:
+                    self.assertGreater(out.height, out.width)
+
 
 if __name__ == "__main__":
     unittest.main()
