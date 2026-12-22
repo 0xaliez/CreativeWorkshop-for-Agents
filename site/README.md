@@ -21,6 +21,6 @@ The [website workflow](../.github/workflows/pages.yml) tests changes on pull req
 To run the browser checks locally, keep the preview server on port 8765 and run the following in a second terminal with Chrome installed.
 
 ```bash
-npm install --no-save --no-package-lock --ignore-scripts playwright-core@1.60.0
+npm install --prefix . --no-save --no-package-lock --ignore-scripts playwright-core@1.60.0
 node tests/site.browser.js
 ```

@@ -1,4 +1,6 @@
 3d.print.ready-mesh: Prepare a mesh for 3D printing
+animation.character.rig-after-effects: Rig a layered PSD for After Effects
+animation.rig-2d.after-effects: Create a 2D rig for After Effects
 audio.edit.pitch-shift: Shift audio pitch
 audio.edit.tempo: Change audio tempo
 audio.format.channels: Change audio channels

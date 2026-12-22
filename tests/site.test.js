@@ -23,6 +23,17 @@ test("utility links resolve to exactly one result", () => {
   }
 });
 
+test("the catalog and reference describe each After Effects workflow", () => {
+  const html = fs.readFileSync("site/reference.html", "utf8");
+  for (const [id, title] of Object.entries({
+    "animation.character.rig-after-effects": "Rig a layered PSD for After Effects",
+    "animation.rig-2d.after-effects": "Create a 2D rig for After Effects",
+  })) {
+    assert.equal(utilities.find(item => item.id === id).title, title);
+    assert.ok(html.includes(title));
+  }
+});
+
 test("common tasks find the intended utility", () => {
   for (const [query, id] of Object.entries({
     "resize a photo": "image.geometry.resize",

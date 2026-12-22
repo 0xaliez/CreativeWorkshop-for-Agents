@@ -38,6 +38,19 @@ async function check() {
     assert.equal(await page.inputValue("#task"), "edit");
     assert.equal(await page.getAttribute('[data-status="working"]', "aria-pressed"), "true");
 
+    await page.fill("#q", "gifxyz");
+    await page.waitForSelector(".empty");
+    assert.equal(await page.inputValue("#task"), "edit");
+    assert.equal(await page.inputValue("#domain"), "video");
+    assert.match(await page.textContent("#count"), /^0 utilities/);
+    await page.reload();
+    await page.waitForSelector(".empty");
+    await page.fill("#q", "gif");
+    await page.waitForSelector("summary");
+    assert.equal(new URL(page.url()).searchParams.get("task"), "edit");
+    assert.equal(new URL(page.url()).searchParams.get("domain"), "video");
+    assert.equal(await page.locator('details:not([data-id^="video."])').count(), 0);
+
     await page.click("#clear-filters");
     assert.equal(await page.evaluate(() => document.activeElement.id), "q");
     await page.keyboard.type("image.geometry.resize");
@@ -101,6 +114,27 @@ async function check() {
     assert.equal(await page.getAttribute('[data-status="working"]', "aria-pressed"), "true");
     assert.equal(await page.locator("details").count(), 1);
     await page.unroute("**/data/utilities.json");
+
+    assert.equal(await page.getByRole("heading", { level: 1 }).count(), 1);
+    await page.emulateMedia({ forcedColors: "active" });
+    await page.click('[data-mode="windows"]');
+    await page.keyboard.press("Tab");
+    assert.equal(await page.getAttribute('[data-mode="windows"]', "aria-pressed"), "true");
+    assert.ok(await page.isVisible('[data-mode="ai"]:focus-visible'));
+    for (const group of ["#tasks", "#status", ".modes"]) {
+      const pressed = page.locator(group + ' [aria-pressed="true"]');
+      assert.equal(await pressed.evaluate(el => getComputedStyle(el).textDecorationLine), "underline");
+    }
+
+    await page.emulateMedia({ forcedColors: "none" });
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.click("#clear-filters");
+    await page.evaluate(() => {
+      const sizes = [...document.querySelectorAll("body, body *")].map(el =>
+        [el, parseFloat(getComputedStyle(el).fontSize)]);
+      for (const [el, size] of sizes) el.style.fontSize = size * 2 + "px";
+    });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
 
     assert.deepEqual(errors, []);
   } finally {
