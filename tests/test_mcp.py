@@ -42,6 +42,10 @@ class Protocol(unittest.TestCase):
         self.assertEqual([t["name"] for t in tools], ["search", "describe", "plan", "run", "inspect"])
         for tool in tools:
             self.assertEqual(tool["inputSchema"]["type"], "object")
+            hints = tool["annotations"]
+            for key in ("readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint"):
+                self.assertIn(key, hints, f"{tool['name']} missing {key}")
+                self.assertIsInstance(hints[key], bool, f"{tool['name']}.{key} must be bool")
         run = next(tool for tool in tools if tool["name"] == "run")
         self.assertFalse(run["annotations"]["idempotentHint"])
 

@@ -48,17 +48,17 @@ TOOLS = [
          "in_type": {"type": "string", "description": "Media type that goes in, e.g. Image."},
          "out_type": {"type": "string", "description": "Media type that comes out, e.g. Vector."},
          "limit": {"type": "integer", "minimum": 1, "maximum": 500, "default": 50}}),
-     "annotations": {"readOnlyHint": True, "idempotentHint": True, "openWorldHint": False}},
+     "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False}},
     {"name": "describe", "title": "Describe a utility",
      "description": "What a block does, its inputs and outputs, every setting with its limits and default, "
                     "what a recipe is made of, and whether it can run today.",
      "inputSchema": _obj({"block": {"type": "string", "description": "Block id, e.g. image.filter.blur."},
                           "explain": _EXPLAIN}, ["block"]),
-     "annotations": {"readOnlyHint": True, "idempotentHint": True, "openWorldHint": False}},
+     "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False}},
     {"name": "plan", "title": "Plan a run",
      "description": "Dry run: what would happen, step by step, and which steps are already cached. Nothing is executed.",
      "inputSchema": _obj({"target": _TARGET, "files": _FILES, "settings": _SETTINGS, "explain": _EXPLAIN}, ["target", "files"]),
-     "annotations": {"readOnlyHint": True, "idempotentHint": True, "openWorldHint": False}},
+     "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False}},
     {"name": "run", "title": "Run a utility or recipe",
      "description": "Run a block or a recipe file on one or more files. Results are written to output_dir "
                     "(inside the workspace) and their paths are returned. Repeated runs create numbered files.",
@@ -71,7 +71,7 @@ TOOLS = [
     {"name": "inspect", "title": "Inspect a file",
      "description": "A file's properties (size, format and so on) without opening it.",
      "inputSchema": _obj({"file": {"type": "string", "description": "Path of the file."}}, ["file"]),
-     "annotations": {"readOnlyHint": True, "idempotentHint": True, "openWorldHint": False}},
+     "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False}},
 ]
 
 
