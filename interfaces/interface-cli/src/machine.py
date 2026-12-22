@@ -4,6 +4,7 @@ import json
 import os
 import shutil
 import sys
+import tempfile
 import time
 
 import yaml
@@ -205,8 +206,18 @@ class CLI:
         ref, source = result["output"], result["input"]
         stem = os.path.splitext(os.path.basename(source))[0]
         if output and count == 1 and not output.endswith((os.sep, "/")) and not os.path.isdir(output):
-            os.makedirs(os.path.dirname(output) or ".", exist_ok=True)
-            return shutil.copyfile(ref["path"], output)
+            parent = os.path.dirname(os.path.abspath(output))
+            os.makedirs(parent, exist_ok=True)
+            with tempfile.TemporaryDirectory(dir=parent, prefix=".cw-tmp-") as staging:
+                tmp = os.path.join(staging, "data")
+                shutil.copyfile(ref["path"], tmp)
+                if os.path.exists(output):
+                    try:
+                        shutil.copymode(output, tmp)
+                    except OSError:
+                        pass
+                os.replace(tmp, output)
+            return output
         folder = output or os.path.dirname(source)
         if output:
             os.makedirs(folder, exist_ok=True)

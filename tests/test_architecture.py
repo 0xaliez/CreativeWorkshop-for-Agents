@@ -197,6 +197,26 @@ class Errors(unittest.TestCase):
             with open(dest, "rb") as f:
                 self.assertEqual(f.read(4), b"\x89PNG")
 
+    def test_cli_failed_explicit_output_preserves_existing_file(self):
+        with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()), \
+                contextlib.redirect_stderr(io.StringIO()) as err:
+            dest = os.path.join(folder, "custom.png")
+            with open(dest, "wb") as f:
+                f.write(b"previous export")
+            cli = self.s["interface"]
+
+            def partial_copy(src, dst, *args, **kwargs):
+                with open(dst, "wb") as f:
+                    f.write(b"partial")
+                raise OSError(27, "File too large", src, dst)
+
+            with mock.patch("shutil.copyfile", side_effect=partial_copy):
+                self.assertEqual(cli.main(["run", "image.adjust.invert", FIXTURE, "-o", dest]), 1)
+            self.assertIn("output.write-failed", err.getvalue())
+            with open(dest, "rb") as f:
+                self.assertEqual(f.read(), b"previous export")
+            self.assertEqual(os.listdir(folder), ["custom.png"])
+
     def test_cli_batch_preserves_duplicate_names(self):
         with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()):
             cli = self.s["interface"]

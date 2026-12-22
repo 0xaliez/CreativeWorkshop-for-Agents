@@ -31,7 +31,13 @@ class Store:
         if os.path.isdir(dest):
             dest = os.path.join(dest, os.path.basename(ref["path"]))
         os.makedirs(os.path.dirname(os.path.abspath(dest)), exist_ok=True)
-        shutil.copyfile(ref["path"], dest)
+        with _staged(dest) as tmp:
+            shutil.copyfile(ref["path"], tmp)
+            if os.path.exists(dest):
+                try:
+                    shutil.copymode(dest, tmp)
+                except OSError:
+                    pass
         return dest
 
     def workspace(self):
@@ -56,7 +62,7 @@ class Store:
 
 @contextmanager
 def _staged(path):
-    with tempfile.TemporaryDirectory(dir=os.path.dirname(path)) as folder:
+    with tempfile.TemporaryDirectory(dir=os.path.dirname(os.path.abspath(path)), prefix=".cw-tmp-") as folder:
         tmp = os.path.join(folder, "data")
         yield tmp
         os.replace(tmp, path)
