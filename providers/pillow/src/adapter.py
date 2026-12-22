@@ -649,7 +649,7 @@ def composite_grid(image, s):
     tile_w = max(32, int(s.get("tile_width", 240)))
     bg = _parse_color(s.get("background", "#ffffff"))
     extras = [p.strip() for p in str(s.get("extra_images") or "").split(",") if p.strip()]
-    sources = [image] + [_open({"path": p}) for p in extras]
+    sources = [image] + [ImageOps.exif_transpose(_open({"path": p})) for p in extras]
     ratio = image.height / max(1, image.width)
     tile_h = max(16, round(tile_w * ratio))
     canvas_w = cols * tile_w + max(0, cols - 1) * gap
@@ -778,7 +778,7 @@ def composite_overlay(image, s):
     base = image.convert("RGBA")
     if ov_path:
         with Image.open(ov_path) as ov_im:
-            ov = ov_im.convert("RGBA")
+            ov = ImageOps.exif_transpose(ov_im).convert("RGBA")
     else:
         ov = base.copy()
     target_w = max(1, int(round(base.width * scale_frac)))
@@ -802,7 +802,7 @@ def composite_blend(image, s):
     base = image.convert("RGB")
     if top_path:
         with Image.open(top_path) as top_im:
-            layer = top_im.convert("RGBA").resize(base.size, Image.Resampling.LANCZOS)
+            layer = ImageOps.exif_transpose(top_im).convert("RGBA").resize(base.size, Image.Resampling.LANCZOS)
             top = layer.convert("RGB")
     else:
         top = base.copy()
@@ -840,7 +840,7 @@ def composite_mask(image, s):
     rgba = image.convert("RGBA")
     if mask_path:
         with Image.open(mask_path) as m_im:
-            mask = m_im.convert("L").resize(rgba.size, Image.Resampling.LANCZOS)
+            mask = ImageOps.exif_transpose(m_im).convert("L").resize(rgba.size, Image.Resampling.LANCZOS)
     else:
         mask = Image.new("L", rgba.size, 0)
         pad_x = max(1, rgba.width // 10)
@@ -1133,6 +1133,9 @@ def invoke(params):
     if capability not in IMAGE_TO_IMAGE and capability not in SPECIAL:
         raise LookupError(capability)
     image = _open(params["inputs"]["image"])
+    if capability in IMAGE_TO_IMAGE or capability in ("image.format.convert", "image.geometry.slice"):
+        # The outputs carry no orientation tag, so turn the pixels the way viewers show them.
+        image = ImageOps.exif_transpose(image)
 
     if capability in IMAGE_TO_IMAGE:
         result = IMAGE_TO_IMAGE[capability](image, settings)
