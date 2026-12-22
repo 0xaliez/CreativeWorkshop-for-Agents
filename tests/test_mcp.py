@@ -90,6 +90,13 @@ class Tools(unittest.TestCase):
         data, _ = self.call("search", query="PNG to JPG", limit=1)
         self.assertEqual([b["id"] for b in data["blocks"]], ["image.format.convert"])
 
+    def test_search_types_ignore_case_and_reject_unknown_names(self):
+        self.assertEqual(self.call("search", in_type="image", out_type="VECTOR"),
+                         self.call("search", in_type="Image", out_type="Vector"))
+        data, error = self.call("search", in_type="png")
+        self.assertEqual((error, data["code"]), (True, "argument.invalid"))
+        self.assertIn("Image", data["fix"])
+
     def test_describe_shows_settings_and_hides_tools_by_default(self):
         data, error = self.call("describe", block="image.filter.blur")
         self.assertFalse(error)

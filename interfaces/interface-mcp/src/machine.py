@@ -175,7 +175,7 @@ class MCP:
     # ------------------------------------------------------------ the five verbs
 
     def search(self, query="", in_type=None, out_type=None, limit=50):
-        found = self.registry.search(query, in_type, out_type)
+        found = self.registry.search(query, self._type(in_type), self._type(out_type))
         return {"count": len(found), "blocks": [self._summary(b) for b in found[:limit]],
                 "truncated": len(found) > limit}
 
@@ -251,6 +251,17 @@ class MCP:
     def _summary(self, b):
         return {"id": b["id"], "level": b["level"], "input": _primary(b["inputs"]), "output": _primary(b["outputs"]),
                 "summary": b["summary"], "ready": bool(b["implementations"])}
+
+    def _type(self, name):
+        """A media type as the registry spells it; agents often send "image" for Image."""
+        if not name or self.registry.media_type(name):
+            return name
+        known = {_primary(b[side]) for b in self.registry.blocks() for side in ("inputs", "outputs")}
+        for kind in known:
+            if kind.lower() == name.lower():
+                return kind
+        raise ToolError("argument.invalid", f"there is no media type called {name}",
+                        "use one of: " + ", ".join(sorted(known)))
 
     def _resolve(self, path):
         return os.path.normpath(os.path.join(self.workspace, os.path.expanduser(path)))
