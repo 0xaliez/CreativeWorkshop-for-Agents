@@ -270,6 +270,12 @@ class Errors(unittest.TestCase):
             self.assertEqual(cli.main(["plan", "image.adjust.tint", FIXTURE, "--black", "#223344"]), 0)
             self.assertIn("black=#223344", out.getvalue())
 
+    def test_cli_accepts_equals_between_a_flag_and_its_value(self):
+        cli = self.s["interface"]
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(cli.main(["plan", "image.geometry.scale", "--factor=3", FIXTURE]), 0)
+            self.assertIn("factor=3", out.getvalue())
+
     def test_wrong_type_is_a_wire_error(self):
         self.assertEqual(error_code(self.compile(["analyze.properties", "filter.blur"])), "wire.type-mismatch")
 
