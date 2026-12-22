@@ -55,6 +55,22 @@ class FontToolsTests(unittest.TestCase):
             self.assertNotIn("fvar", static)
             self.assertEqual(static["OS/2"].usWeightClass, 700)
 
+    def test_outline_conversion_keeps_names_metrics_and_features(self):
+        path = os.path.join(self.tmp, "featured.ttf")
+        with TTFont(FONT) as font:
+            font["name"].setName("Test license", 13, 3, 1, 0x409)
+            first = font.getGlyphOrder()[1]
+            FontBuilder(font=font).addOpenTypeFeatures(f"feature kern {{ pos {first} {first} -20; }} kern;")
+            font.save(path)
+            ascent = font["OS/2"].usWinAscent
+        for target in ("otf", "ttf"):
+            path = self.invoke("font.convert.outlines@1", path, {"target": target})["result"]["outputs"]["font"]["path"]
+            with TTFont(path) as converted:
+                self.assertEqual("CFF " in converted, target == "otf")
+                self.assertIn("GPOS", converted)
+                self.assertEqual(converted["name"].getDebugName(13), "Test license")
+                self.assertEqual(converted["OS/2"].usWinAscent, ascent)
+
     def test_coverage_lists_every_codepoint(self):
         path = os.path.join(self.tmp, "many.ttf")
         with TTFont(FONT) as font:
