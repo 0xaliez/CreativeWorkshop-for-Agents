@@ -38,7 +38,7 @@ def _xlsx_to_markdown(path):
     wb = openpyxl.load_workbook(path, data_only=True, read_only=True)
     try:
         sections = []
-        for name in wb.sheetnames:
+        for name in [ws.title for ws in wb.worksheets]:  # chart sheets have no cells
             ws = wb[name]
             sections.append(_sheet_markdown(name, ws.iter_rows(values_only=True)))
         return "\n\n".join(sections).strip() + "\n"
@@ -51,7 +51,9 @@ def _load_tabular(path, sheet=""):
     if ext == "xlsx":
         wb = openpyxl.load_workbook(path, data_only=True, read_only=True)
         try:
-            target = sheet or wb.sheetnames[0]
+            target = sheet or wb.worksheets[0].title
+            if target in [chart.title for chart in wb.chartsheets]:
+                raise ValueError(f"{target!r} is a chart sheet and has no cells to convert")
             ws = wb[target]
             return target, [list(r) for r in ws.iter_rows(values_only=True)]
         finally:
