@@ -124,6 +124,76 @@ class Pyramid(unittest.TestCase):
         self.assertEqual([s["depth"] for s in steps], [0, 1, 1, 1, 0])
 
 
+class Graphs(unittest.TestCase):
+    """Recipes whose steps are a map: one file in, several out."""
+    CLIP = os.path.join(ROOT, "conformance", "fixtures", "video", "clip.mp4")
+    SRT = os.path.join(ROOT, "conformance", "fixtures", "subtitle", "sample.srt")
+
+    def setUp(self):
+        self.s = system_with()
+
+    def graph(self, steps, outputs=None):
+        return {"name": "t", "inputs": {"photo": "Image"}, "steps": steps,
+                "outputs": outputs or {"result": {"type": "Image", "from": "$" + list(steps)[-1]}}}
+
+    def code(self, steps, outputs=None):
+        return error_code(lambda: self.s["pipeline"].compile(self.graph(steps, outputs)))
+
+    def test_branches_share_steps_and_every_output_is_returned(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "two.yaml")
+            with open(path, "w", encoding="utf-8") as f:
+                yaml.safe_dump({"recipe": "image.t.two", "inputs": {"photo": "Image"},
+                                "outputs": {"soft": {"type": "Image", "from": "$soft"}, "facts": {"type": "Data", "from": "$facts.properties"}},
+                                "steps": {"dark": {"use": "image.adjust.invert", "in": "$inputs.photo"},
+                                          "soft": {"use": "image.filter.blur", "in": {"image": "$dark.image"}, "with": {"radius": 3}},
+                                          "facts": {"use": "image.analyze.properties", "in": "$dark"}}}, f, sort_keys=False)
+            pipeline = self.s["pipeline"]
+            result = pipeline.run(path, [FIXTURE])[0]
+            self.assertEqual({k: v["type"] for k, v in result["outputs"].items()}, {"soft": "Image", "facts": "Data"})
+            self.assertEqual(result["output"], result["outputs"]["soft"])
+            self.assertEqual(len(result["steps"]), 3)
+            plan = pipeline.plan(path, [FIXTURE])
+            self.assertEqual((plan["output"], plan["outputs"]), ("Image", {"soft": "Image", "facts": "Data"}))
+            self.assertTrue(all(s["cached"] for s in plan["steps"]))
+            out = os.path.join(folder, "out")
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as err:
+                self.assertEqual(self.s["interface"].main(["run", path, FIXTURE, "-o", out]), 0)
+                self.assertEqual(self.s["interface"].main(["run", path, FIXTURE, "-o", os.path.join(folder, "one.png")]), 1)
+            self.assertEqual(sorted(os.listdir(out)), ["landscape.facts.json", "landscape.soft.png"])
+            self.assertIn("output.needs-folder", err.getvalue())
+
+    def test_a_named_recipe_keeps_all_its_outputs_and_nests(self):
+        kit = self.s["registry"].block("video.social.post-kit")
+        self.assertEqual(list(kit["outputs"]), ["reel", "square", "captions", "cover", "check"])
+        self.assertEqual(self.s["registry"].block("audio.social.post-kit")["level"], 3)
+        plan = self.s["pipeline"].plan("video.social.post-kit", [self.CLIP])
+        self.assertEqual(list(plan["outputs"]), list(kit["outputs"]))
+        steps = self.s["pipeline"].compile({"name": "t", "inputs": {"clip": "Video"},
+                                            "outputs": {"cover": {"type": "Image", "from": "$kit.cover"}},
+                                            "steps": {"kit": {"use": "video.social.post-kit", "in": "$inputs.clip"}}})
+        self.assertEqual(len(steps), len(plan["steps"]))
+
+    def test_mistakes_in_a_graph_teach(self):
+        blur = {"use": "image.filter.blur", "in": "$inputs.photo"}
+        self.assertEqual(self.code({"a": {**blur, "in": "$b"}, "b": blur}), "wire.unknown")       # only steps above
+        self.assertEqual(self.code({"a": blur, "b": {**blur, "in": "$a.sound"}}), "wire.unknown")
+        self.assertEqual(self.code({"a": {**blur, "in": {"picture": "$inputs.photo"}}}), "wire.unknown-port")
+        self.assertEqual(self.code({"a": {"use": "image.analyze.properties", "in": "$inputs.photo"}, "b": {**blur, "in": "$a"}}),
+                         "wire.type-mismatch")
+        self.assertEqual(self.code({"a": {**blur, "wiht": {}}}), "recipe.invalid")
+        self.assertEqual(self.code({"a": blur}, {"x": {"type": "Video", "from": "$a"}}), "recipe.output-mismatch")
+
+    def test_an_extra_input_can_be_a_file(self):
+        pipeline = self.s["pipeline"]
+        self.assertEqual(error_code(lambda: pipeline.compile(pipeline.load("video.audio.replace"))), "wire.missing")
+        self.assertEqual(error_code(lambda: pipeline.plan("video.subtitle.burn-in", [self.CLIP], {"subtitle": "nope.srt"})),
+                         "input.not-found")
+        self.assertEqual(error_code(lambda: pipeline.plan("video.subtitle.burn-in", [self.CLIP], {"subtitle": FIXTURE})),
+                         "wire.type-mismatch")
+        self.assertFalse(error_code(lambda: pipeline.plan("video.subtitle.burn-in", [self.CLIP], {"subtitle": self.SRT})))
+
+
 class Errors(unittest.TestCase):
     def setUp(self):
         self.s = system_with()

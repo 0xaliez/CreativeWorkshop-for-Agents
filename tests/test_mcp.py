@@ -137,6 +137,19 @@ class Tools(unittest.TestCase):
             os.remove(layer)
             self.assertEqual(self.call("plan", **args)[0]["code"], "input.not-found")
 
+    def test_a_recipe_with_several_outputs_returns_them_all(self):
+        with open(os.path.join(self.work, "two.yaml"), "w", encoding="utf-8") as f:
+            f.write("recipe: image.t.two\ninputs: { photo: Image }\noutputs:\n"
+                    "  dark: { type: Image, from: $dark }\n  facts: { type: Data, from: $facts }\nsteps:\n"
+                    "  dark: { use: image.adjust.invert, in: $inputs.photo }\n"
+                    "  facts: { use: image.analyze.properties, in: $dark }\n")
+        data, error = self.call("run", target="two.yaml", files=["photo.png"], output_dir="two")
+        self.assertFalse(error, data)
+        made = data["results"][0]["outputs"]
+        self.assertEqual(list(made), ["dark", "facts"])
+        self.assertTrue(all(os.path.isfile(m["output"]) for m in made.values()))
+        self.assertIn("width", made["facts"]["data"])
+
     def test_run_a_recipe_file(self):
         recipe = os.path.join(ROOT, "recipes", "image", "social", "retro-avatar.yaml")
         data, error = self.call("run", target=recipe, files=["photo.png"], output_dir="avatars")

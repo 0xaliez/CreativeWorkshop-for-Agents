@@ -63,16 +63,19 @@ for block in registry.blocks():
         in_type = next(p["type"] for p in block["inputs"].values() if p.get("primary"))
         try:
             fixture = CAPABILITY_FIXTURES.get(block["id"], FIXTURES[in_type])
-            result = pipeline.run(block["id"], [fixture])[0]
-            out = result["output"]
-            want = next(p["type"] for p in block["outputs"].values() if p.get("primary"))
-            if want == "Any":
-                want = registry.type_for_file(fixture) or "Any"
-            assert out["type"] == want, f"output type {out['type']}, contract says {want}"
-            assert os.path.exists(out["path"]), "output file missing"
-            if out["format"] == "png":
-                size = png_size(out["path"])
-                assert size == (out["props"]["width"], out["props"]["height"]), f"PNG is {size}, provider reported otherwise"
+            extra = {name: FIXTURES[p["type"]] for name, p in block["inputs"].items() if not p.get("primary")}
+            result = pipeline.run(block["id"], [fixture], extra)[0]
+            assert list(result["outputs"]) == list(block["outputs"]) or impl["kind"] == "recipe", "outputs differ from the contract"
+            for name, promise in block["outputs"].items():
+                out = result["outputs"].get(name, result["output"])
+                want = promise["type"]
+                if want == "Any":
+                    want = registry.type_for_file(fixture) or "Any"
+                assert out["type"] == want, f"{name} is {out['type']}, contract says {want}"
+                assert os.path.exists(out["path"]), f"{name} file missing"
+                if out["format"] == "png":
+                    size = png_size(out["path"])
+                    assert size == (out["props"]["width"], out["props"]["height"]), f"PNG is {size}, provider reported otherwise"
             passed += 1
             print(f"  ✓ {label}")
         except Exception as exc:

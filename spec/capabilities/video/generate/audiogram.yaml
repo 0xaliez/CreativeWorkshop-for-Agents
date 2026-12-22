@@ -1,0 +1,14 @@
+capability: video.generate.audiogram
+version: 1.0.0
+summary: Turn a podcast or voice clip into a video with a moving waveform, ready for captions.
+inputs:
+  audio: { type: Audio, primary: true }
+  cover: { type: Image, optional: true }
+outputs:
+  video: { type: Video, primary: true }
+settings:
+  aspect:     { type: string, default: "9:16", description: "shape of the video, such as 9:16, 1:1, 4:5 or 16:9" }
+  width:      { type: integer, minimum: 240, maximum: 3840, default: 360, description: "width of the video in pixels" }
+  color:      { type: string, default: "#FFFFFF", description: "waveform colour as hex" }
+  background: { type: string, default: "#17132B", description: "background colour as hex, used when there is no cover" }
+deterministic: true

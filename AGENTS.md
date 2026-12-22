@@ -63,6 +63,24 @@ steps:
   - animation.rig-2d.after-effects: { controllers: true }
 ```
 
+One file can also become several. Name the steps, wire them with `$`, and list what comes out:
+
+```yaml
+recipe: my.reel
+inputs:  { clip: Video }
+outputs:
+  reel:     { type: Video,    from: $reel }
+  captions: { type: Subtitle, from: $words }
+steps:
+  voice: { use: video.audio.extract,        in: $inputs.clip }
+  words: { use: audio.transcribe.subtitles, in: $voice }
+  tall:  { use: video.transform.reframe,    in: $inputs.clip, with: { mode: blur, width: 1080 } }
+  reel:  { use: video.subtitle.burn-in,     in: { video: $tall, subtitle: $words }, with: { style: highlight, font_size: 0 } }
+```
+
+These write a folder: `bin/cw run my-reel.yaml clip.mp4 -o out/`. The ready-made ones are
+`video.social.post-kit` and `audio.social.post-kit`. To change one, copy its file and edit a line.
+
 `bin/cw plan my-pipeline.yaml <file>` checks it before running. If the pipeline is useful to others, save it under `recipes/<domain>/<group>/` and share it (section 5).
 
 ## 4. Missing something? Build it here, show it, then share it

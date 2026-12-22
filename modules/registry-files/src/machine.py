@@ -125,20 +125,21 @@ class Registry:
             return
         impl = {"kind": "recipe", "path": path, "status": r.get("status", "experimental"),
                 "version": r.get("version"), "steps": r.get("steps", [])}
+        inputs, outputs = _recipe_ports(r)
         existing = self._blocks.get(block_id)
         if existing:   # a recipe that composes a contract from spec/
             if existing["implementations"]:
                 self.problems.append(f"{path}: {block_id} is already covered; a recipe adds nothing here")
                 return
-            if (_primary(existing["inputs"])[1], _primary(existing["outputs"])[1]) != (r["input"], r["output"]):
-                self.problems.append(f"{path}: ports {r['input']} → {r['output']} don't match the contract of {block_id}")
+            given = _primary(inputs)[1], _primary(outputs)[1]
+            if (_primary(existing["inputs"])[1], _primary(existing["outputs"])[1]) != given:
+                self.problems.append(f"{path}: ports {given[0]} → {given[1]} don't match the contract of {block_id}")
                 return
             existing["implementations"].append(impl)
             return
         self._blocks[block_id] = {
             "id": block_id, "version": r.get("version", "0.1.0"), "summary": r.get("summary", ""),
-            "inputs": {r["input"].lower(): {"type": r["input"], "primary": True}},
-            "outputs": {r["output"].lower(): {"type": r["output"], "primary": True}},
+            "inputs": inputs, "outputs": outputs,
             "settings": {}, "deterministic": True, "defined_by": "recipe", "implementations": [impl]}
 
     def _level(self, block_id, stack):
@@ -153,7 +154,8 @@ class Registry:
         else:
             level, current = 0, _primary(block["inputs"])[1]
             recipe = next((i for i in block["implementations"] if i["kind"] == "recipe"), None)
-            for item in (recipe or {}).get("steps", []):
+            steps = (recipe or {}).get("steps", [])
+            for item in ([s["use"] for s in steps.values()] if isinstance(steps, dict) else steps):
                 name = item if isinstance(item, str) else next(iter(item))
                 inner, _ = self.resolve(name, current)
                 if inner is None:
@@ -165,6 +167,16 @@ class Registry:
             level += 1
         self._levels[block_id] = level
         return level
+
+
+def _recipe_ports(r):
+    """A chain has one input and output, named after their types; a graph names its own, first one primary."""
+    if "input" in r:
+        return ({r["input"].lower(): {"type": r["input"], "primary": True}},
+                {r["output"].lower(): {"type": r["output"], "primary": True}})
+    def ports(types):
+        return {name: {"type": kind, **({"primary": True} if i == 0 else {})} for i, (name, kind) in enumerate(types.items())}
+    return ports(r["inputs"]), ports({name: out["type"] for name, out in r["outputs"].items()})
 
 
 def _primary(ports):

@@ -62,6 +62,11 @@ Never guess capability names or flags. Always discover, inspect, plan, and run:
 | Offline AI background removal + tight crop | `recipes/image/product/clean-cutout.yaml` |
 | Size-capped WebP compression (default 150 KB, sRGB-safe) | `image.compress.web-budget` |
 | Photo to clean SVG vector logo | `recipes/image/logo/from-photo.yaml` |
+| One clip to a full post kit: captioned vertical reel, square cut, SRT, cover, platform check | `video.social.post-kit` (give `-o` a folder) |
+| One recording to a full post kit: clean episode, captioned waveform videos, SRT, platform check | `audio.social.post-kit` (give `-o` a folder) |
+| Speech to timed captions, 99 languages | `audio.transcribe.subtitles` |
+| Captions where each word lights up | `video.subtitle.burn-in --subtitle words.vtt --style highlight --font-size 0` |
+| Will Reels, Shorts and TikTok accept this video? | `video.analyze.social-ready` |
 | 9:16 vertical Reel / TikTok / Shorts reframe | `recipes/video/social/vertical-reel.yaml` |
 | Video compression with web fast-start | `video.encode.compress` |
 | Broadcast podcast cleanup & LUFS loudness | `recipes/audio/podcast/clean-and-loud.yaml` |

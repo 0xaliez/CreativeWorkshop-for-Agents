@@ -19,7 +19,8 @@ HELP = """{b}cw{r} · CreativeWorkshop
 
 {d}you never need to know which tool does the work. if you're curious:{r}
   --explain        show which tool did each step, its version and license
-  -o path          a named file is replaced. Generated names are numbered on conflicts.
+  -o path          a named file is replaced. Recipes that make several files take a folder.
+                    Generated names are numbered on conflicts.
   {b}add{r} <tool>       prepare a tool's environment ahead of time
 
 {d}examples{r}
@@ -82,7 +83,8 @@ class CLI:
         for direction, ports in (("in ", b["inputs"]), ("out", b["outputs"])):
             for name, port in ports.items():
                 print(f"  {c['d']}{direction}{c['r']}  {name:<10} {c['cy']}{port['type']}{c['r']}"
-                      f"{'  ' + c['d'] + '(primary)' + c['r'] if port.get('primary') else ''}")
+                      f"{'  ' + c['d'] + '(primary)' + c['r'] if port.get('primary') else ''}"
+                      f"{'  ' + c['d'] + '(optional)' + c['r'] if port.get('optional') else ''}")
         if b["settings"]:
             print(f"\n  {c['b']}settings{c['r']}")
             for name, rule in b["settings"].items():
@@ -93,10 +95,8 @@ class CLI:
         recipe = next((i for i in b["implementations"] if i["kind"] == "recipe"), None)
         if recipe and not options.get("explain"):
             print(f"\n  {c['b']}made of{c['r']}")
-            for item in recipe["steps"]:
-                name, settings = (item, {}) if isinstance(item, str) else next(iter(item.items()))
-                extra = f": {json.dumps(settings)}" if settings else ""
-                print(f"    {c['d']}-{c['r']} {name}{c['d']}{extra}{c['r']}")
+            for line in _recipe_lines(recipe["steps"], c):
+                print(f"    {line}")
         if not options.get("explain"):
             ready = f"{c['g']}● ready{c['r']}" if b["implementations"] else f"{c['y']}○ not available yet{c['r']}"
             print(f"\n  {ready}  {c['d']}--explain to see what does it{c['r']}")
@@ -114,12 +114,12 @@ class CLI:
                         print(f"      {c['d']}entry  {src['entry']}{c['r']}")
             else:
                 print(f"    {c['g']}●{c['r']} recipe {os.path.relpath(impl['path'])}")
-                for item in impl["steps"]:
-                    name, settings = (item, {}) if isinstance(item, str) else next(iter(item.items()))
-                    extra = f": {json.dumps(settings)}" if settings else ""
-                    print(f"        {c['d']}-{c['r']} {name}{c['d']}{extra}{c['r']}")
+                for line in _recipe_lines(impl["steps"], c):
+                    print(f"        {line}")
         short = b["id"].split(".", 1)[1]
-        example = {n: r["default"] for n, r in b["settings"].items() if "default" in r}
+        example = {n: f"my-{n}.{self.registry.media_type(p['type'])['extensions'][0]}" for n, p in b["inputs"].items()
+                   if not p.get("primary") and not p.get("optional")}
+        example.update({n: r["default"] for n, r in b["settings"].items() if "default" in r})
         print(f"\n  {c['d']}in a chain:{c['r']}  - {short}{': ' + json.dumps(example) if example else ''}")
 
     def cmd_plan(self, words, options):
@@ -136,7 +136,7 @@ class CLI:
             state = f"{c['g']}cached{c['r']}" if step["cached"] else f"{c['y']}will run{c['r']}"
             name = "   " * step["depth"] + f"{step['block_id']}@{step['version'].split('.')[0]}"
             tool = f"{c['d']}→ {step['provider']} {step['upstream_version']:<9}{c['r']}" if explain else ""
-            print(f"{branch} {i:>2}  {name:<32} {c['d']}{_settings(step['settings']):<24}{c['r']} {tool}{state}")
+            print(f"{branch} {i:>2}  {name:<32} {c['d']}{self._changed(step):<24}{c['r']} {tool}{state}")
             licenses.add(self._license(step))
         if explain:
             print(f"{c['d']}licenses  {' · '.join(sorted(l for l in licenses if l))}{c['r']}")
@@ -157,11 +157,17 @@ class CLI:
             name = "   " * step["depth"] + step["block_id"]
             tool = f"  {c['d']}· {step['provider']} {step['upstream_version']}{c['r']}" if options.get("explain") else ""
             print(f" {c['g']}✓{c['r']} {step['index']:>2}  {name:<32} "
-                  f"{c['d']}{_settings(step['settings']):<24}{c['r']} {timing:>6}{tool}")
+                  f"{c['d']}{self._changed(step):<24}{c['r']} {timing:>6}{tool}")
 
+        output = options.get("output")
+        if output and self.registry.type_for_file(output) and not os.path.isdir(output):
+            made = self.pipeline.plan(target, files, options.get("settings"), _constraints(options))["outputs"]
+            if len(made) > 1:
+                raise _error("output.needs-folder", f"{target} makes {len(made)} files: {', '.join(made)}",
+                             f"give a folder: -o {os.path.splitext(output)[0]}/")
         results = self.pipeline.run(target, files, options.get("settings"), on_step, _constraints(options))
         try:
-            written = [self._write(r, target, options.get("output"), len(results)) for r in results]
+            written = [path for r in results for path in self._write_all(r, target, output, len(results))]
         except OSError as exc:
             raise _error("output.write-failed", str(exc), "choose a writable output path with -o")
         for path in written:
@@ -202,8 +208,14 @@ class CLI:
             raise _error("cli.usage", "say what to run", "cw run <block|recipe.yaml> <files…>")
         return words[0], words[1:]
 
-    def _write(self, result, target, output, count):
-        ref, source = result["output"], result["input"]
+    def _write_all(self, result, target, output, count):
+        """One output keeps the recipe's name; several go to a folder, each named after its output."""
+        if len(result["outputs"]) == 1:
+            return [self._write(result["output"], result["input"], target, output, count)]
+        folder = os.path.join(output, "") if output else None
+        return [self._write(ref, result["input"], name, folder, count) for name, ref in result["outputs"].items()]
+
+    def _write(self, ref, source, target, output, count):
         stem = os.path.splitext(os.path.basename(source))[0]
         if output and count == 1 and not output.endswith((os.sep, "/")) and not os.path.isdir(output):
             target_path = _resolve_output_target(output)
@@ -240,6 +252,11 @@ class CLI:
                 os.remove(dest)
                 raise
             return dest
+
+    def _changed(self, step):
+        """Only the settings that differ from the defaults: the part of a step worth reading."""
+        spec = self.registry.block(step["block_id"])["settings"]
+        return " ".join(f"{k}={v}" for k, v in step["settings"].items() if v != spec.get(k, {}).get("default"))
 
     def _parent_line(self, step, last_parent):
         if step["depth"] > 0 and step["parent"] != last_parent:
@@ -286,7 +303,7 @@ def _parse(args, registry):
             i += 1
     block = registry.block(words[0]) if words and settings else None
     for name, value in settings.items():
-        if block and block["settings"].get(name, {}).get("type") != "string":
+        if block and name not in block["inputs"] and block["settings"].get(name, {}).get("type") != "string":
             try:
                 settings[name] = yaml.safe_load(value)
             except yaml.YAMLError:
@@ -309,15 +326,25 @@ def _constraints(options):
     return {}
 
 
+def _recipe_lines(steps, c):
+    """How a recipe reads: a chain as a list, a graph as named steps with their wires."""
+    for item in steps.items() if isinstance(steps, dict) else steps:
+        if isinstance(steps, dict):
+            label, step = item
+            wires = step["in"] if isinstance(step["in"], str) else ", ".join(f"{p}: {w}" for p, w in step["in"].items())
+            settings = f"  {json.dumps(step['with'])}" if step.get("with") else ""
+            yield f"{label:<10} {step['use']}{c['d']} ← {wires}{settings}{c['r']}"
+        else:
+            name, settings = (item, {}) if isinstance(item, str) else next(iter(item.items()))
+            extra = f": {json.dumps(settings)}" if settings else ""
+            yield f"{c['d']}-{c['r']} {name}{c['d']}{extra}{c['r']}"
+
+
 def _primary(ports):
     for port in ports.values():
         if port.get("primary"):
             return port["type"]
     return next(iter(ports.values()))["type"]
-
-
-def _settings(settings):
-    return " ".join(f"{k}={v}" for k, v in settings.items())
 
 
 def _plural(count, word):

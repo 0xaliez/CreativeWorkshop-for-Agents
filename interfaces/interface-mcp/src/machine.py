@@ -36,7 +36,7 @@ def _obj(properties, required=()):
 _FILES = {"type": "array", "items": {"type": "string"}, "minItems": 1,
           "description": "Paths of the input files (relative paths are resolved in the workspace)."}
 _TARGET = {"type": "string", "description": "A block id such as image.adjust.invert, or the path of a recipe .yaml file."}
-_SETTINGS = {"type": "object", "description": "Settings for a single block, as shown by `describe`. Not for recipe files."}
+_SETTINGS = {"type": "object", "description": "Settings for a single block, as shown by `describe`, plus a file path for any extra input it takes. Not for recipe files."}
 _EXPLAIN = {"type": "boolean", "default": False, "description": "Also report which tool does each step, its version and licence."}
 
 TOOLS = [
@@ -190,7 +190,9 @@ class MCP:
                "deterministic": b["deterministic"]}
         if recipe:
             out["made_of"] = recipe["steps"]
-        defaults = {n: r["default"] for n, r in b["settings"].items() if "default" in r}
+        defaults = {n: f"my-{n}.{self.registry.media_type(p['type'])['extensions'][0]}" for n, p in b["inputs"].items()
+                    if not p.get("primary") and not p.get("optional")}
+        defaults.update({n: r["default"] for n, r in b["settings"].items() if "default" in r})
         out["in_a_chain"] = f"- {b['id'].split('.', 1)[1]}" + (f": {json.dumps(defaults)}" if defaults else "")
         if explain:
             out["implemented_by"] = [
@@ -213,16 +215,20 @@ class MCP:
         results = self.pipeline.run(target, files, settings or None, None, {"workspace": self.workspace})
         outputs = []
         for result in results:
-            ref = result["output"]
-            try:
-                path = self._write(result, target, out_dir)
-            except OSError as exc:
-                raise ToolError("output.write-failed", str(exc), "choose a writable directory inside the workspace")
-            item = {"input": result["input"], "output": path, "format": ref["format"],
+            several, made = len(result["outputs"]) > 1, {}
+            for name, ref in result["outputs"].items():
+                try:
+                    path = self._write(ref, result["input"], name if several else target, out_dir)
+                except OSError as exc:
+                    raise ToolError("output.write-failed", str(exc), "choose a writable directory inside the workspace")
+                made[name] = {"output": path, "format": ref["format"]}
+                if ref["format"] == "json" and os.path.getsize(ref["path"]) <= MAX_INLINE_BYTES:
+                    with open(ref["path"], encoding="utf-8") as f:
+                        made[name]["data"] = json.load(f)
+            item = {"input": result["input"], **next(iter(made.values())),
                     "steps": [_step(s, explain, self.registry) for s in result["steps"]]}
-            if ref["format"] == "json" and os.path.getsize(ref["path"]) <= MAX_INLINE_BYTES:
-                with open(ref["path"], encoding="utf-8") as f:
-                    item["data"] = json.load(f)
+            if several:
+                item["outputs"] = made
             outputs.append(item)
         return {"target": target, "results": outputs,
                 "steps_run": sum(len(r["steps"]) for r in outputs),
@@ -271,8 +277,7 @@ class MCP:
                             f"choose a folder inside {self.workspace}, or start the server with CW_WORKSPACE set")
         return path
 
-    def _write(self, result, target, out_dir):
-        ref, source = result["output"], result["input"]
+    def _write(self, ref, source, target, out_dir):
         stem = os.path.splitext(os.path.basename(source))[0]
         target = os.path.basename(target)
         name = os.path.splitext(target)[0] if target.endswith((".yaml", ".yml")) else target.rsplit(".", 1)[-1]

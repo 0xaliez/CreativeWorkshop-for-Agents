@@ -454,7 +454,7 @@ and which are ports; a file path or `$inputs.name` given to a port becomes a wir
 recipe: image.ecommerce.product-shot
 version: 1.0.0
 inputs:  { photo: Image, background: Image }
-outputs: { result: $final.image }
+outputs: { result: { type: Image, from: $final } }
 steps:
   cutout: { use: image.background.remove@1, in: { image: $inputs.photo } }
   bigger: { use: image.enhance.upscale@1,    in: { image: $cutout.image },  with: { scale: 2 } }
@@ -462,7 +462,11 @@ steps:
   final:  { use: image.format.convert@1,     in: { image: $placed.image },  with: { format: webp } }
 ```
 Every step reads like a sentence: **use** a block, feed it **in**puts, run it **with** settings.
-`cw expand` turns any chain into its graph form, so moving from one to the other is one command.
+`in: $step` is short for "the main input". A graph can return several files; the first output is the main one.
+
+**Working today:** graphs with one input and any number of outputs, nested to any depth, such as
+`video.social.post-kit`. **Next:** several inputs, `cw expand` (a chain written out as a graph), and
+running independent branches at the same time. See [ADR 0002](adr/0002-one-file-in-several-out.md).
 
 ### Batches
 - In a chain, declare `input: [Image]` and the whole chain runs once per item.
@@ -475,7 +479,7 @@ Wires check **types**, never domains or tools. One recipe can mix any domains:
 recipe: video.social.vertical-clip
 version: 1.0.0
 inputs:  { talk: Video, logo: Vector }
-outputs: { clip: $final.video }
+outputs: { clip: { type: Video, from: $final } }
 steps:
   clip:    { use: video.timeline.trim@1,     in: { video: $inputs.talk },  with: { start: "12:05", end: "13:05" } }
   voice:   { use: video.audio.extract@1,     in: { video: $clip.video } }

@@ -71,7 +71,7 @@ class FFmpegAdapterTests(unittest.TestCase):
     def test_describe_reports_bindings(self):
         res = self.call({"method": "describe"})[0]["result"]
         self.assertEqual(res["provider"], "ffmpeg")
-        self.assertEqual(len(res["bindings"]), 57)
+        self.assertEqual(len(res["bindings"]), 60)
         self.assertIn("video.analyze.detect-scenes@1", res["bindings"])
 
     def test_scene_cuts_stay_relative_to_first_frame_across_resolution_changes(self):
@@ -211,6 +211,102 @@ class FFmpegAdapterTests(unittest.TestCase):
                 pixels = subprocess.check_output([FFMPEG, "-v", "error", "-ss", "1.5", "-i", video,
                                                   "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "gray", "-"])
                 self.assertGreater(max(pixels), 200)
+
+    def run_with(self, cap, inputs, settings=None):
+        return self.call({"method": "invoke", "params": {
+            "capability": cap, "settings": settings or {}, "output_dir": tempfile.mkdtemp(dir=self.tmp),
+            "inputs": {port: {"path": path} for port, path in inputs.items()}}})[0]
+
+    def frame(self, video, at):
+        """One frame as (r, g, b) values."""
+        raw = subprocess.check_output([FFMPEG, "-v", "error", "-ss", str(at), "-i", video, "-frames:v", "1",
+                                       "-f", "rawvideo", "-pix_fmt", "rgb24", "-"])
+        return list(zip(raw[0::3], raw[1::3], raw[2::3]))
+
+    def test_the_word_being_said_lights_up(self):
+        blank, vtt = os.path.join(self.tmp, "dark.mp4"), os.path.join(self.tmp, "words.vtt")
+        subprocess.run([FFMPEG, "-y", "-f", "lavfi", "-i", "color=black:s=640x360:d=3", blank], check=True, capture_output=True)
+        with open(vtt, "w", encoding="utf-8") as f:
+            f.write("WEBVTT\n\n00:00:00.500 --> 00:00:02.500\nRed &amp; <00:00:01.500>{blue}\n")
+        res = self.run_with("video.subtitle.burn-in@1", {"video": blank, "subtitle": vtt},
+                            {"style": "highlight", "font_size": 60, "highlight_color": "#FF0000"})
+        video = res["result"]["outputs"]["video"]["path"]
+        self.assertLess(max(max(p) for p in self.frame(video, 0.2)), 40)            # before the words: nothing
+        halves = []
+        for at in (1.0, 2.0):
+            lit = [i % 640 for i, (r, g, b) in enumerate(self.frame(video, at)) if r > 180 and g < 70 and b < 70]
+            self.assertTrue(lit)
+            halves.append(sum(lit) / len(lit))
+        self.assertLess(halves[0], halves[1])                                       # the colour moves along the line
+        self.assertLess(max(max(p) for p in self.frame(video, 2.8)), 40)
+
+    def test_no_speech_leaves_the_video_alone(self):
+        empty = os.path.join(self.tmp, "empty.vtt")
+        with open(empty, "w", encoding="utf-8") as f:
+            f.write("WEBVTT\n")
+        res = self.run_with("video.subtitle.burn-in@1", {"video": self.video, "subtitle": empty})
+        self.assertAlmostEqual(res["result"]["outputs"]["video"]["props"]["duration"], 2, delta=0.1)
+
+    def test_a_silent_clip_gets_a_useful_answer(self):
+        silent = os.path.join(self.tmp, "silent.mp4")
+        subprocess.run([FFMPEG, "-y", "-i", self.video, "-an", "-c", "copy", silent], check=True, capture_output=True)
+        error = self.run_with("video.audio.extract@1", {"video": silent})["error"]["data"]
+        self.assertEqual(error["code"], "video.no-sound")
+        self.assertIn("vertical-reel", error["fix"])
+
+    def test_new_sound_never_changes_the_length_of_the_picture(self):
+        res = self.run_with("video.audio.replace@1", {"video": self.video, "audio": self.audio})
+        self.assertAlmostEqual(res["result"]["outputs"]["video"]["props"]["duration"], 2, delta=0.1)
+        self.assertTrue(res["result"]["outputs"]["video"]["props"]["has_audio"])
+
+    def test_audiogram_has_the_asked_shape_with_and_without_a_cover(self):
+        cover = os.path.join(self.tmp, "cover.png")
+        subprocess.run([FFMPEG, "-y", "-f", "lavfi", "-i", "testsrc2=s=300x200", "-frames:v", "1", cover], check=True, capture_output=True)
+        for inputs in ({"audio": self.audio}, {"audio": self.audio, "cover": cover}):
+            props = self.run_with("video.generate.audiogram@1", inputs, {"aspect": "4:5", "width": 400})["result"]["outputs"]["video"]["props"]
+            self.assertEqual((props["width"], props["height"], props["has_audio"]), (400, 500, True))
+            self.assertAlmostEqual(props["duration"], 2, delta=0.1)
+
+    def test_an_audiogram_is_the_same_file_every_time(self):
+        made = []
+        for _ in range(2):
+            path = self.run_with("video.generate.audiogram@1", {"audio": self.audio})["result"]["outputs"]["video"]["path"]
+            with open(path, "rb") as f:
+                made.append(f.read())
+        self.assertEqual(made[0], made[1])
+
+    def test_social_check_says_what_fails_and_how_to_fix_it(self):
+        res = self.run_with("video.analyze.social-ready@1", {"video": self.video})
+        with open(res["result"]["outputs"]["report"]["path"], encoding="utf-8") as f:
+            report = json.load(f)
+        self.assertFalse(report["ready"])
+        problems = {p["check"]: p for p in report["platforms"]["youtube-shorts"]["problems"]}
+        self.assertIn("reframe", problems["max_aspect"]["fix"])
+        self.assertIn("min_seconds", [p["check"] for p in report["platforms"]["instagram-reels"]["problems"]])
+        self.assertIn("min_side", [p["check"] for p in report["platforms"]["tiktok"]["problems"]])
+        stopped = self.run_with("video.analyze.social-ready@1", {"video": self.video}, {"platform": "tiktok", "on_fail": "stop"})
+        self.assertEqual(stopped["error"]["data"]["code"], "video.not-ready")
+        good = os.path.join(self.tmp, "good.mp4")
+        subprocess.run([FFMPEG, "-y", "-f", "lavfi", "-i", "testsrc2=s=720x1280:r=30:d=4", "-f", "lavfi", "-i", "sine=d=4:r=48000",
+                        "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-c:a", "aac", "-movflags", "+faststart", good],
+                       check=True, capture_output=True)
+        fine = self.run_with("video.analyze.social-ready@1", {"video": good}, {"on_fail": "stop"})
+        self.assertTrue(fine["result"]["outputs"]["report"]["props"]["ready"])
+
+    def test_phone_clips_keep_their_shape_and_colour(self):
+        upright, hdr = os.path.join(self.tmp, "upright.mp4"), os.path.join(self.tmp, "hdr.mp4")
+        subprocess.run([FFMPEG, "-y", "-display_rotation", "90", "-i", self.video, "-c", "copy", upright], check=True, capture_output=True)
+        res = self.run_with("video.subtitle.burn-in@1", {"video": upright}, {"text": "Hi"})
+        props = res["result"]["outputs"]["video"]["props"]
+        self.assertEqual((props["width"], props["height"]), (120, 160))
+        subprocess.run([FFMPEG, "-y", "-f", "lavfi", "-i", "testsrc2=s=160x90:r=30:d=1", "-c:v", "libx264", "-pix_fmt", "yuv420p10le",
+                        "-color_trc", "arib-std-b67", "-color_primaries", "bt2020", "-colorspace", "bt2020nc",
+                        "-vf", "setparams=color_primaries=bt2020:color_trc=arib-std-b67:colorspace=bt2020nc", hdr],
+                       check=True, capture_output=True)
+        out = self.run_with("video.transform.reframe@1", {"video": hdr}, {"mode": "blur"})["result"]["outputs"]["video"]["path"]
+        facts = subprocess.run([FFMPEG, "-i", out], capture_output=True, text=True).stderr
+        self.assertIn("yuv420p", facts)
+        self.assertNotIn("arib-std-b67", facts)
 
     def test_audio_analysis_and_processing(self):
         loud = self.invoke("audio.analyze.loudness@1", "audio", self.audio)
