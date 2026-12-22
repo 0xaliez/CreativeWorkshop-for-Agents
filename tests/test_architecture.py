@@ -562,6 +562,17 @@ class Cache(unittest.TestCase):
                     self.assertFalse(result["steps"][0]["cached"])
                 self.assertEqual(session.return_value.call.call_count, 2)
 
+    def test_editing_a_provider_changes_the_cache_key_without_a_restart(self):
+        s = system_with()
+        step = s["pipeline"].compile(s["pipeline"].load("image.adjust.invert"))[0]
+        inputs = {"image": {"hash": "sha256:x"}}
+        with tempfile.TemporaryDirectory() as folder:
+            step["impl"] = {**step["impl"], "dir": folder}
+            before = s["executor"].cache_key(step, inputs)
+            with open(os.path.join(folder, "adapter.py"), "w", encoding="utf-8") as f:
+                f.write("# edited")
+            self.assertNotEqual(before, s["executor"].cache_key(step, inputs))
+
     def test_upgrading_a_provider_changes_the_cache_key(self):
         s = system_with()
         step = s["pipeline"].compile(s["pipeline"].load("image.adjust.invert"))[0]

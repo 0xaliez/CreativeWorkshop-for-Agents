@@ -6,22 +6,17 @@ import time
 from pathlib import Path
 
 
-_CODE_HASHES = {}
-
-
 def _code_hash(folder):
     """Fingerprint of a provider's own files (manifest, adapter, templates), so an edit is never served stale."""
     if not folder:
         return None
-    if folder not in _CODE_HASHES:
-        h = hashlib.sha256()
-        root = Path(folder)
-        for f in sorted(root.rglob("*")):
-            rel = f.relative_to(root).as_posix()
-            if f.is_file() and not rel.startswith("tests/") and "__pycache__" not in rel:
-                h.update(rel.encode() + b"\0" + f.read_bytes() + b"\0")
-        _CODE_HASHES[folder] = h.hexdigest()
-    return _CODE_HASHES[folder]
+    h = hashlib.sha256()
+    root = Path(folder)
+    for f in sorted(root.rglob("*")):
+        rel = f.relative_to(root).as_posix()
+        if f.is_file() and not rel.startswith("tests/") and "__pycache__" not in rel:
+            h.update(rel.encode() + b"\0" + f.read_bytes() + b"\0")
+    return h.hexdigest()
 
 
 class Executor:
