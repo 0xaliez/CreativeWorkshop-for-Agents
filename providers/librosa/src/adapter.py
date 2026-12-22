@@ -45,8 +45,10 @@ def analyze_pitch(inp, s, out_dir):
     fmin = float(s.get("min_hz", 65))
     fmax = float(s.get("max_hz", 2093))
     y, sr = librosa.load(inp, sr=None, mono=True)
-    f0, voiced_flag, _ = librosa.pyin(y, fmin=fmin, fmax=fmax, sr=sr)
-    times = librosa.times_like(f0, sr=sr)
+    # pyin needs one period of fmin to fit in a frame; 2048 is too short at 192 kHz.
+    frame_length = max(2048, 2 ** int(np.ceil(np.log2(sr / fmin + 2))))
+    f0, voiced_flag, _ = librosa.pyin(y, fmin=fmin, fmax=fmax, sr=sr, frame_length=frame_length)
+    times = librosa.times_like(f0, sr=sr, hop_length=frame_length // 4)
     voiced = [float(v) for v in f0 if np.isfinite(v)]
     median_hz = round(float(np.median(voiced)), 2) if voiced else None
     frames = [
