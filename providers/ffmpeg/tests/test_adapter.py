@@ -261,6 +261,10 @@ class FFmpegAdapterTests(unittest.TestCase):
             good = self.invoke(cap, port, path, {"start": 1, "end": 0})
             self.assertAlmostEqual(good["result"]["outputs"][port]["props"]["duration"], 1, delta=0.1)
 
+    def test_normalize_keeps_the_input_sample_rate(self):
+        res = self.invoke("audio.master.normalize@1", "audio", self.audio)
+        self.assertEqual(res["result"]["outputs"]["audio"]["props"]["sample_rate"], 16000)
+
     def test_subtitle_convert_and_unsupported_error(self):
         vtt = self.invoke("video.subtitle.convert@1", "subtitle", self.srt, {"format": "vtt"})
         with open(vtt["result"]["outputs"]["subtitle"]["path"], encoding="utf-8") as f:
