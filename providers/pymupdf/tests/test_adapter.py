@@ -50,6 +50,31 @@ class PyMuPdfTests(unittest.TestCase):
         for response in invalid:
             self.assertIn("error", response)
 
+    def test_redacts_notes_fields_bookmarks_and_metadata(self):
+        source = os.path.join(self.tmp, "hidden.pdf")
+        with fitz.open() as doc:
+            page = doc.new_page()
+            page.add_text_annot((72, 200), "SECRET note")
+            field = fitz.Widget()
+            field.field_type, field.field_name, field.field_value = fitz.PDF_WIDGET_TYPE_TEXT, "n", "SECRET"
+            field.rect = fitz.Rect(72, 300, 350, 330)
+            page.add_widget(field)
+            doc.set_toc([[1, "SECRET chapter", 1]])
+            doc.set_metadata({"title": "SECRET title"})
+            doc.save(source)
+        for settings in ({"terms": "secret"}, {"terms": "", "box": "60,180,400,340"}):
+            with self.subTest(settings=settings):
+                res = self.call({"method": "invoke", "params": {
+                    "capability": "document.pdf.redact@1", "settings": settings,
+                    "inputs": {"document": {"path": source}}, "output_dir": tempfile.mkdtemp(dir=self.tmp),
+                }})[0]["result"]["outputs"]["document"]
+                with fitz.open(res["path"]) as doc:
+                    self.assertEqual(list(doc[0].annots()), [])
+                    self.assertEqual(list(doc[0].widgets()), [])
+                    if settings["terms"]:
+                        self.assertEqual(doc.get_toc(), [[1, "[redacted]", 1]])
+                        self.assertEqual(doc.metadata["title"], "")
+
     def test_compress_and_to_svg(self):
         comp = self.call({"method": "invoke", "params": {
             "capability": "document.pdf.compress@1",
