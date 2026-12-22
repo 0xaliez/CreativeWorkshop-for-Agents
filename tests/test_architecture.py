@@ -396,6 +396,18 @@ class Credit(unittest.TestCase):
         self.assertIn("isn't credited yet", result.stdout)
 
 
+class DuplicateKeys(unittest.TestCase):
+    def test_validate_rejects_a_key_written_twice(self):
+        with validation_checkout() as root:
+            for parts in (("spec", "capabilities", "image", "adjust", "apply-lut.yaml"),
+                          ("spec", "media-types", "types.yaml"), ("providers", "vtracer", "machine.yaml")):
+                with open(os.path.join(root, *parts), "a", encoding="utf-8") as f:
+                    f.write("\nextra: 1\nextra: 2\n")
+            result = validate(root)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertEqual(result.stdout.count("duplicate key 'extra'"), 3, result.stdout)
+
+
 class Cache(unittest.TestCase):
     def test_failed_write_preserves_cached_results(self):
         with tempfile.TemporaryDirectory() as folder:
