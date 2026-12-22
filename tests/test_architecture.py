@@ -449,6 +449,18 @@ class Coverage(unittest.TestCase):
         finally:
             shutil.rmtree(folder)
 
+    def test_a_broken_recipe_file_is_reported_and_skipped(self):
+        broken = ["", "input: [", "recipe: my.broken\nsteps: []",
+                  "recipe: my.broken\ninput: Image\noutput: Image\nsteps: [5]"]
+        for text in broken:
+            with tempfile.TemporaryDirectory() as folder:
+                os.makedirs(os.path.join(folder, "my"))
+                with open(os.path.join(folder, "my", "broken.yaml"), "w", encoding="utf-8") as f:
+                    f.write(text)
+                registry = system_with(recipes_dir=folder)["registry"]
+            self.assertIsNone(registry.block("my.broken"), text)
+            self.assertTrue(any("broken.yaml" in p for p in registry.problems), registry.problems)
+
 
 class Credit(unittest.TestCase):
     def test_adding_a_tool_without_credit_fails_validation(self):

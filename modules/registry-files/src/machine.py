@@ -25,7 +25,12 @@ class Registry:
         for path in sorted(glob.glob(os.path.join(providers_dir, "*", "machine.yaml"))):
             self._add_provider(path, _load(path))
         for path in sorted(glob.glob(os.path.join(recipes_dir, "**", "*.yaml"), recursive=True)):
-            self._add_recipe(path, _load(path), recipes_dir)
+            try:
+                recipe = _load(path)
+            except (OSError, UnicodeError, yaml.YAMLError) as exc:
+                self.problems.append(f"{path}: cannot read: {exc}")
+                continue
+            self._add_recipe(path, recipe, recipes_dir)
         self._levels = {}
         for block_id in self._blocks:
             self._blocks[block_id]["level"] = self._level(block_id, ())
@@ -118,6 +123,9 @@ class Registry:
                 "upstream_version": (m.get("upstream") or {}).get("version")})
 
     def _add_recipe(self, path, r, recipes_dir):
+        if not _well_formed(r):
+            self.problems.append(f"{path}: a recipe needs its inputs, its outputs and its steps")
+            return
         block_id = r.get("recipe")
         expected = os.path.relpath(path, recipes_dir)[:-len(".yaml")].replace(os.sep, ".")
         if block_id != expected:
@@ -177,6 +185,20 @@ def _recipe_ports(r):
     def ports(types):
         return {name: {"type": kind, **({"primary": True} if i == 0 else {})} for i, (name, kind) in enumerate(types.items())}
     return ports(r["inputs"]), ports({name: out["type"] for name, out in r["outputs"].items()})
+
+
+def _well_formed(r):
+    """Whether a recipe has the parts the registry reads: a chain of steps, or a graph of named ones."""
+    if not isinstance(r, dict):
+        return False
+    steps = r.get("steps")
+    if "input" in r:
+        return (isinstance(r["input"], str) and isinstance(r.get("output"), str) and isinstance(steps, list)
+                and all(isinstance(s, str) or isinstance(s, dict) and len(s) == 1 for s in steps))
+    inputs, outputs = r.get("inputs"), r.get("outputs")
+    return (all(part and isinstance(part, dict) for part in (inputs, outputs, steps))
+            and all(isinstance(o, dict) and "type" in o for o in outputs.values())
+            and all(isinstance(s, dict) and "use" in s for s in steps.values()))
 
 
 def _primary(ports):
