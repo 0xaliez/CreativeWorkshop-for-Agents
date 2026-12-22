@@ -1,5 +1,6 @@
 import json
 import os
+import shutil
 import struct
 import sys
 import tempfile
@@ -46,6 +47,17 @@ class TestC2paAdapter(unittest.TestCase):
                 "inputs": {"file": {"path": self.png + ".missing"}},
                 "output_dir": self.tmp.name,
             })
+
+    def test_sign_follows_the_content_not_the_extension(self):
+        mislabeled = os.path.join(self.tmp.name, "photo.jpg")
+        shutil.copyfile(self.png, mislabeled)
+        signed = adapter.invoke({
+            "capability": "media.provenance.sign@1",
+            "inputs": {"file": {"path": mislabeled}},
+            "settings": {},
+            "output_dir": self.tmp.name,
+        })["outputs"]["file"]
+        self.assertEqual((signed["format"], signed["props"]["width"]), ("png", 16))
 
     def test_verify_unsigned_then_sign_and_verify(self):
         out_dir = os.path.join(self.tmp.name, "out")
