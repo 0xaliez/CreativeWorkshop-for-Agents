@@ -261,6 +261,15 @@ class FFmpegAdapterTests(unittest.TestCase):
             good = self.invoke(cap, port, path, {"start": 1, "end": 0})
             self.assertAlmostEqual(good["result"]["outputs"][port]["props"]["duration"], 1, delta=0.1)
 
+    def test_times_past_the_end_are_rejected(self):
+        for cap, port, path, settings in (
+                ("audio.edit.trim@1", "audio", self.audio, {"start": 5, "end": 0}),
+                ("video.timeline.trim@1", "video", self.video, {"start": 5, "end": 0}),
+                ("video.frames.thumbnail@1", "video", self.video, {"time": 5})):
+            with self.subTest(cap=cap):
+                res = self.invoke(cap, port, path, settings)
+                self.assertRegex(res["error"]["message"], r"ValueError: .*2\.0")
+
     def test_subtitle_convert_and_unsupported_error(self):
         vtt = self.invoke("video.subtitle.convert@1", "subtitle", self.srt, {"format": "vtt"})
         with open(vtt["result"]["outputs"]["subtitle"]["path"], encoding="utf-8") as f:
