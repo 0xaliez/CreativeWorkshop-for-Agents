@@ -10,15 +10,21 @@ import yaml
 
 
 class _RecipeLoader(yaml.SafeLoader):
-    def construct_mapping(self, node, deep=False):
-        # Check explicit keys before PyYAML expands merge keys and their overrides.
-        seen = set()
-        for key, _ in node.value:
-            if isinstance(key, yaml.ScalarNode):
-                if key.value in seen:
-                    raise yaml.YAMLError(f"duplicate key {key.value!r} on line {key.start_mark.line + 1}")
-                seen.add(key.value)
-        return super().construct_mapping(node, deep=deep)
+    def __init__(self, stream):
+        super().__init__(stream)
+        self._keys = set()
+
+    def compose_node(self, parent, index):
+        # Check explicit keys before merge expansion. An alias points to the
+        # original node, so capture the line where the key actually occurs.
+        mark = self.peek_event().start_mark
+        node = super().compose_node(parent, index)
+        if isinstance(parent, yaml.MappingNode) and index is None and isinstance(node, yaml.ScalarNode):
+            key = (parent, node.tag, node.value)
+            if key in self._keys:
+                raise yaml.YAMLError(f"duplicate key {node.value!r} on line {mark.line + 1}")
+            self._keys.add(key)
+        return node
 
 
 class Pipeline:

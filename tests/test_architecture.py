@@ -138,16 +138,36 @@ class Errors(unittest.TestCase):
     def test_recipe_rejects_duplicate_keys(self):
         with tempfile.TemporaryDirectory() as folder:
             path = os.path.join(folder, "duplicate.yaml")
-            for steps in ("steps: [adjust.invert]\nsteps: [geometry.rotate]",
-                          "steps: [{geometry.rotate: {degrees: 45, degrees: 180}}]"):
-                with open(path, "w", encoding="utf-8") as f:
-                    f.write("input: Image\n" + steps)
-                self.assertEqual(error_code(lambda: self.s["pipeline"].plan(path, [FIXTURE])), "recipe.invalid")
+            cases = [
+                ("steps: [adjust.invert]\nsteps: [geometry.rotate]", "steps", 3),
+                ("steps: [{geometry.rotate: {degrees: 45, degrees: 180}}]", "degrees", 2),
+                ("steps: [{geometry.rotate: {<<: {degrees: 45, degrees: 180}}}]", "degrees", 2),
+                ("&field steps: [adjust.invert]\n*field : []", "steps", 3),
+            ]
+            for body, key, line in cases:
+                with self.subTest(body=body):
+                    with open(path, "w", encoding="utf-8") as f:
+                        f.write("input: Image\n" + body)
+                    with self.assertRaises(RuntimeError) as caught:
+                        self.s["pipeline"].plan(path, [FIXTURE])
+                    error = caught.exception.error
+                    self.assertEqual(error["code"], "recipe.invalid")
+                    self.assertIn(f"duplicate key {key!r} on line {line}", error["message"])
+
+    def test_recipe_allows_merge_overrides_and_repeated_steps(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "overrides.yaml")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write("input: Image\nsteps:\n"
+                        "  - geometry.rotate: {<<: &preset {<<: {degrees: 45}, degrees: 180}}\n"
+                        "  - geometry.rotate: *preset\n")
+            steps = self.s["pipeline"].plan(path, [FIXTURE])["steps"]
+            self.assertEqual([step["settings"]["degrees"] for step in steps], [180, 180])
 
     def test_bad_recipes_report_structured_errors(self):
         with tempfile.TemporaryDirectory() as folder:
             path = os.path.join(folder, "bad.yaml")
-            for content in ("[", "", "input: Image", "input: Image\nsteps: [42]",
+            for content in ("[", "", "input: Image", "input: Image\nsteps: !!map foo", "input: Image\nsteps: [42]",
                             "input: Image\nsteps: [{adjust.invert: 3}]"):
                 with open(path, "w", encoding="utf-8") as f:
                     f.write(content)
