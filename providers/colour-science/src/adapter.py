@@ -88,6 +88,8 @@ def apply_lut(inp, s, out_dir):
     lut = colour.read_LUT(lut_path) if lut_path else _build_preset_lut(preset, size=17, strength=1.0)
     with Image.open(inp) as im:
         im.load()
+        if im.mode.startswith("I;16"):  # Pillow's convert() clips 16-bit grays to white
+            im = im.convert("I").point(lambda value: (value + 128) / 257).convert("L")
         has_alpha = im.mode in ("RGBA", "LA", "PA") or (im.mode == "P" and "transparency" in im.info)
         rgba = im.convert("RGBA") if has_alpha else None
         rgb_img = rgba.convert("RGB") if has_alpha else im.convert("RGB")
