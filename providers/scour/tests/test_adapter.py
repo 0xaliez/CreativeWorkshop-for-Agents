@@ -22,6 +22,18 @@ class TestScourAdapter(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
+    def test_crop_follows_transforms(self):
+        with open(self.svg, "w", encoding="utf-8") as f:
+            f.write('<svg xmlns="http://www.w3.org/2000/svg"><g transform="translate(100 50)">'
+                    '<rect width="10" height="20" transform="scale(2)"/></g></svg>')
+        result = adapter.invoke({
+            "capability": "vector.svg.crop-to-content@1",
+            "inputs": {"vector": {"path": self.svg, "format": "svg"}},
+            "settings": {},
+            "output_dir": self.tmp.name,
+        })
+        self.assertEqual(result["outputs"]["vector"]["props"]["viewBox"], "100 50 20 40")
+
     def test_optimize_recolor_crop(self):
         out_dir = os.path.join(self.tmp.name, "out")
         os.makedirs(out_dir)
