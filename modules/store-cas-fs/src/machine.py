@@ -30,12 +30,13 @@ class Store:
     def export(self, ref, dest):
         if os.path.isdir(dest):
             dest = os.path.join(dest, os.path.basename(ref["path"]))
-        os.makedirs(os.path.dirname(os.path.abspath(dest)), exist_ok=True)
-        with _staged(dest) as tmp:
+        target_path = _resolve_output_target(dest)
+        os.makedirs(os.path.dirname(os.path.abspath(target_path)), exist_ok=True)
+        with _staged(target_path) as tmp:
             shutil.copyfile(ref["path"], tmp)
-            if os.path.exists(dest):
+            if os.path.exists(target_path):
                 try:
-                    shutil.copymode(dest, tmp)
+                    shutil.copymode(target_path, tmp)
                 except OSError:
                     pass
         return dest
@@ -58,6 +59,16 @@ class Store:
 
     def _cache_path(self, key):
         return os.path.join(self.cache, f"{key}.json")
+
+
+def _resolve_output_target(path):
+    if os.path.islink(path):
+        try:
+            os.stat(path)
+        except FileNotFoundError:
+            pass
+        return os.path.realpath(path)
+    return path
 
 
 @contextmanager

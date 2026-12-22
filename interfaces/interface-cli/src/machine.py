@@ -206,17 +206,18 @@ class CLI:
         ref, source = result["output"], result["input"]
         stem = os.path.splitext(os.path.basename(source))[0]
         if output and count == 1 and not output.endswith((os.sep, "/")) and not os.path.isdir(output):
-            parent = os.path.dirname(os.path.abspath(output))
+            target_path = _resolve_output_target(output)
+            parent = os.path.dirname(os.path.abspath(target_path))
             os.makedirs(parent, exist_ok=True)
             with tempfile.TemporaryDirectory(dir=parent, prefix=".cw-tmp-") as staging:
                 tmp = os.path.join(staging, "data")
                 shutil.copyfile(ref["path"], tmp)
-                if os.path.exists(output):
+                if os.path.exists(target_path):
                     try:
-                        shutil.copymode(output, tmp)
+                        shutil.copymode(target_path, tmp)
                     except OSError:
                         pass
-                os.replace(tmp, output)
+                os.replace(tmp, target_path)
             return output
         folder = output or os.path.dirname(source)
         if output:
@@ -292,6 +293,16 @@ def _parse(args, registry):
                 raise _error("setting.invalid", f"invalid value for {name}", "check the setting with cw describe")
     options["settings"] = settings
     return words, options
+
+
+def _resolve_output_target(path):
+    if os.path.islink(path):
+        try:
+            os.stat(path)
+        except FileNotFoundError:
+            pass
+        return os.path.realpath(path)
+    return path
 
 
 def _constraints(options):

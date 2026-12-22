@@ -265,6 +265,53 @@ class Errors(unittest.TestCase):
                 self.assertEqual(f.read(), b"previous export")
             self.assertEqual(os.listdir(folder), ["custom.png"])
 
+    @unittest.skipUnless(hasattr(os, "symlink"), "symlinks not supported")
+    def test_cli_explicit_output_symlink_preserves_link_and_updates_target(self):
+        with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()), \
+                contextlib.redirect_stderr(io.StringIO()) as err:
+            target = os.path.join(folder, "target.png")
+            link = os.path.join(folder, "out.png")
+            with open(target, "wb") as f:
+                f.write(b"old")
+            try:
+                os.symlink("target.png", link)
+            except OSError as exc:
+                self.skipTest(f"symlink creation unavailable: {exc}")
+
+            cli = self.s["interface"]
+            self.assertEqual(cli.main(["run", "image.adjust.invert", FIXTURE, "-o", link]), 0)
+            self.assertTrue(os.path.islink(link))
+            self.assertEqual(os.readlink(link), "target.png")
+            with open(target, "rb") as f:
+                updated = f.read()
+            self.assertEqual(updated[:4], b"\x89PNG")
+
+            def partial_copy(src, dst, *args, **kwargs):
+                with open(dst, "wb") as f:
+                    f.write(b"partial")
+                raise OSError(27, "File too large", src, dst)
+
+            with mock.patch("shutil.copyfile", side_effect=partial_copy):
+                self.assertEqual(cli.main(["run", "image.adjust.invert", FIXTURE, "-o", link]), 1)
+            self.assertIn("output.write-failed", err.getvalue())
+            self.assertTrue(os.path.islink(link))
+            with open(target, "rb") as f:
+                self.assertEqual(f.read(), updated)
+
+            dangling = os.path.join(folder, "dangling.png")
+            os.symlink("created.png", dangling)
+            self.assertEqual(cli.main(["run", "image.adjust.invert", FIXTURE, "-o", dangling]), 0)
+            self.assertTrue(os.path.islink(dangling))
+            with open(os.path.join(folder, "created.png"), "rb") as f:
+                self.assertEqual(f.read(4), b"\x89PNG")
+
+            loop_a = os.path.join(folder, "loop_a.png")
+            loop_b = os.path.join(folder, "loop_b.png")
+            os.symlink("loop_b.png", loop_a)
+            os.symlink("loop_a.png", loop_b)
+            self.assertEqual(cli.main(["run", "image.adjust.invert", FIXTURE, "-o", loop_a]), 1)
+            self.assertTrue(os.path.islink(loop_a))
+
     def test_cli_batch_preserves_duplicate_names(self):
         with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()):
             cli = self.s["interface"]
