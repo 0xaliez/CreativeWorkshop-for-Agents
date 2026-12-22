@@ -5,7 +5,7 @@ import sys
 
 import colour
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageOps
 
 PROVIDER = "colour-science"
 
@@ -88,6 +88,7 @@ def apply_lut(inp, s, out_dir):
     lut = colour.read_LUT(lut_path) if lut_path else _build_preset_lut(preset, size=17, strength=1.0)
     with Image.open(inp) as im:
         im.load()
+        ImageOps.exif_transpose(im, in_place=True)
         has_alpha = im.mode in ("RGBA", "LA", "PA") or (im.mode == "P" and "transparency" in im.info)
         rgba = im.convert("RGBA") if has_alpha else None
         rgb_img = rgba.convert("RGB") if has_alpha else im.convert("RGB")
