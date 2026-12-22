@@ -19,6 +19,27 @@ def _parse_rgb(hex_color):
     return tuple(int(h[i:i + 2], 16) / 255.0 for i in (0, 2, 4))
 
 
+def _drop(first, delete, match):
+    """Delete every annotation or form field in the chain that matches, returning how many."""
+    item, dropped = first, 0
+    while item:
+        if match(item):
+            item, dropped = delete(item), dropped + 1
+        else:
+            item = item.next
+    return dropped
+
+
+def _clear_value(doc, xref):
+    """Empty a form field's value, including on parent fields that outlive the deleted widget."""
+    while xref:
+        for key in ("V", "DV", "RV"):
+            if doc.xref_get_key(xref, key)[0] != "null":
+                doc.xref_set_key(xref, key, "null")
+        kind, value = doc.xref_get_key(xref, "Parent")
+        xref = int(value.split()[0]) if kind == "xref" else 0
+
+
 def pdf_redact(inp, s, out_dir):
     terms = [t.strip() for t in str(s.get("terms") or "").split(",") if t.strip()]
     box_str = str(s.get("box") or "").strip()
@@ -32,6 +53,9 @@ def pdf_redact(inp, s, out_dir):
             raise ValueError("box must contain four finite coordinates (x0,y0,x1,y1)")
         rect = fitz.Rect(parts)
 
+    def mentions(*values):
+        return any(t.casefold() in str(v or "").casefold() for t in terms for v in values)
+
     out = os.path.join(out_dir, "redacted.pdf")
     redactions = 0
     with fitz.open(inp) as doc:
@@ -39,7 +63,7 @@ def pdf_redact(inp, s, out_dir):
         if rect is not None and not 0 <= page_num <= page_count:
             raise ValueError(f"box page {page_num} out of bounds for {page_count}-page PDF")
         for idx, page in enumerate(doc, start=1):
-            changed = False
+            changed = boxed = False
             for term in terms:
                 for hit in page.search_for(term):
                     page.add_redact_annot(hit, fill=fill)
@@ -50,9 +74,27 @@ def pdf_redact(inp, s, out_dir):
                     raise ValueError(f"box must cover a nonempty area on page {idx}")
                 page.add_redact_annot(rect, fill=fill)
                 redactions += 1
-                changed = True
+                changed = boxed = True
             if changed:
                 page.apply_redactions()
+            # Notes and form values are stored outside the page text, so redaction marks leave them in place.
+            redactions += _drop(page.first_annot, page.delete_annot, lambda a: (
+                mentions(*a.info.values()) or (boxed and rect.intersects(a.rect))))
+            doomed = {w.xref for w in page.widgets()
+                      if mentions(w.field_value) or (boxed and rect.intersects(w.rect))}
+            for xref in doomed:
+                _clear_value(doc, xref)
+            redactions += _drop(page.first_widget, page.delete_widget, lambda w: w.xref in doomed)
+        for i, entry in enumerate(doc.get_toc()):
+            if mentions(entry[1]):
+                doc.set_toc_item(i, title="[redacted]")
+                redactions += 1
+        hidden = {k: "" for k, v in doc.metadata.items() if k not in ("format", "encryption") and mentions(v)}
+        if hidden:
+            doc.set_metadata({**doc.metadata, **hidden})
+            redactions += len(hidden)
+        if mentions(doc.get_xml_metadata()):
+            doc.del_xml_metadata()
         doc.save(out, garbage=4, deflate=True)
     return {"document": {"path": out, "format": "pdf",
                          "props": {"format": "pdf", "pages": page_count, "redactions": redactions,
