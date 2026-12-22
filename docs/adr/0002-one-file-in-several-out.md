@@ -46,6 +46,7 @@ Rules live in one data file, so updating them is a one-line change.
 ## Consequences
 
 - One command gives a complete, checked set of files, and forking it means editing one YAML file.
-- Captions are drawn by libass with a bundled font, so they look the same on every machine.
+- Captions are drawn by libass with a bundled font that covers Latin and Devanagari, so those look the
+  same on every machine. Other scripts, such as Urdu, Arabic or Chinese, use a font from the computer.
 - Vertical cuts keep the whole picture over a blurred fill. Following a speaker's face is a separate
   utility that nobody has built here yet (`video.transform.reframe-smart`).

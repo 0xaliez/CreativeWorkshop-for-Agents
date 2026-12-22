@@ -24,11 +24,11 @@ HDR_TO_SDR = ("zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=h
               "zscale=t=bt709:m=bt709:r=tv,format=yuv420p,")
 
 
-class NotReady(Exception):
-    """A video that breaks a platform's rules, when the person asked to stop on that."""
-    def __init__(self, message, fix):
+class Stop(Exception):
+    """The file is fine but cannot give what was asked; says why and what to do instead."""
+    def __init__(self, code, message, fix):
         super().__init__(message)
-        self.fix = fix
+        self.code, self.fix = code, fix
 
 
 # ---------------------------------------------------------------- helpers
@@ -456,7 +456,8 @@ def video_analyze_detect_scenes(inp, s, out_dir):
 
 def video_audio_extract(inp, s, out_dir):
     if not _probe(inp)["has_audio"]:
-        raise ValueError("this video has no sound, so there is nothing to hear or caption")
+        raise Stop("video.no-sound", "this video has no sound, so there is nothing to hear or caption",
+                   "add sound with video.audio.replace, or use video.social.vertical-reel, which needs none")
     fmt = s.get("format", "wav")
     codec, lossy = AUDIO_CODECS[fmt]
     out = os.path.join(out_dir, f"audio.{fmt}")
@@ -1174,7 +1175,7 @@ def video_analyze_social_ready(inp, s, out_dir):
     report = {"ready": all(p["ready"] for p in platforms.values()), "platforms": platforms, "video": video}
     if not report["ready"] and s.get("on_fail", "report") == "stop":
         first = [(name, p) for name, plat in platforms.items() for p in plat["problems"]]
-        raise NotReady("; ".join(f"{name}: {p['check']} is {p['found']}, needs {p['needs']}" for name, p in first),
+        raise Stop("video.not-ready", "; ".join(f"{name}: {p['check']} is {p['found']}, needs {p['needs']}" for name, p in first),
                        "; ".join(dict.fromkeys(p["fix"] for _, p in first)))
     out = os.path.join(out_dir, "report.json")
     with open(out, "w", encoding="utf-8") as f:
@@ -1420,8 +1421,8 @@ def main():
         except LookupError as exc:
             response = _error(request_id, "provider.unsupported",
                               f"ffmpeg does not implement {exc}", "check the bindings in machine.yaml")
-        except NotReady as exc:
-            response = _error(request_id, "video.not-ready", str(exc), exc.fix)
+        except Stop as exc:
+            response = _error(request_id, exc.code, str(exc), exc.fix)
         except Exception as exc:
             response = _error(request_id, "provider.failed", f"{type(exc).__name__}: {exc}",
                               "check that the input file is valid media and settings are in range")

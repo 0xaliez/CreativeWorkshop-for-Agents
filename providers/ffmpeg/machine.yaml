@@ -20,7 +20,7 @@ runtime:
   python: "3.12"
   requirements: requirements.txt
   network: none
-  files:       # the caption font, so captions look the same on every machine
+  files:       # the caption font (Latin and Devanagari); other scripts use a font from the computer
     - path: Poppins-ExtraBold.ttf
       url: https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/poppins/Poppins-ExtraBold.ttf
       sha256: f2ab17c1a63a0ecc12c2461848fc8a469395e3cd2d641803e889c643d9f958e1

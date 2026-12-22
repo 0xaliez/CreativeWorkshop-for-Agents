@@ -247,6 +247,13 @@ class FFmpegAdapterTests(unittest.TestCase):
         res = self.run_with("video.subtitle.burn-in@1", {"video": self.video, "subtitle": empty})
         self.assertAlmostEqual(res["result"]["outputs"]["video"]["props"]["duration"], 2, delta=0.1)
 
+    def test_a_silent_clip_gets_a_useful_answer(self):
+        silent = os.path.join(self.tmp, "silent.mp4")
+        subprocess.run([FFMPEG, "-y", "-i", self.video, "-an", "-c", "copy", silent], check=True, capture_output=True)
+        error = self.run_with("video.audio.extract@1", {"video": silent})["error"]["data"]
+        self.assertEqual(error["code"], "video.no-sound")
+        self.assertIn("vertical-reel", error["fix"])
+
     def test_new_sound_never_changes_the_length_of_the_picture(self):
         res = self.run_with("video.audio.replace@1", {"video": self.video, "audio": self.audio})
         self.assertAlmostEqual(res["result"]["outputs"]["video"]["props"]["duration"], 2, delta=0.1)
