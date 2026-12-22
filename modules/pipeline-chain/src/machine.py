@@ -9,6 +9,24 @@ import os
 import yaml
 
 
+class _RecipeLoader(yaml.SafeLoader):
+    def __init__(self, stream):
+        super().__init__(stream)
+        self._keys = set()
+
+    def compose_node(self, parent, index):
+        # Check explicit keys before merge expansion. An alias points to the
+        # original node, so capture the line where the key actually occurs.
+        mark = self.peek_event().start_mark
+        node = super().compose_node(parent, index)
+        if isinstance(parent, yaml.MappingNode) and index is None and isinstance(node, yaml.ScalarNode):
+            key = (parent, node.tag, node.value)
+            if key in self._keys:
+                raise yaml.YAMLError(f"duplicate key {node.value!r} on line {mark.line + 1}")
+            self._keys.add(key)
+        return node
+
+
 class Pipeline:
     def __init__(self, registry, router, executor, store):
         self.registry, self.router, self.executor, self.store = registry, router, executor, store
@@ -22,7 +40,7 @@ class Pipeline:
                 raise _error("recipe.not-found", f"no recipe file at {target}", "check the path")
             try:
                 with open(target, encoding="utf-8") as f:
-                    recipe = yaml.safe_load(f)
+                    recipe = yaml.load(f, Loader=_RecipeLoader)
             except (OSError, UnicodeError, yaml.YAMLError) as exc:
                 raise _error("recipe.invalid", f"cannot read recipe {target}: {exc}", "check the file and its YAML")
             if not isinstance(recipe, dict) or not isinstance(recipe.get("input"), str) or not isinstance(recipe.get("steps"), list):
