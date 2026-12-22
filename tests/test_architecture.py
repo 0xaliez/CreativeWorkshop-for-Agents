@@ -394,6 +394,18 @@ class Errors(unittest.TestCase):
             self.assertEqual(cli.main(["run", "image.adjust.invert", FIXTURE, FIXTURE, "-o", folder]), 0)
             self.assertEqual(len(os.listdir(folder)), 2)
 
+    def test_cli_expands_wildcards_on_windows(self):
+        with tempfile.TemporaryDirectory() as root:
+            folder = os.path.join(root, "shots [1]")
+            os.mkdir(folder)
+            paths = [os.path.join(folder, name) for name in ("a.png", "b.png")]
+            for path in paths:
+                shutil.copy(FIXTURE, path)
+            pattern, missing = os.path.join(folder, "*.png"), os.path.join(folder, "*.jpg")
+            with mock.patch("sys.platform", "win32"):
+                _, files = self.s["interface"]._target(["image.adjust.invert", pattern, missing])
+            self.assertEqual(files, paths + [missing])
+
     def test_recipe_output_must_match_its_promise(self):
         self.assertEqual(error_code(self.compile(["analyze.properties"], output="Image")), "recipe.output-mismatch")
 
