@@ -217,7 +217,13 @@ def _write_metadata(src, out_dir, s):
             elif ext == "webp":
                 piexif.insert(exif_bytes, os.fspath(src), out)
             else:
-                im.save(out, format="TIFF", exif=exif_bytes)
+                # Pillow writes str tags as ASCII with "?" for the rest, so pass UTF-8 bytes
+                exif = Image.Exif()
+                exif.load(exif_bytes)
+                for tag, value in list(exif.items()):
+                    if isinstance(value, str):
+                        exif[tag] = value.encode("latin-1")
+                im.save(out, format="TIFF", exif=exif)
             return out, ext, {"width": im.width, "height": im.height, "mode": im.mode}
 
     if ext == "png":

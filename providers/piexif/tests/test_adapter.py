@@ -160,6 +160,15 @@ class TestPiexifAdapter(unittest.TestCase):
             meta2 = json.load(f)
         self.assertNotIn("exif", meta2["tags"])
 
+    def test_tiff_text_keeps_non_ascii_characters(self):
+        src = os.path.join(self.tmp.name, "scan.tif")
+        Image.new("RGB", (8, 8)).save(src)
+        tagged, _, _ = adapter._write_metadata(src, self.tmp.name, {"title": "Café 日本", "author": "José"})
+        with Image.open(tagged) as result:
+            tags = result.getexif()
+            for tag, expected in ((ExifTags.Base.DocumentName, "Café 日本"), (ExifTags.Base.Artist, "José")):
+                self.assertEqual(tags[tag].encode("latin-1").decode("utf-8"), expected)
+
 
 if __name__ == "__main__":
     unittest.main()
