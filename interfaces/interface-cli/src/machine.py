@@ -178,6 +178,9 @@ class CLI:
     def cmd_inspect(self, words, options):
         if len(words) != 1:
             return self._fail({"code": "cli.usage", "message": "inspect takes one file", "fix": "cw inspect photo.png"})
+        if not os.path.isfile(words[0]):
+            message = f"{words[0]} is a folder, not a file" if os.path.isdir(words[0]) else f"no file at {words[0]}"
+            return self._fail({"code": "input.not-found", "message": message, "fix": "check the path"})
         kind = self.registry.type_for_file(words[0])
         home = (self.registry.media_type(kind) or {}).get("home")
         block = self.registry.block(f"{home}.analyze.properties") if home else None
