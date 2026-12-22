@@ -11,7 +11,7 @@ import piexif
 from mutagen.easyid3 import EasyID3
 from mutagen.id3 import COMM, TCOP, TIT2, TPE1
 from mutagen.wave import RiffFile
-from PIL import ExifTags, Image, ImageOps, PngImagePlugin
+from PIL import ExifTags, Image, ImageOps, JpegImagePlugin, PngImagePlugin
 
 EasyID3.RegisterTXXXKey("description", "Description")
 
@@ -112,6 +112,14 @@ def _strip_metadata(src, out_dir, keep_icc, keep_orientation):
             save_kwargs = {}
             if icc:
                 save_kwargs["icc_profile"] = icc
+            # Without these, Pillow re-encodes at its default quality and visibly degrades the image.
+            if im.format == "JPEG":
+                save_kwargs["qtables"] = im.quantization
+                save_kwargs["subsampling"] = JpegImagePlugin.get_sampling(im)
+            elif im.format == "WEBP":
+                with open(src, "rb") as f:
+                    lossless = b"VP8L" in f.read()
+                save_kwargs.update({"lossless": True, "exact": True} if lossless else {"quality": 95})
             fmt = "JPEG" if ext in ("jpg", "jpeg") else (im.format or "PNG")
             if fmt == "JPEG" and clean.mode not in ("RGB", "L", "CMYK"):
                 clean = clean.convert("RGB")
