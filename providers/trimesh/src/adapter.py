@@ -79,7 +79,8 @@ def mesh_repair(inp, s, out_dir):
     mesh.update_faces(mesh.nondegenerate_faces())
     mesh.update_faces(mesh.unique_faces())
     trimesh.repair.fill_holes(mesh)
-    trimesh.repair.fix_normals(mesh)
+    # Each body needs its own outward check, or an inside-out part stays that way.
+    trimesh.repair.fix_normals(mesh, multibody=True)
     return _export_mesh(mesh, out_dir, fmt)
 
 
