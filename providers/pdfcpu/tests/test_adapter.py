@@ -47,6 +47,11 @@ class PdfcpuTests(unittest.TestCase):
         dele = self.invoke("document.pdf.delete-pages@1", settings={"pages": "2"})["result"]["outputs"]["document"]
         self.assertEqual(dele["props"]["pages"], 1)
 
+    def test_extract_pages_outside_document_fails(self):
+        for pages in ("3", "0", "2-1"):
+            res = self.invoke("document.pdf.extract-pages@1", settings={"pages": pages})
+            self.assertIn("matches no page", res.get("error", {}).get("message", ""), pages)
+
     def test_encrypt_then_decrypt_roundtrip(self):
         enc = self.invoke("document.pdf.encrypt@1", settings={"user_password": "pw1", "owner_password": "pw2"})
         enc_path = enc["result"]["outputs"]["document"]["path"]
