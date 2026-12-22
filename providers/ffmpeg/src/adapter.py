@@ -470,9 +470,11 @@ def video_audio_extract(inp, s, out_dir):
 
 
 def video_audio_mute(inp, s, out_dir):
-    out = os.path.join(out_dir, "video.mp4")
-    _run(["-i", inp, "-an", "-c:v", "copy", "-movflags", "+faststart", out])
-    return {"video": _video_out(out, "mp4")}
+    fmt = "webm" if _probe(inp)["video_codec"] == "vp8" else "mp4"
+    out = os.path.join(out_dir, f"video.{fmt}")
+    flags = ["-movflags", "+faststart"] if fmt == "mp4" else []
+    _run(["-i", inp, "-an", "-c:v", "copy"] + flags + [out])
+    return {"video": _video_out(out, fmt)}
 
 
 def video_color_adjust(inp, s, out_dir):

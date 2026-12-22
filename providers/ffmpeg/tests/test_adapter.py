@@ -121,6 +121,26 @@ class FFmpegAdapterTests(unittest.TestCase):
         muted = self.invoke("video.audio.mute@1", "video", self.video)
         self.assertFalse(muted["result"]["outputs"]["video"]["props"]["has_audio"])
 
+    def test_mute_vp8_webm_copies_video_without_audio(self):
+        clip = os.path.join(self.tmp, "with audio.webm")
+        subprocess.run([
+            FFMPEG, "-v", "error", "-i", self.video, "-c:v", "libvpx", "-c:a", "libopus", clip,
+        ], check=True, capture_output=True)
+
+        res = self.invoke("video.audio.mute@1", "video", clip)
+        self.assertIn("result", res)
+        video = res["result"]["outputs"]["video"]
+        self.assertEqual(video["format"], "webm")
+        self.assertTrue(video["path"].endswith(".webm"))
+        self.assertFalse(video["props"]["has_audio"])
+
+        def picture_hash(path):
+            return subprocess.check_output([
+                FFMPEG, "-v", "error", "-i", path, "-map", "0:v:0", "-c:v", "copy", "-f", "hash", "-",
+            ])
+
+        self.assertEqual(picture_hash(video["path"]), picture_hash(clip))
+
     def test_video_reframe_and_trim_and_rotate(self):
         reframed = self.invoke("video.transform.reframe@1", "video", self.video,
                                {"aspect": "9:16", "mode": "blur", "width": 180})
