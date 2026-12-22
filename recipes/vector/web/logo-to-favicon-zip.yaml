@@ -1,0 +1,8 @@
+recipe: vector.web.logo-to-favicon-zip
+version: 1.0.0
+summary: Render an SVG logo at 1024px and package website favicons, an Apple touch icon, and Android app icons into a ZIP archive.
+input: Vector
+output: Archive
+steps:
+  - vector.render.raster: { width: 1024, height: 1024 }
+  - image.web.icon-set: { padding: 10, background: transparent }
