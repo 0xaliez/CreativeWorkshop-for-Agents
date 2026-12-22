@@ -34,13 +34,21 @@ def _sheet_markdown(name, rows):
     return f"## {name}\n\n{_rows_to_markdown(rows)}"
 
 
+def _sheet_rows(ws):
+    # The stored sheet size can be stale, and read-only mode would cut the data to it.
+    ws.reset_dimensions()
+    rows = list(ws.iter_rows(values_only=True))
+    width = max((len(r) for r in rows), default=0)
+    return [list(r) + [None] * (width - len(r)) for r in rows]
+
+
 def _xlsx_to_markdown(path):
     wb = openpyxl.load_workbook(path, data_only=True, read_only=True)
     try:
         sections = []
         for name in wb.sheetnames:
             ws = wb[name]
-            sections.append(_sheet_markdown(name, ws.iter_rows(values_only=True)))
+            sections.append(_sheet_markdown(name, _sheet_rows(ws)))
         return "\n\n".join(sections).strip() + "\n"
     finally:
         wb.close()
@@ -53,7 +61,7 @@ def _load_tabular(path, sheet=""):
         try:
             target = sheet or wb.sheetnames[0]
             ws = wb[target]
-            return target, [list(r) for r in ws.iter_rows(values_only=True)]
+            return target, _sheet_rows(ws)
         finally:
             wb.close()
     if ext == "csv":
