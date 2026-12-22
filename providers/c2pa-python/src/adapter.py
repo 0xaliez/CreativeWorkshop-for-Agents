@@ -171,7 +171,7 @@ def invoke(params):
         if act == "c2pa.created":
             actions = [created_action]
         elif act == "c2pa.opened":
-            actions = [{"action": "c2pa.opened"}]
+            actions = [{"action": "c2pa.opened", "parameters": {"ingredientIds": ["source"]}}]
         else:
             actions = [created_action, {"action": act}]
         manifest_def = {
@@ -194,6 +194,10 @@ def invoke(params):
         out = os.path.join(out_dir, f"signed.{ext}")
         with c2pa.Signer.from_info(signer_info) as signer:
             with c2pa.Builder(manifest_def) as builder:
+                if act == "c2pa.opened":  # must point at the file that was opened
+                    ingredient = {"relationship": "parentOf", "label": "source", "title": os.path.basename(src)}
+                    with open(src, "rb") as parent:
+                        builder.add_ingredient(ingredient, mime, parent)
                 with open(src, "rb") as src_stream, open(out, "wb+") as dst_stream:
                     builder.sign(signer, mime, src_stream, dst_stream)
         props = _png_props(out) if ext == "png" else {"bytes": os.path.getsize(out)}
